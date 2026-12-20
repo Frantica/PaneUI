@@ -1,0 +1,22 @@
+[versions]
+# Android Studio Quail 2 opens AGP 7.1 to 9.3. Do not raise AGP past 9.3.x until Studio is updated.
+agp = "9.3.3"
+kotlin = "2.4.21"
+# 1.13 forces every app that uses PaneUI onto compileSdk 37.1, so stay on 1.12 for now.
+compose = "1.12.2"
+activity = "1.13.1"
+compileSdk = "37"
+minSdk = "24"
+
+[libraries]
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
+compose-animation-core = { module = "org.jetbrains.compose.animation:animation-core", version.ref = "compose" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+
+# Used by build-logic
+plugin-agp = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+plugin-kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+plugin-compose-compiler = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
+plugin-compose = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose" }

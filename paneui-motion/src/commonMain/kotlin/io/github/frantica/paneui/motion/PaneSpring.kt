@@ -1,0 +1,46 @@
+package io.github.frantica.paneui.motion
+
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.Immutable
+import kotlin.math.PI
+
+/**
+ * A spring described by feel: [response] is roughly how long it takes in seconds, and
+ * [damping] is how much it resists overshoot, where 1 means none.
+ */
+@Immutable
+public data class PaneSpring(val response: Float, val damping: Float) {
+    init {
+        require(response > 0f) { "response must be positive" }
+        require(damping > 0f) { "damping must be positive" }
+    }
+
+    /** Compose stiffness for a unit mass: (2 * pi / response) squared. */
+    public val stiffness: Float
+        get() {
+            val omega = (2 * PI / response).toFloat()
+            return omega * omega
+        }
+
+    public fun <T> spec(visibilityThreshold: T? = null): SpringSpec<T> =
+        spring(dampingRatio = damping, stiffness = stiffness, visibilityThreshold = visibilityThreshold)
+}
+
+/** The five springs PaneUI uses. A component picks one by purpose and never invents its own. */
+public object PaneMotion {
+    /** Toggles and presses. */
+    public val snap: PaneSpring = PaneSpring(response = 0.25f, damping = 0.9f)
+
+    /** Sheets and navigation. */
+    public val glide: PaneSpring = PaneSpring(response = 0.35f, damping = 0.86f)
+
+    /** Menus and popovers growing out of their source. */
+    public val emerge: PaneSpring = PaneSpring(response = 0.42f, damping = 0.78f)
+
+    /** Glass shapes merging and splitting. */
+    public val liquid: PaneSpring = PaneSpring(response = 0.5f, damping = 0.7f)
+
+    /** Large layout changes, with no overshoot. */
+    public val settle: PaneSpring = PaneSpring(response = 0.6f, damping = 1f)
+}

@@ -1,0 +1,75 @@
+package io.github.frantica.paneui.tokens
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+
+/** Colours named by the job they do, never by how they look. */
+@Immutable
+public data class PaneColors(
+    val background: Color,
+    val surface: Color,
+    val ink: Color,
+    val inkMuted: Color,
+    val hairline: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val accentInk: Color,
+    val accentSoft: Color,
+    val isDark: Boolean,
+)
+
+/**
+ * Builds a full palette from one brand colour. There is no default accent on purpose:
+ * a theme has to choose one.
+ *
+ * Neutrals lean slightly toward [accent], and every text role is adjusted until it
+ * reaches [MinTextContrast] on the surface it is drawn on.
+ */
+public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
+    require(accent.alpha == 1f) { "The accent colour must be opaque" }
+    val paper = if (isDark) Color(0xFF0C0D0E) else Color(0xFFFFFFFF)
+    val pole = if (isDark) Color.White else Color.Black
+    val background = lerp(paper, accent, if (isDark) 0.03f else 0.015f)
+    val surface = lerp(if (isDark) Color(0xFF17191B) else Color(0xFFF3F4F4), accent, 0.03f)
+    val accentSoft = accent.copy(alpha = if (isDark) 0.22f else 0.12f).compositeOver(background)
+    val ink = lerp(if (isDark) Color(0xFFF1F2F2) else Color(0xFF131415), accent, 0.03f)
+    val inkMuted = lerp(ink, background, 0.35f)
+        .towards(pole, background)
+        .towards(pole, surface)
+    return PaneColors(
+        background = background,
+        surface = surface,
+        ink = ink,
+        inkMuted = inkMuted,
+        hairline = ink.copy(alpha = 0.12f),
+        accent = accent,
+        onAccent = if (contrastRatio(Color.White, accent) >= MinTextContrast) Color.White else Color.Black,
+        accentInk = accent.towards(pole, accentSoft).towards(pole, background),
+        accentSoft = accentSoft,
+        isDark = isDark,
+    )
+}
+
+/** WCAG AA contrast for body text. */
+public const val MinTextContrast: Float = 4.5f
+
+/** WCAG contrast ratio of two opaque colours, from 1 to 21. */
+public fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance() + 0.05f
+    val lb = b.luminance() + 0.05f
+    return if (la > lb) la / lb else lb / la
+}
+
+/** Moves this colour toward [pole] in small steps until it is readable on [on]. */
+private fun Color.towards(pole: Color, on: Color): Color {
+    var step = 0
+    var result = this
+    while (contrastRatio(result, on) < MinTextContrast && step < 20) {
+        step++
+        result = lerp(this, pole, step / 20f)
+    }
+    return result
+}
