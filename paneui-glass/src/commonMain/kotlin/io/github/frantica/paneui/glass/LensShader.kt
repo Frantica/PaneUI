@@ -15,11 +15,14 @@ uniform float extent;
 uniform float power;
 uniform float edge;
 uniform float bend;
+uniform float zoom;
+uniform float clear;
 uniform float dispersion;
 uniform float vibrancy;
 uniform float4 wash;
+uniform float filters;
 uniform float limit;
-uniform float dark;
+uniform float dims;
 uniform float2 light;
 uniform float rimWidth;
 uniform float rimStrength;
@@ -34,18 +37,20 @@ float3 toGamma(float3 c) {
     return mix(c * 12.92, 1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 
-// Keeps text readable: lifts only what is too dark (light theme) or dims only what is too
-// bright (dark theme), with a soft knee so no line shows where it starts.
+// Keeps text readable: lifts only what is too dark for dark text, or dims only what is
+// too bright for light text, with a soft knee so no line shows where it starts.
 float3 guard(float3 c) {
     float3 lin = toLinear(clamp(c, 0.0, 1.0));
     float y = dot(lin, luma);
     float knee = sqrt((y - limit) * (y - limit) + 0.0016);
-    if (dark > 0.5) {
+    if (dims > 0.5) {
         float target = max(0.5 * (y + limit - knee), 0.0);
         lin *= target / max(y, 0.0001);
     } else {
         float target = min(0.5 * (y + limit + knee), 1.0);
-        lin = mix(lin, float3(1.0), clamp((target - y) / max(1.0 - y, 0.0001), 0.0, 1.0));
+        // Coloured glass brightens toward its own tint, because white would turn it muddy.
+        float3 goal = mix(float3(1.0), toLinear(wash.rgb), filters);
+        lin = mix(lin, goal, clamp((target - y) / max(dot(goal, luma) - y, 0.0001), 0.0, 1.0));
     }
     return toGamma(clamp(lin, 0.0, 1.0));
 }
@@ -67,7 +72,11 @@ half4 main(float2 xy) {
 
     float slope = clamp(1.0 + distance / edge, 0.0, 1.0);
     float lift = 1.0 - sqrt(1.0 - slope * slope);
-    float2 look = -normal * bend * lift;
+    float2 look = -normal * bend * lift - p * (1.0 - 1.0 / zoom);
+    float cover = clamp(0.5 - distance, 0.0, 1.0);
+
+    // Clear glass only bends what is drawn inside it, such as a label.
+    if (clear > 0.5) return content.eval(xy + look) * half(cover);
 
     half4 seen = content.eval(xy + look);
     if (lift > 0.01) {
@@ -76,6 +85,8 @@ half4 main(float2 xy) {
     }
     float3 color = float3(seen.rgb) + wash.rgb * (1.0 - float(seen.a));
     color = mix(float3(dot(color, luma)), color, vibrancy);
+    // Coloured glass takes light away, so white turns into the full tint instead of a pale one.
+    color = mix(color, color * wash.rgb, filters);
     color = mix(color, wash.rgb, wash.a);
 
     float facingLight = dot(normal, light);
@@ -83,9 +94,8 @@ half4 main(float2 xy) {
     // The glow reaches far enough to sit under text, so it goes through the guard. The rim does not.
     color = guard(color + 0.12 * glint * slope * slope * slope * rimStrength);
     float rim = smoothstep(-rimWidth - 1.0, -rimWidth, distance);
-    color += (0.15 + 0.85 * glint * glint) * rim * rimStrength;
+    color = mix(color, float3(1.0), (0.15 + 0.85 * glint * glint) * rim * rimStrength);
 
-    float cover = clamp(0.5 - distance, 0.0, 1.0);
     return half4(half3(clamp(color, 0.0, 1.0) * cover), half(cover));
 }
 """

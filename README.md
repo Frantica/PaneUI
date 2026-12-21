@@ -3,7 +3,7 @@
 A UI library for Android and iOS, built with Compose Multiplatform. One component API, two materials:
 a quiet **Matte** and a refractive **Glass**.
 
-**Status:** early groundwork. Theme tokens, springs, a button, a segmented control, a tab bar and a glass prototype for Android work. On iOS, glass is a plain tint for now. Nothing is published.
+**Status:** early groundwork. Theme tokens, springs, buttons, a segmented control, a tab bar and a glass prototype for Android work. On iOS, glass is a plain tint for now. Nothing is published.
 
 ## Modules
 
@@ -36,9 +36,11 @@ PaneTheme(accent = Color(0xFFFF5A1F)) {
 Pick one of a few options, or switch between the main parts of an app:
 
 ```kotlin
-PaneSegmented(listOf("Day", "Week", "Month"), selected = range, onSelect = { range = it })
-PaneTabBar(backdrop, tabs = listOf("Home", "Search"), selected = tab, onSelect = { tab = it })
+PaneSegmented(listOf(PaneOption("List", listIcon), PaneOption("Map", mapIcon)), selected = view, onSelect = { view = it })
+PaneTabBar(backdrop, tabs = listOf(PaneOption("Home", homeIcon), PaneOption("Search", searchIcon)), selected = tab, onSelect = { tab = it })
 ```
+
+Buttons and segmented controls are as wide as their labels. Add `Modifier.fillMaxWidth()` to stretch them.
 
 Every corner uses `PaneShape`, which eases into the curve instead of switching from straight to round.
 
@@ -65,7 +67,11 @@ Each device gets the best tier it can draw. Power saver and heat step it down, a
 | Veil | Nearly solid tint | Android 7 to 11, iOS for now |
 | Matte | Solid surface | Power saver, or a hot device |
 
-Text in `PaneTheme.colors.ink` stays readable on every tier, whatever is behind the glass.
+The active tab or segment is the accent colour made of the same material: a denser lens, tinted frost, a tinted veil or solid colour.
+
+Text in `PaneTheme.colors.ink` stays readable on every tier, whatever is behind the glass. So does `onAccent` on the active item.
+
+For an app without glass, pass `tier = PaneGlassTier.Matte` to `PaneTheme`.
 
 ## Licence
 

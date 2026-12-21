@@ -2,42 +2,48 @@ package io.github.frantica.paneui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.glass.PaneBackdrop
 import io.github.frantica.paneui.glass.PaneGlassTier
-import io.github.frantica.paneui.glass.rememberPaneGlassTier
+import io.github.frantica.paneui.glass.paneActiveGlass
+import io.github.frantica.paneui.glass.paneGlass
+import io.github.frantica.paneui.glass.paneLens
+import io.github.frantica.paneui.glass.paneSurface
 import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.tokens.PaneLift
 import io.github.frantica.paneui.tokens.PaneRadius
@@ -48,149 +54,279 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-/** Picks one of a few short [options], such as "Day", "Week" and "Month". Use two to five. */
+/** One choice in a [PaneSegmented] or [PaneTabBar]. */
+@Immutable
+public data class PaneOption(val label: String, val icon: ImageVector? = null)
+
+/**
+ * Picks one of a few short [options], such as list, grid or map. Use two to five.
+ *
+ * It is as wide as its labels. Pass `Modifier.fillMaxWidth()` to stretch it.
+ */
 @Composable
 public fun PaneSegmented(
-    options: List<String>,
+    options: List<PaneOption>,
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    tier: PaneGlassTier = PaneTheme.tier,
 ) {
-    val radius = PaneRadius.control
-    Box(modifier.height(PaneSize.control).background(PaneTheme.colors.well, PaneShape(radius))) {
-        Selector(options, selected, onSelect, enabled, Role.RadioButton, radius, cellPadding = PaneSpace.s)
-    }
+    val colors = PaneTheme.colors
+    val radius = PaneRadius.capsule(PaneSize.control)
+    Selector(
+        options = options,
+        selected = selected,
+        onSelect = onSelect,
+        modifier = modifier,
+        height = PaneSize.control,
+        surface = Modifier.paneSurface(colors.well, colors, radius, PaneGlassTier.Matte),
+        fill = { inner ->
+            if (enabled) paneActiveGlass(backdrop = null, colors, inner, tier)
+            else paneSurface(colors.raised, colors, inner, PaneGlassTier.Matte)
+        },
+        tier = tier,
+        enabled = enabled,
+        role = Role.RadioButton,
+        cellPadding = PaneSpace.l,
+        equal = false,
+        stacked = false,
+    )
 }
 
-/** A floating glass bar that switches between the main [tabs] of an app. */
+/** A floating glass bar that switches between the main [tabs] of an app. Icons sit above labels. */
 @Composable
 public fun PaneTabBar(
     backdrop: PaneBackdrop,
-    tabs: List<String>,
+    tabs: List<PaneOption>,
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    tier: PaneGlassTier = rememberPaneGlassTier(),
+    tier: PaneGlassTier = PaneTheme.tier,
 ) {
-    val radius = PaneSize.bar / 2
-    PaneGlass(backdrop, modifier.height(PaneSize.bar).width(IntrinsicSize.Max), radius, tier) {
-        Selector(tabs, selected, onSelect, enabled = true, Role.Tab, radius, cellPadding = PaneSpace.xl)
-    }
+    val colors = PaneTheme.colors
+    val radius = PaneRadius.capsule(PaneSize.bar)
+    Selector(
+        options = tabs,
+        selected = selected,
+        onSelect = onSelect,
+        modifier = modifier,
+        height = PaneSize.bar,
+        surface = Modifier.paneGlass(backdrop, colors, radius, tier),
+        fill = { inner -> paneActiveGlass(backdrop, colors, inner, tier) },
+        tier = tier,
+        enabled = true,
+        role = Role.Tab,
+        cellPadding = PaneSpace.xl,
+        equal = true,
+        stacked = true,
+    )
 }
 
-/** A row of equal cells with a raised thumb that slides to the selected one. */
-@Composable
-private fun Selector(
-    labels: List<String>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    enabled: Boolean,
-    role: Role,
-    radius: Dp,
-    cellPadding: Dp,
-) {
-    require(selected in labels.indices) { "selected is $selected but there are ${labels.size} labels" }
-    val inset = PaneSpace.xs
-    val shape = PaneShape(PaneRadius.concentric(radius, inset))
+/** Where the cells are, and how far the thumb has travelled between them. */
+@Stable
+private class Track(selected: Int) {
+    /** The left edge of every cell, then the right edge of the last one. */
+    var edges by mutableStateOf(listOf(0))
+
     // The edge in front arrives first and the one behind catches up, so the thumb stretches as it
     // travels. Neither spring visibly overshoots.
-    val start = remember { Animatable(selected.toFloat()) }
-    val end = remember { Animatable(selected.toFloat()) }
-    LaunchedEffect(selected) {
-        val target = selected.toFloat()
+    private val start = Animatable(selected.toFloat())
+    private val end = Animatable(selected.toFloat())
+
+    val left: Int get() = edgeAt(min(start.value, end.value))
+    val right: Int get() = edgeAt(max(start.value, end.value) + 1)
+
+    /** 0 at rest and 1 when well stretched. */
+    val stretch: Float get() = (abs(start.value - end.value) * 2.5f).coerceAtMost(1f)
+
+    /** True while labels slide under the edge of the thumb. At rest they are clear of it. */
+    val crossing: () -> Boolean = { start.value != end.value }
+
+    private fun edgeAt(index: Float): Int {
+        val from = index.toInt().coerceIn(0, edges.lastIndex)
+        val to = (from + 1).coerceAtMost(edges.lastIndex)
+        return (edges[from] + (edges[to] - edges[from]) * (index - from)).roundToInt()
+    }
+
+    suspend fun moveTo(target: Float) = coroutineScope {
         val forward = target > start.value
         launch { start.animateTo(target, (if (forward) PaneMotion.glide else PaneMotion.snap).spec()) }
         launch { end.animateTo(target, (if (forward) PaneMotion.snap else PaneMotion.glide).spec()) }
     }
-    val interactions = remember(labels.size) { List(labels.size) { MutableInteractionSource() } }
-    val held by interactions[selected].collectIsPressedAsState()
-    val lift by animateFloatAsState(if (held) 1.05f else 1f, PaneMotion.snap.spec())
+}
 
-    Box {
-        if (enabled) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .layout { measurable, constraints ->
-                        // The labels decide the width, so the thumb adds nothing when asked for its own.
-                        if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) return@layout layout(0, 0) {}
-                        val pad = inset.roundToPx()
-                        val cell = constraints.maxWidth.toFloat() / labels.size
-                        val from = (min(start.value, end.value) * cell).roundToInt() + pad
-                        val to = ((max(start.value, end.value) + 1) * cell).roundToInt() - pad
-                        val thumb = measurable.measure(
-                            Constraints.fixed((to - from).coerceAtLeast(0), (constraints.maxHeight - 2 * pad).coerceAtLeast(0)),
-                        )
-                        layout(constraints.maxWidth, constraints.maxHeight) { thumb.placeRelative(from, pad) }
-                    }
+/**
+ * A row of cells with a thumb that slides to the selected one.
+ *
+ * The labels are drawn twice: once on the track, and once in the thumb's own colour, showing only
+ * inside the thumb. A label changes colour exactly where the edge of the thumb crosses it.
+ *
+ * The [surface] is [height] tall. A short one sits in the middle of cells that fill a touch target.
+ */
+@Composable
+private fun Selector(
+    options: List<PaneOption>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier,
+    height: Dp,
+    surface: Modifier,
+    fill: Modifier.(radius: Dp) -> Modifier,
+    tier: PaneGlassTier,
+    enabled: Boolean,
+    role: Role,
+    cellPadding: Dp,
+    equal: Boolean,
+    stacked: Boolean,
+) {
+    require(selected in options.indices) { "selected is $selected but there are ${options.size} options" }
+    val colors = PaneTheme.colors
+    val inner = PaneRadius.concentric(PaneRadius.capsule(height), PaneSpace.xs)
+    val slack = (PaneSize.touch - height).coerceAtLeast(0.dp) / 2
+    val track = remember { Track(selected) }
+    LaunchedEffect(selected) { track.moveTo(selected.toFloat()) }
+
+    val interactions = remember(options.size) { List(options.size) { MutableInteractionSource() } }
+    val held by interactions[selected].collectIsPressedAsState()
+    val press by animateFloatAsState(if (held) 1f else 0f, PaneMotion.snap.spec())
+    // Thicker glass lifts further off the track while it moves.
+    val rise = when (tier) {
+        PaneGlassTier.Lens -> 0.14f
+        PaneGlassTier.Frost -> 0.08f
+        PaneGlassTier.Veil -> 0.05f
+        PaneGlassTier.Matte -> 0.03f
+    }
+
+    val cells = @Composable {
+        options.forEachIndexed { index, option ->
+            val source = interactions[index]
+            val focused by source.collectIsFocusedAsState()
+            val pressed by source.collectIsPressedAsState()
+            val scale by animateFloatAsState(if (pressed && index != selected) 0.94f else 1f, PaneMotion.snap.spec())
+            CellContent(
+                option = option,
+                color = if (enabled) colors.ink else colors.inkMuted,
+                stacked = stacked,
+                modifier = Modifier
+                    .selectable(index == selected, source, indication = null, enabled = enabled, role = role) { onSelect(index) }
+                    .padding(horizontal = PaneSpace.xs, vertical = PaneSpace.xs + slack)
+                    .focusRing(focused, colors.accentInk, inner)
+                    .padding(horizontal = cellPadding - PaneSpace.xs)
                     .graphicsLayer {
-                        scaleX = lift
-                        scaleY = lift
-                    }
-                    .dropShadow(shape, Shadow(radius = PaneLift.blur, color = PaneLift.color, offset = DpOffset(0.dp, PaneLift.drop)))
-                    .background(PaneTheme.colors.raised, shape),
+                        scaleX = scale
+                        scaleY = scale
+                    },
             )
         }
-        Row(Modifier.selectableGroup()) {
-            labels.forEachIndexed { index, label ->
-                Cell(
-                    label = label,
-                    selected = index == selected,
-                    // How much of this cell the thumb covers, so the colour changes as it passes.
-                    cover = { (1 - abs((start.value + end.value) / 2 - index)).coerceIn(0f, 1f) },
-                    enabled = enabled,
-                    role = role,
-                    shape = shape,
-                    inset = inset,
-                    padding = cellPadding,
-                    interactions = interactions[index],
-                    onClick = { onSelect(index) },
-                )
-            }
+    }
+    val thumb = @Composable {
+        Box(
+            Modifier
+                .graphicsLayer {
+                    val scale = 1f + rise * max(track.stretch, press)
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .dropShadow(PaneShape(inner), Shadow(PaneLift.blur, PaneLift.color, offset = DpOffset(0.dp, PaneLift.drop)))
+                .fill(inner)
+                .paneLens(inner, tier, track.crossing)
+                .clearAndSetSemantics {},
+        ) {
+            ThumbLabels(options, if (enabled) colors.onAccent else colors.inkMuted, stacked, cellPadding, track)
+        }
+    }
+
+    Layout(
+        contents = listOf({ Box(surface) }, cells, thumb),
+        modifier = modifier.height(height + slack * 2).selectableGroup(),
+    ) { (surfaceSlot, cellSlots, thumbSlot), constraints ->
+        val fullHeight = constraints.maxHeight
+        val top = slack.roundToPx()
+        val visible = fullHeight - 2 * top
+        val widths = cellWidths(
+            natural = cellSlots.map { max(it.maxIntrinsicWidth(fullHeight), PaneSize.touch.roundToPx()) },
+            least = constraints.minWidth,
+            most = constraints.maxWidth,
+            equal = equal,
+        )
+        val edges = widths.runningFold(0, Int::plus)
+        if (track.edges != edges) track.edges = edges
+        val placed = cellSlots.mapIndexed { i, cell -> cell.measure(Constraints.fixed(widths[i], fullHeight)) }
+        val base = surfaceSlot.first().measure(Constraints.fixed(edges.last(), visible))
+        val inset = PaneSpace.xs.roundToPx()
+        val left = track.left + inset
+        val pill = thumbSlot.first().measure(
+            Constraints.fixed((track.right - inset - left).coerceAtLeast(0), (visible - 2 * inset).coerceAtLeast(0)),
+        )
+        layout(edges.last(), fullHeight) {
+            base.placeRelative(0, top)
+            placed.forEachIndexed { i, cell -> cell.placeRelative(edges[i], 0) }
+            pill.placeRelative(left, top + inset)
+        }
+    }
+}
+
+/** The whole row of labels again, held still while the thumb slides over it. */
+@Composable
+private fun ThumbLabels(options: List<PaneOption>, color: Color, stacked: Boolean, cellPadding: Dp, track: Track) {
+    Layout(content = {
+        options.forEach { CellContent(it, color, stacked, Modifier.padding(horizontal = cellPadding)) }
+    }) { labels, constraints ->
+        val edges = track.edges
+        val inset = PaneSpace.xs.roundToPx()
+        val placed = labels.mapIndexed { i, label ->
+            label.measure(Constraints.fixed(edges[i + 1] - edges[i], constraints.maxHeight + 2 * inset))
+        }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            val left = track.left + inset
+            placed.forEachIndexed { i, label -> label.placeRelative(edges[i] - left, -inset) }
         }
     }
 }
 
 @Composable
-private fun RowScope.Cell(
-    label: String,
-    selected: Boolean,
-    cover: () -> Float,
-    enabled: Boolean,
-    role: Role,
-    shape: PaneShape,
-    inset: Dp,
-    padding: Dp,
-    interactions: MutableInteractionSource,
-    onClick: () -> Unit,
-) {
-    val colors = PaneTheme.colors
-    val focused by interactions.collectIsFocusedAsState()
-    val pressed by interactions.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed && !selected) 0.94f else 1f, PaneMotion.snap.spec())
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .selectable(selected, interactions, indication = null, enabled = enabled, role = role, onClick = onClick)
-            .padding(inset)
-            .then(if (focused) Modifier.border(2.dp, colors.accentInk, shape) else Modifier)
-            .padding(horizontal = padding - inset)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        contentAlignment = Alignment.Center,
-    ) {
+private fun CellContent(option: PaneOption, color: Color, stacked: Boolean, modifier: Modifier) {
+    val type = PaneTheme.type
+    val icon = option.icon
+    val above = stacked && icon != null
+    val label = @Composable {
         BasicText(
-            text = label,
-            style = PaneTheme.type.label,
-            color = { if (enabled) lerp(colors.ink, colors.accentInk, cover()) else colors.inkMuted },
+            text = option.label,
+            style = (if (above) type.smallLabel else type.label).copy(color = color),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
+    if (above) {
+        Column(modifier, Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+            ControlIcon(icon, color)
+            label()
+        }
+    } else {
+        Row(modifier, Arrangement.spacedBy(PaneSpace.s, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+            icon?.let { ControlIcon(it, color) }
+            label()
+        }
+    }
 }
+
+/**
+ * How wide each cell is, for a row between [least] and [most] wide. Cells keep their [natural]
+ * width unless [equal] is set, and share spare room so that they are equal when every label fits.
+ */
+internal fun cellWidths(natural: List<Int>, least: Int, most: Int, equal: Boolean): List<Int> {
+    val total = natural.sum()
+    val even = natural.max() * natural.size
+    val room = (if (equal) even else total).coerceIn(least, max(least, most))
+    return if (room in total until even) {
+        natural.zip(share(room - total, natural.size), Int::plus)
+    } else {
+        share(room, natural.size)
+    }
+}
+
+private fun share(room: Int, count: Int): List<Int> = List(count) { room / count + if (it < room % count) 1 else 0 }

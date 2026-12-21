@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -29,7 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.PaneButton
+import io.github.frantica.paneui.PaneButtonSize
 import io.github.frantica.paneui.PaneButtonStyle
+import io.github.frantica.paneui.PaneIconButton
+import io.github.frantica.paneui.PaneOption
 import io.github.frantica.paneui.PaneSegmented
 import io.github.frantica.paneui.PaneTabBar
 import io.github.frantica.paneui.PaneTheme
@@ -51,15 +55,18 @@ private val springs = listOf(
     "settle" to PaneMotion.settle,
 )
 
-private enum class Page(val label: String) { Components("Components"), Glass("Glass") }
+private enum class Page(val option: PaneOption) {
+    Components(PaneOption("Components", Icons.components)),
+    Glass(PaneOption("Glass", Icons.glass)),
+}
 
 /** The demo app, shared by Android and iOS. */
 @Composable
 public fun Catalog() {
-    PaneTheme(accent = Color(0xFFFF5A1F)) {
+    var tier by rememberSaveable { mutableStateOf<PaneGlassTier?>(null) }
+    val best = rememberPaneGlassTier()
+    PaneTheme(accent = Color(0xFFFF5A1F), tier = tier ?: best) {
         var page by rememberSaveable { mutableStateOf(Page.Components) }
-        var tier by rememberSaveable { mutableStateOf<PaneGlassTier?>(null) }
-        val best = rememberPaneGlassTier()
         val backdrop = rememberPaneBackdrop()
         val scrolls = Page.entries.map { rememberScrollState() }
         Box(Modifier.fillMaxSize()) {
@@ -84,13 +91,12 @@ public fun Catalog() {
                     Page.Glass -> GlassPage(best, tier, onTier = { tier = it })
                 }
             }
-            if (page == Page.Glass) DraggableGlass(backdrop, tier ?: best)
+            if (page == Page.Glass) DraggableGlass(backdrop)
             PaneTabBar(
                 backdrop = backdrop,
-                tabs = Page.entries.map { it.label },
+                tabs = Page.entries.map { it.option },
                 selected = page.ordinal,
                 onSelect = { page = Page.entries[it] },
-                tier = tier ?: best,
                 modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(PaneSpace.l),
             )
         }
@@ -99,21 +105,60 @@ public fun Catalog() {
 
 @Composable
 private fun Buttons() {
-    var saves by remember { mutableIntStateOf(0) }
-    Section("Button")
-    PaneButton("Save changes", { saves++ }, Modifier.fillMaxWidth(), PaneButtonStyle.Prominent)
-    PaneButton("Add a photo", {}, Modifier.fillMaxWidth())
-    PaneButton("Skip for now", {}, Modifier.fillMaxWidth(), PaneButtonStyle.Plain)
-    PaneButton("Upload unavailable", {}, Modifier.fillMaxWidth(), enabled = false)
-    Note("Saved $saves times")
+    var saved by remember { mutableStateOf(false) }
+    var liked by remember { mutableStateOf(false) }
+    Section("Buttons")
+    PaneButton(
+        label = if (saved) "Changes saved" else "Save changes",
+        onClick = { saved = !saved },
+        modifier = Modifier.fillMaxWidth(),
+        style = PaneButtonStyle.Prominent,
+        size = PaneButtonSize.Large,
+        icon = Icons.check.takeIf { saved },
+    )
+    Line {
+        PaneButton("Add photo", {}, icon = Icons.plus)
+        PaneButton("Skip", {}, style = PaneButtonStyle.Plain)
+        PaneIconButton(
+            icon = Icons.heart,
+            description = if (liked) "Remove from favourites" else "Add to favourites",
+            onClick = { liked = !liked },
+            style = if (liked) PaneButtonStyle.Prominent else PaneButtonStyle.Soft,
+        )
+        PaneIconButton(Icons.share, "Share", {})
+    }
+    Line {
+        PaneButton("Follow", {}, style = PaneButtonStyle.Prominent, size = PaneButtonSize.Small)
+        PaneButton("Message", {}, size = PaneButtonSize.Small)
+        PaneButton("Unavailable", {}, size = PaneButtonSize.Small, enabled = false)
+    }
 }
 
 @Composable
 private fun Selectors() {
+    var view by remember { mutableIntStateOf(0) }
     var range by remember { mutableIntStateOf(1) }
     Section("Segmented control")
-    PaneSegmented(listOf("Day", "Week", "Month"), range, { range = it }, Modifier.fillMaxWidth())
-    PaneSegmented(listOf("List", "Map"), 0, {}, Modifier.fillMaxWidth(), enabled = false)
+    Note("As wide as its labels")
+    PaneSegmented(
+        options = listOf(PaneOption("List", Icons.list), PaneOption("Grid", Icons.grid), PaneOption("Map", Icons.map)),
+        selected = view,
+        onSelect = { view = it },
+    )
+    Note("Stretched to fill")
+    PaneSegmented(listOf("Day", "Week", "Month").map { PaneOption(it) }, range, { range = it }, Modifier.fillMaxWidth())
+    Note("Disabled")
+    PaneSegmented(listOf(PaneOption("Public"), PaneOption("Private")), 0, {}, enabled = false)
+}
+
+@Composable
+private fun Line(content: @Composable () -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(PaneSpace.s),
+        verticalArrangement = Arrangement.spacedBy(PaneSpace.s),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) { content() }
 }
 
 @Composable
@@ -131,7 +176,7 @@ private fun SpringLane(name: String, spring: PaneSpring, atEnd: Boolean) {
     // The end inset leaves room for overshoot.
     BoxWithConstraints(Modifier.fillMaxWidth().padding(end = PaneSpace.xl)) {
         val travel = constraints.maxWidth
-        val dot = 24.dp
+        val dot = 20.dp
         Box(
             Modifier
                 .offset { IntOffset((progress * (travel - dot.roundToPx())).roundToInt(), 0) }

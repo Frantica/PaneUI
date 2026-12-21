@@ -6,6 +6,7 @@ import android.graphics.RenderEffect as PlatformEffect
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import io.github.frantica.paneui.tokens.PaneOptics
@@ -30,29 +31,37 @@ private fun frost(spec: GlassSpec): PlatformEffect {
     )
 }
 
+/** Compiled once. Each effect copies the values it was built with, so surfaces can share it. */
+@RequiresApi(33)
+private object Lens {
+    val shader = RuntimeShader(LensShader)
+}
+
 @RequiresApi(33)
 private fun lens(spec: GlassSpec): PlatformEffect {
     val angle = PaneOptics.lightAngle * PI.toFloat() / 180f
-    val wash = spec.colors.wash
-    val rim = spec.colors.rim
-    val shader = RuntimeShader(LensShader).apply {
+    val optic = spec.optic
+    val wash = spec.colors?.wash ?: Color.Transparent
+    val shader = Lens.shader.apply {
         setFloatUniform("size", spec.size.width, spec.size.height)
         setFloatUniform("margin", spec.margin)
         setFloatUniform("extent", spec.corner.extent)
         setFloatUniform("power", spec.corner.power)
-        setFloatUniform("edge", min(PaneOptics.edge.value * spec.density, spec.size.minDimension / 2))
-        setFloatUniform("bend", min(PaneOptics.bend.value * spec.density, spec.size.minDimension / 2))
+        setFloatUniform("edge", min(optic.edge.value * spec.density, spec.size.minDimension / 2))
+        setFloatUniform("bend", min(optic.bend.value * spec.density, spec.size.minDimension / 2))
+        setFloatUniform("zoom", optic.zoom)
+        setFloatUniform("clear", if (spec.colors == null) 1f else 0f)
         setFloatUniform("dispersion", PaneOptics.dispersion)
         setFloatUniform("vibrancy", PaneOptics.vibrancy)
         setFloatUniform("wash", wash.red, wash.green, wash.blue, wash.alpha)
-        setFloatUniform("limit", spec.colors.luminanceLimit)
-        setFloatUniform("dark", if (spec.isDark) 1f else 0f)
+        setFloatUniform("filters", if (spec.colors?.filters == true) 1f else 0f)
+        setFloatUniform("limit", spec.colors?.luminanceLimit ?: 0f)
+        setFloatUniform("dims", if (spec.colors?.dims == true) 1f else 0f)
         setFloatUniform("light", sin(angle), -cos(angle))
         setFloatUniform("rimWidth", PaneOptics.rim.value * spec.density)
-        setFloatUniform("rimStrength", rim.alpha)
+        setFloatUniform("rimStrength", spec.colors?.rim?.alpha ?: 0f)
     }
-    return PlatformEffect.createChainEffect(
-        PlatformEffect.createRuntimeShaderEffect(shader, "content"),
-        blur(PaneOptics.lensBlur.value * spec.density),
-    )
+    val lens = PlatformEffect.createRuntimeShaderEffect(shader, "content")
+    val blur = optic.blur.value * spec.density
+    return if (blur > 0f) PlatformEffect.createChainEffect(lens, blur(blur)) else lens
 }

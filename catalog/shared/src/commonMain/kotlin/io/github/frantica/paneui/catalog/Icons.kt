@@ -1,0 +1,33 @@
+package io.github.frantica.paneui.catalog
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+/** The few line icons the demo needs, drawn on a 24-point grid. */
+internal object Icons {
+    val list = icon("M9 6H20 M9 12H20 M9 18H20 M4 6H4.01 M4 12H4.01 M4 18H4.01")
+    val grid = icon("M4 6a2 2 0 0 1 2-2h4v6H4z M14 4h4a2 2 0 0 1 2 2v4h-6z M4 14h6v6H6a2 2 0 0 1-2-2z M14 14h6v4a2 2 0 0 1-2 2h-4z")
+    val map = icon("M12 21c4-4.5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6.5 6 11z M12 12a2 2 0 1 0 0-4a2 2 0 0 0 0 4z")
+    val components = icon("M12 3l8 4.5-8 4.5-8-4.5z M4 12l8 4.5 8-4.5 M4 16.5L12 21l8-4.5")
+    val glass = icon("M12 3c4 4.5 6 7.5 6 10.5a6 6 0 0 1-12 0C6 10.5 8 7.5 12 3z M9 14a3 3 0 0 0 3 3")
+    val plus = icon("M12 5V19 M5 12H19")
+    val share = icon("M12 15V4 M8 8l4-4 4 4 M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5")
+    val heart = icon("M12 20C7 16 4 13 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 13 17 16 12 20z")
+    val check = icon("M5 12.5l4.5 4.5L19 7.5")
+
+    private fun icon(path: String): ImageVector =
+        ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+            .addPath(
+                pathData = addPathNodes(path),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+            .build()
+}

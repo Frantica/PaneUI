@@ -53,6 +53,23 @@ class PaneTokensTest {
     }
 
     @Test
+    fun onAccentIsReadableOnActiveGlassOverAnyContent() {
+        val steps = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
+        for (r in steps) for (g in steps) for (b in steps) for (dark in listOf(false, true)) {
+            val c = paneColors(Color(r, g, b), dark)
+            val glass = paneActiveGlassColors(c)
+            val text = c.onAccent.luminance() + 0.05f
+            val limit = glass.luminanceLimit + 0.05f
+            val lens = if (glass.dims) text / limit else limit / text
+            assertTrue(lens >= MinTextContrast, "lens is $lens for accent ($r, $g, $b), dark=$dark")
+            for (behind in listOf(Color.Black, Color.White, Color.Gray)) for (tint in listOf(glass.frost, glass.veil)) {
+                val ratio = contrastRatio(c.onAccent, tint.compositeOver(behind))
+                assertTrue(ratio >= MinTextContrast, "$tint is $ratio for accent ($r, $g, $b), dark=$dark")
+            }
+        }
+    }
+
+    @Test
     fun contrastOfBlackAndWhiteIsTwentyOne() {
         assertEquals(21f, contrastRatio(Color.Black, Color.White), 0.01f)
     }

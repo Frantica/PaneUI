@@ -7,19 +7,31 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** How one kind of lens bends what is behind it. */
+@Immutable
+public data class PaneOptic(
+    val blur: Dp,
+    /** Width of the curved band around the edge. The middle of the glass is flat. */
+    val edge: Dp,
+    /** How far inward the outermost pixel looks. */
+    val bend: Dp,
+    /** Magnification across the whole lens, where 1 is none. */
+    val zoom: Float,
+)
+
 /** The shape of the glass itself: how thick its edge is and how far it bends light. */
 public object PaneOptics {
-    /** Blur behind lens glass. Low, so the bent edge stays legible as a lens. */
-    public val lensBlur: Dp = 5.dp
+    /** Floating panes and bars. Low blur, so the bent edge stays legible as a lens. */
+    public val pane: PaneOptic = PaneOptic(blur = 5.dp, edge = 22.dp, bend = 34.dp, zoom = 1f)
+
+    /** The active item: a thicker lens that is curved nearly to its middle and magnifies. */
+    public val active: PaneOptic = PaneOptic(blur = 2.dp, edge = 30.dp, bend = 44.dp, zoom = 1.3f)
+
+    /** Labels inside the active lens. Only the outer edge bends, so text at rest is untouched. */
+    public val label: PaneOptic = PaneOptic(blur = 0.dp, edge = 10.dp, bend = 6.dp, zoom = 1f)
 
     /** Blur behind frosted glass, which has no bent edge to define it. */
     public val frostBlur: Dp = 20.dp
-
-    /** Width of the curved band around the edge. The middle of the glass is flat. */
-    public val edge: Dp = 22.dp
-
-    /** How far inward the outermost pixel looks. */
-    public val bend: Dp = 34.dp
 
     /** Width of the lit rim. */
     public val rim: Dp = 1.25.dp
@@ -28,7 +40,7 @@ public object PaneOptics {
     public val shadowBlur: Dp = 24.dp
     public val shadowDrop: Dp = 8.dp
 
-    /** How much further blue bends than red at the edge, as a fraction of [bend]. */
+    /** How much further blue bends than red at the edge, as a fraction of the bend. */
     public const val dispersion: Float = 0.08f
 
     /** Colour boost for what shows through, where 1 leaves it alone. */
@@ -38,13 +50,17 @@ public object PaneOptics {
     public const val lightAngle: Float = -35f
 }
 
-/** Glass colours for one palette. Each keeps `ink` readable over any content. */
+/** Glass colours for one palette. Each keeps the text drawn on it readable over any content. */
 @Immutable
 public data class PaneGlassColors(
-    /** Mixed lightly into lens glass so it reads as a material. */
+    /** Mixed into lens glass, so shapes behind it soften and it reads as a material. */
     val wash: Color,
-    /** The darkest (light theme) or brightest (dark theme) luminance lens glass may show. */
+    /** True for coloured glass, which filters what shows through it as well as covering it. */
+    val filters: Boolean,
+    /** The luminance lens glass may not cross: a ceiling when it [dims], otherwise a floor. */
     val luminanceLimit: Float,
+    /** True when the text is light, so bright content has to be dimmed behind it. */
+    val dims: Boolean,
     /** Laid over blurred content. */
     val frost: Color,
     /** Laid over sharp content, so it is nearly solid. */
@@ -53,25 +69,48 @@ public data class PaneGlassColors(
     val shadow: Color,
 )
 
+// Aim a little past the minimum to cover rounding to 8-bit colour.
+private const val GlassTextContrast = MinTextContrast * 1.04f
+
+/** Neutral glass, for text in `ink`. */
 public fun paneGlassColors(colors: PaneColors): PaneGlassColors {
-    val ink = colors.ink.luminance() + 0.05f
-    // Aim a little past the minimum to cover rounding to 8-bit colour.
-    val target = MinTextContrast * 1.04f
     return PaneGlassColors(
-        wash = colors.surface.copy(alpha = if (colors.isDark) 0.30f else 0.22f),
-        luminanceLimit = if (colors.isDark) ink / target - 0.05f else ink * target - 0.05f,
-        frost = colors.surface.untilReadable(colors, from = 0.45f),
-        veil = colors.surface.untilReadable(colors, from = 0.90f),
+        wash = colors.surface.copy(alpha = if (colors.isDark) 0.58f else 0.52f),
+        filters = false,
+        luminanceLimit = luminanceLimit(colors.ink, colors.isDark),
+        dims = colors.isDark,
+        frost = colors.surface.untilReadable(colors.ink, colors.isDark, from = 0.45f),
+        veil = colors.surface.untilReadable(colors.ink, colors.isDark, from = 0.90f),
         rim = Color.White.copy(alpha = if (colors.isDark) 0.45f else 0.85f),
         shadow = Color.Black.copy(alpha = if (colors.isDark) 0.40f else 0.16f),
     )
 }
 
-/** The most see-through version of this colour that keeps ink readable over the worst backdrop. */
-private fun Color.untilReadable(colors: PaneColors, from: Float): Color {
-    val worst = if (colors.isDark) Color.White else Color.Black
+/** Glass tinted with the accent for whatever is active, for text in `onAccent`. */
+public fun paneActiveGlassColors(colors: PaneColors): PaneGlassColors {
+    val dims = colors.onAccent == Color.White
+    return PaneGlassColors(
+        wash = colors.accent.copy(alpha = 0.72f),
+        filters = true,
+        luminanceLimit = luminanceLimit(colors.onAccent, dims),
+        dims = dims,
+        frost = colors.accent.untilReadable(colors.onAccent, dims, from = 0.80f),
+        veil = colors.accent.untilReadable(colors.onAccent, dims, from = 0.90f),
+        rim = Color.White.copy(alpha = if (colors.isDark) 0.65f else 0.90f),
+        shadow = PaneLift.color,
+    )
+}
+
+private fun luminanceLimit(text: Color, dims: Boolean): Float {
+    val light = text.luminance() + 0.05f
+    return (if (dims) light / GlassTextContrast else light * GlassTextContrast) - 0.05f
+}
+
+/** The most see-through version of this colour that keeps [text] readable over the worst backdrop. */
+private fun Color.untilReadable(text: Color, dims: Boolean, from: Float): Color {
+    val worst = if (dims) Color.White else Color.Black
     var alpha = from
-    while (alpha < 1f && contrastRatio(colors.ink, copy(alpha = alpha).compositeOver(worst)) < MinTextContrast * 1.04f) {
+    while (alpha < 1f && contrastRatio(text, copy(alpha = alpha).compositeOver(worst)) < GlassTextContrast) {
         alpha += 0.02f
     }
     return copy(alpha = alpha.coerceAtMost(1f))

@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.PaneGlass
+import io.github.frantica.paneui.PaneOption
 import io.github.frantica.paneui.PaneSegmented
 import io.github.frantica.paneui.PaneTheme
 import io.github.frantica.paneui.glass.PaneBackdrop
@@ -44,7 +45,7 @@ internal fun GlassPage(best: PaneGlassTier, chosen: PaneGlassTier?, onTier: (Pan
     BasicText("Glass", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
     Note("This device draws ${best.name}. Choose a tier to compare them.")
     PaneSegmented(
-        options = tiers.map { it.name },
+        options = tiers.map { PaneOption(it.name) },
         selected = tiers.indexOf(chosen ?: best),
         onSelect = { onTier(tiers[it].takeIf { tier -> tier != best }) },
         modifier = Modifier.fillMaxWidth(),
@@ -92,13 +93,12 @@ private fun DrawScope.checks(color: Color) {
 
 /** Follows the finger exactly and swells a little while held. */
 @Composable
-internal fun DraggableGlass(backdrop: PaneBackdrop, tier: PaneGlassTier) {
+internal fun DraggableGlass(backdrop: PaneBackdrop) {
     var place by remember { mutableStateOf(Offset(300f, 1100f)) }
     var held by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (held) 1.06f else 1f, PaneMotion.liquid.spec())
     PaneGlass(
         backdrop = backdrop,
-        tier = tier,
         radius = PaneRadius.container,
         modifier = Modifier
             .offset { IntOffset(place.x.roundToInt(), place.y.roundToInt()) }

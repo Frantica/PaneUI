@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.Dp
 import io.github.frantica.paneui.glass.PaneBackdrop
 import io.github.frantica.paneui.glass.PaneGlassTier
 import io.github.frantica.paneui.glass.paneGlass
-import io.github.frantica.paneui.glass.rememberPaneGlassTier
 import io.github.frantica.paneui.tokens.PaneRadius
 
 /**
@@ -21,7 +20,7 @@ public fun PaneGlass(
     backdrop: PaneBackdrop,
     modifier: Modifier = Modifier,
     radius: Dp = PaneRadius.container,
-    tier: PaneGlassTier = rememberPaneGlassTier(),
+    tier: PaneGlassTier = PaneTheme.tier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(

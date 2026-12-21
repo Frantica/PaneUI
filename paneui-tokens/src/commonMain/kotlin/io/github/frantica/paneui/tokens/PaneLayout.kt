@@ -18,11 +18,22 @@ public object PaneSpace {
 
 /** Heights shared by controls. */
 public object PaneSize {
-    /** The smallest touch target, and the height of a one-line control. */
-    public val control: Dp = 48.dp
+    /** The smallest area a finger has to hit. Smaller controls keep empty space around them. */
+    public val touch: Dp = 48.dp
+
+    /** Compact controls inside rows and toolbars. */
+    public val small: Dp = 32.dp
+
+    /** The usual height of a one-line control. */
+    public val control: Dp = 40.dp
+
+    /** The main action on a screen. */
+    public val large: Dp = 48.dp
 
     /** Bars that float above content. */
-    public val bar: Dp = 60.dp
+    public val bar: Dp = 56.dp
+
+    public val icon: Dp = 18.dp
 }
 
 /**
@@ -30,10 +41,14 @@ public object PaneSize {
  * another role.
  */
 public object PaneRadius {
-    /** Half of [PaneSize.control], so one-line controls are capsules. */
-    public val control: Dp = 24.dp
     public val container: Dp = 32.dp
     public val sheet: Dp = 40.dp
+
+    /** One-line controls are capsules, so their radius follows their [height]. */
+    public fun capsule(height: Dp): Dp = height / 2
+
+    /** A pressed capsule relaxes into a pane with this radius. */
+    public fun pressed(height: Dp): Dp = height / 3.5f
 
     /** The radius that keeps an inner corner parallel to [outer] when inset by [inset]. */
     public fun concentric(outer: Dp, inset: Dp): Dp = (outer - inset).coerceAtLeast(0.dp)

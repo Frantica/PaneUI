@@ -7,7 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.SolidColor
@@ -33,14 +35,13 @@ import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.tokens.PaneColors
 import io.github.frantica.paneui.tokens.PaneCorner
 import io.github.frantica.paneui.tokens.PaneGlassColors
+import io.github.frantica.paneui.tokens.PaneOptic
 import io.github.frantica.paneui.tokens.PaneOptics
 import io.github.frantica.paneui.tokens.PaneShape
+import io.github.frantica.paneui.tokens.paneActiveGlassColors
 import io.github.frantica.paneui.tokens.paneCorner
 import io.github.frantica.paneui.tokens.paneGlassColors
-import kotlin.math.PI
 import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * Draws a sheet of glass behind this content, showing [backdrop] through it.
@@ -58,13 +59,31 @@ public fun Modifier.paneGlass(
     val shadow = Shadow(radius = PaneOptics.shadowBlur, color = glass.shadow, offset = DpOffset(0.dp, PaneOptics.shadowDrop))
     return this
         .dropShadow(PaneShape(radius), shadow)
-        .then(GlassElement(backdrop, colors, glass, radius, minOf(tier, bestGlassTier)))
+        .then(GlassElement(backdrop, glass, PaneOptics.pane, colors.surface, colors.hairline, radius, minOf(tier, bestGlassTier)))
+}
+
+/**
+ * Draws the active item of a selector in the accent, made of whatever [tier] is made of: a denser
+ * lens, tinted frost, a tinted veil or solid colour. Text on it uses `colors.onAccent`.
+ *
+ * Pass null as the [backdrop] for a selector that is part of the content, not floating above it.
+ */
+public fun Modifier.paneActiveGlass(
+    backdrop: PaneBackdrop?,
+    colors: PaneColors,
+    radius: Dp,
+    tier: PaneGlassTier,
+): Modifier {
+    val glass = paneActiveGlassColors(colors)
+    return this then GlassElement(backdrop, glass, PaneOptics.active, colors.accent, null, radius, minOf(tier, bestGlassTier))
 }
 
 private data class GlassElement(
-    val backdrop: PaneBackdrop,
-    val colors: PaneColors,
+    val backdrop: PaneBackdrop?,
     val glass: PaneGlassColors,
+    val optic: PaneOptic,
+    val solid: Color,
+    val hairline: Color?,
     val radius: Dp,
     val tier: PaneGlassTier,
 ) : ModifierNodeElement<GlassNode>() {
@@ -102,25 +121,33 @@ private class GlassNode(var element: GlassElement) :
             outlineSize = size
             outline = null
         }
+        val backdrop = element.backdrop
+        if (backdrop == null) {
+            // Nothing to see through, so an effect would cost time and show nothing.
+            drawSurface(outline(), element.solid, element.glass.rim, element.tier)
+            drawContent()
+            return
+        }
         when (element.tier) {
-            PaneGlassTier.Lens -> drawBackdrop(corner)
+            PaneGlassTier.Lens -> drawBackdrop(backdrop, corner)
             PaneGlassTier.Frost -> {
                 val outline = outline()
                 clipPath(outline) {
-                    drawBackdrop(corner)
+                    drawBackdrop(backdrop, corner)
+                    if (element.glass.filters) drawRect(element.solid, blendMode = BlendMode.Multiply)
                     drawRect(element.glass.frost)
                 }
-                drawRim(outline)
+                drawRim(outline, element.glass.rim)
             }
             PaneGlassTier.Veil -> {
                 val outline = outline()
                 drawPath(outline, element.glass.veil)
-                drawRim(outline)
+                drawRim(outline, element.glass.rim)
             }
             PaneGlassTier.Matte -> {
                 val outline = outline()
-                drawPath(outline, element.colors.surface)
-                drawEdge(outline, SolidColor(element.colors.hairline))
+                drawPath(outline, element.solid)
+                element.hairline?.let { drawEdge(outline, SolidColor(it)) }
             }
         }
         drawContent()
@@ -130,42 +157,40 @@ private class GlassNode(var element: GlassElement) :
     private fun outline(): Path = outline ?: corner.path(outlineSize).also { outline = it }
 
     /** Copies the backdrop behind the glass into its own layer and runs the tier's effect on it. */
-    private fun DrawScope.drawBackdrop(corner: PaneCorner) {
+    private fun DrawScope.drawBackdrop(backdrop: PaneBackdrop, corner: PaneCorner) {
         if (size.isEmpty()) return
-        val blur = if (element.tier == PaneGlassTier.Lens) PaneOptics.lensBlur else PaneOptics.frostBlur
+        val blur = if (element.tier == PaneGlassTier.Lens) element.optic.blur else PaneOptics.frostBlur
         val margin = ceil(blur.toPx() * 2)
-        val next = GlassSpec(element.tier, size, margin, corner, density, element.glass, element.colors.isDark)
+        val next = GlassSpec(element.tier, size, margin, corner, density, element.optic, element.glass)
         if (next != spec) {
             spec = next
             effect = glassEffect(next)
         }
         val layer = layer ?: requireGraphicsContext().createGraphicsLayer().also { layer = it }
-        val shift = element.backdrop.position - position
+        val shift = backdrop.position - position
         layer.renderEffect = effect
         layer.topLeft = IntOffset(-margin.toInt(), -margin.toInt())
         layer.record(IntSize(ceil(size.width + 2 * margin).toInt(), ceil(size.height + 2 * margin).toInt())) {
-            translate(margin + shift.x, margin + shift.y) { drawLayer(element.backdrop.layer) }
+            translate(margin + shift.x, margin + shift.y) { drawLayer(backdrop.layer) }
         }
         drawLayer(layer)
     }
+}
 
-    /** A rim lit from one side, brightest where it faces the light and where light leaves the glass. */
-    private fun DrawScope.drawRim(outline: Path) {
-        val angle = PaneOptics.lightAngle * PI.toFloat() / 180f
-        val reach = Offset(sin(angle), -cos(angle)) * (size.minDimension / 2)
-        val rim = element.glass.rim
-        val brush = Brush.linearGradient(
-            0f to rim,
-            0.5f to rim.copy(alpha = rim.alpha * 0.2f),
-            1f to rim.copy(alpha = rim.alpha * 0.6f),
-            start = center + reach,
-            end = center - reach,
-        )
-        drawEdge(outline, brush)
-    }
+/**
+ * A rim lit from above, brightest at the top and where light leaves the glass at the bottom. It is
+ * even from side to side, because a change along a wide edge makes the shape look tilted.
+ */
+internal fun DrawScope.drawRim(outline: Path, rim: Color) {
+    val brush = Brush.verticalGradient(
+        0f to rim,
+        0.5f to rim.copy(alpha = rim.alpha * 0.25f),
+        1f to rim.copy(alpha = rim.alpha * 0.6f),
+    )
+    drawEdge(outline, brush)
+}
 
-    private fun DrawScope.drawEdge(outline: Path, brush: Brush) {
-        // The clip hides the outer half of the stroke.
-        clipPath(outline) { drawPath(outline, brush, style = Stroke(PaneOptics.rim.toPx() * 2)) }
-    }
+private fun DrawScope.drawEdge(outline: Path, brush: Brush) {
+    // The clip hides the outer half of the stroke.
+    clipPath(outline) { drawPath(outline, brush, style = Stroke(PaneOptics.rim.toPx() * 2)) }
 }

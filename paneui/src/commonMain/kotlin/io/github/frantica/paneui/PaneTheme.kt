@@ -7,6 +7,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import io.github.frantica.paneui.glass.PaneGlassTier
+import io.github.frantica.paneui.glass.rememberPaneGlassTier
 import io.github.frantica.paneui.tokens.PaneColors
 import io.github.frantica.paneui.tokens.PaneType
 import io.github.frantica.paneui.tokens.paneColors
@@ -15,16 +17,28 @@ import io.github.frantica.paneui.tokens.paneType
 private val LocalPaneColors = staticCompositionLocalOf<PaneColors> { error("Wrap your app in PaneTheme { }") }
 private val LocalPaneType = staticCompositionLocalOf<PaneType> { error("Wrap your app in PaneTheme { }") }
 
-/** Gives every PaneUI component its colours and type. [accent] is your brand colour and has no default. */
+private val LocalPaneTier = staticCompositionLocalOf { PaneGlassTier.Matte }
+
+/**
+ * Gives every PaneUI component its colours, type and material. [accent] is your brand colour and
+ * has no default. Components use the best glass the device can draw. Pass [PaneGlassTier.Matte]
+ * as the [tier] for an app without glass.
+ */
 @Composable
 public fun PaneTheme(
     accent: Color,
     darkTheme: Boolean = isSystemInDarkTheme(),
     type: PaneType = remember { paneType() },
+    tier: PaneGlassTier = rememberPaneGlassTier(),
     content: @Composable () -> Unit,
 ) {
     val colors = remember(accent, darkTheme) { paneColors(accent, darkTheme) }
-    CompositionLocalProvider(LocalPaneColors provides colors, LocalPaneType provides type, content = content)
+    CompositionLocalProvider(
+        LocalPaneColors provides colors,
+        LocalPaneType provides type,
+        LocalPaneTier provides tier,
+        content = content,
+    )
 }
 
 /** The current theme values. */
@@ -34,4 +48,8 @@ public object PaneTheme {
 
     public val type: PaneType
         @Composable @ReadOnlyComposable get() = LocalPaneType.current
+
+    /** What components are made of right now. */
+    public val tier: PaneGlassTier
+        @Composable @ReadOnlyComposable get() = LocalPaneTier.current
 }

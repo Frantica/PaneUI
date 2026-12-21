@@ -1,15 +1,16 @@
 package io.github.frantica.paneui
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,65 +19,126 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.frantica.paneui.glass.PaneGlassTier
+import io.github.frantica.paneui.glass.paneSurface
 import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.tokens.PaneRadius
-import io.github.frantica.paneui.tokens.PaneShape
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
 
 /** How much attention a button asks for. Use [Prominent] once per screen. */
 public enum class PaneButtonStyle { Prominent, Soft, Plain }
 
-/** A button labelled with what it does, such as "Save changes" rather than "OK". */
+public enum class PaneButtonSize(internal val height: Dp, internal val padding: Dp) {
+    /** Inside rows and toolbars. It still takes a full touch target. */
+    Small(PaneSize.small, PaneSpace.m),
+    Medium(PaneSize.control, PaneSpace.l),
+
+    /** The main action on a screen. */
+    Large(PaneSize.large, PaneSpace.xl),
+}
+
+/**
+ * A button labelled with what it does, such as "Save changes" rather than "OK". It is as wide as
+ * its label; pass `Modifier.fillMaxWidth()` to stretch it.
+ */
 @Composable
 public fun PaneButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: PaneButtonStyle = PaneButtonStyle.Soft,
+    size: PaneButtonSize = PaneButtonSize.Medium,
+    icon: ImageVector? = null,
     enabled: Boolean = true,
+) {
+    val text = if (size == PaneButtonSize.Small) PaneTheme.type.smallLabel else PaneTheme.type.label
+    ButtonFrame(onClick, modifier, style, size, enabled, size.padding) { ink ->
+        icon?.let { ControlIcon(it, ink) }
+        BasicText(label, style = text.copy(color = ink, textAlign = TextAlign.Center))
+    }
+}
+
+/** A round button with only an icon. [description] says what it does, for screen readers. */
+@Composable
+public fun PaneIconButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    style: PaneButtonStyle = PaneButtonStyle.Soft,
+    size: PaneButtonSize = PaneButtonSize.Medium,
+    enabled: Boolean = true,
+) {
+    ButtonFrame(
+        onClick = onClick,
+        modifier = modifier.semantics { contentDescription = description },
+        style = style,
+        size = size,
+        enabled = enabled,
+        padding = 0.dp,
+        // Stays round when a row runs out of room.
+        shape = Modifier.requiredSize(size.height),
+    ) { ink ->
+        ControlIcon(icon, ink)
+    }
+}
+
+@Composable
+private fun ButtonFrame(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    style: PaneButtonStyle,
+    size: PaneButtonSize,
+    enabled: Boolean,
+    padding: Dp,
+    shape: Modifier = Modifier,
+    content: @Composable (ink: Color) -> Unit,
 ) {
     val colors = PaneTheme.colors
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val focused by interactions.collectIsFocusedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, PaneMotion.snap.spec())
-
-    val container = when {
-        style == PaneButtonStyle.Plain -> Color.Transparent
-        !enabled -> colors.surface
-        style == PaneButtonStyle.Prominent -> colors.accent
-        else -> colors.accentSoft
+    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, PaneMotion.snap.spec())
+    // The capsule relaxes into a pane under the finger.
+    val radius by animateDpAsState(
+        if (pressed) PaneRadius.pressed(size.height) else PaneRadius.capsule(size.height),
+        PaneMotion.snap.spec(),
+    )
+    val fill = when {
+        style == PaneButtonStyle.Plain -> if (pressed) colors.well else null
+        style == PaneButtonStyle.Prominent && enabled -> colors.accent
+        else -> colors.well
     }
     val ink = when {
         !enabled -> colors.inkMuted
         style == PaneButtonStyle.Prominent -> colors.onAccent
-        else -> colors.accentInk
+        style == PaneButtonStyle.Plain -> colors.accentInk
+        else -> colors.ink
     }
-    val shape = PaneShape(PaneRadius.control)
+    val tier = if (enabled && style != PaneButtonStyle.Plain) PaneTheme.tier else PaneGlassTier.Matte
 
-    Box(
+    Row(
         modifier = modifier
+            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .touchTarget()
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
-            .defaultMinSize(minWidth = PaneSize.control, minHeight = PaneSize.control)
-            .then(if (focused) Modifier.border(2.dp, colors.accentInk, shape) else Modifier)
-            .background(container, shape)
-            .clickable(
-                interactionSource = interactions,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = PaneSpace.l, vertical = PaneSpace.m),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(text = label, style = PaneTheme.type.label.copy(color = ink, textAlign = TextAlign.Center))
-    }
+            .then(shape)
+            .focusRing(focused, colors.accentInk, radius)
+            .then(if (fill != null) Modifier.paneSurface(fill, colors, radius, tier) else Modifier)
+            .defaultMinSize(minWidth = size.height, minHeight = size.height)
+            .padding(horizontal = padding),
+        horizontalArrangement = Arrangement.spacedBy(PaneSpace.s, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content(ink) }
 }
