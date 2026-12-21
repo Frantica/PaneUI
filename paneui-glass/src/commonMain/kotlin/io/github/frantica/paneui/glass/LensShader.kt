@@ -27,30 +27,31 @@ uniform float2 light;
 uniform float rimWidth;
 uniform float rimStrength;
 
-const float3 luma = float3(0.2126, 0.7152, 0.0722);
+const half3 luma = half3(0.2126, 0.7152, 0.0722);
 
-float3 toLinear(float3 c) {
-    return mix(c / 12.92, pow((c + 0.055) / 1.055, float3(2.4)), step(0.04045, c));
+// A polynomial instead of the exact curve. It is within a few 8-bit steps and saves a pow per channel.
+half3 toLinear(half3 c) {
+    return max(c / 12.92, c * (c * (c * 0.305306 + 0.682171) + 0.012523));
 }
 
-float3 toGamma(float3 c) {
-    return mix(c * 12.92, 1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+half3 toGamma(half3 c) {
+    return mix(c * 12.92, 1.055 * pow(c, half3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 
 // Keeps text readable: lifts only what is too dark for dark text, or dims only what is
 // too bright for light text, with a soft knee so no line shows where it starts.
-float3 guard(float3 c) {
-    float3 lin = toLinear(clamp(c, 0.0, 1.0));
+half3 guard(half3 c) {
+    half3 lin = toLinear(clamp(c, 0.0, 1.0));
     float y = dot(lin, luma);
     float knee = sqrt((y - limit) * (y - limit) + 0.0016);
     if (dims > 0.5) {
         float target = max(0.5 * (y + limit - knee), 0.0);
-        lin *= target / max(y, 0.0001);
+        lin *= half(target / max(y, 0.0001));
     } else {
         float target = min(0.5 * (y + limit + knee), 1.0);
         // Coloured glass brightens toward its own tint, because white would turn it muddy.
-        float3 goal = mix(float3(1.0), toLinear(wash.rgb), filters);
-        lin = mix(lin, goal, clamp((target - y) / max(dot(goal, luma) - y, 0.0001), 0.0, 1.0));
+        half3 goal = mix(half3(1.0), toLinear(half3(wash.rgb)), half(filters));
+        lin = mix(lin, goal, half(clamp((target - y) / max(dot(goal, luma) - y, 0.0001), 0.0, 1.0)));
     }
     return toGamma(clamp(lin, 0.0, 1.0));
 }
@@ -79,23 +80,25 @@ half4 main(float2 xy) {
     if (clear > 0.5) return content.eval(xy + look) * half(cover);
 
     half4 seen = content.eval(xy + look);
-    if (lift > 0.01) {
+    // Below this the fringe is thinner than a pixel.
+    if (lift * bend * dispersion > 0.4) {
         seen.r = content.eval(xy + look * (1.0 - dispersion)).r;
         seen.b = content.eval(xy + look * (1.0 + dispersion)).b;
     }
-    float3 color = float3(seen.rgb) + wash.rgb * (1.0 - float(seen.a));
-    color = mix(float3(dot(color, luma)), color, vibrancy);
+    half4 tint = half4(wash);
+    half3 color = seen.rgb + tint.rgb * (1.0 - seen.a);
+    color = mix(half3(dot(color, luma)), color, half(vibrancy));
     // Coloured glass takes light away, so white turns into the full tint instead of a pale one.
-    color = mix(color, color * wash.rgb, filters);
-    color = mix(color, wash.rgb, wash.a);
+    color = mix(color, color * tint.rgb, half(filters));
+    color = mix(color, tint.rgb, tint.a);
 
     float facingLight = dot(normal, light);
     float glint = facingLight > 0.0 ? facingLight : -0.6 * facingLight;
     // The glow reaches far enough to sit under text, so it goes through the guard. The rim does not.
-    color = guard(color + 0.12 * glint * slope * slope * slope * rimStrength);
+    color = guard(color + half(0.12 * glint * slope * slope * slope * rimStrength));
     float rim = smoothstep(-rimWidth - 1.0, -rimWidth, distance);
-    color = mix(color, float3(1.0), (0.15 + 0.85 * glint * glint) * rim * rimStrength);
+    color = mix(color, half3(1.0), half((0.15 + 0.85 * glint * glint) * rim * rimStrength));
 
-    return half4(half3(clamp(color, 0.0, 1.0) * cover), half(cover));
+    return half4(clamp(color, 0.0, 1.0) * half(cover), half(cover));
 }
 """

@@ -56,6 +56,11 @@ public data class PaneCorner(val extent: Float, val power: Float) {
             close()
             return@apply
         }
+        if (isCircular) {
+            // The renderer recognises this and draws it without cutting the curve into lines.
+            addRoundRect(RoundRect(size.toRect(), CornerRadius(extent)))
+            return@apply
+        }
         // Clockwise from the start of the top-right corner.
         for (corner in 0 until 4) for (step in 0..Steps) {
             val angle = (step.toFloat() / Steps) * PI.toFloat() / 2

@@ -24,10 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
@@ -36,7 +34,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.glass.PaneBackdrop
 import io.github.frantica.paneui.glass.PaneGlassTier
@@ -44,10 +41,9 @@ import io.github.frantica.paneui.glass.paneActiveGlass
 import io.github.frantica.paneui.glass.paneGlass
 import io.github.frantica.paneui.glass.paneLens
 import io.github.frantica.paneui.glass.paneSurface
+import io.github.frantica.paneui.glass.paneThumbShadow
 import io.github.frantica.paneui.motion.PaneMotion
-import io.github.frantica.paneui.tokens.PaneLift
 import io.github.frantica.paneui.tokens.PaneRadius
-import io.github.frantica.paneui.tokens.PaneShape
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
 import kotlin.math.abs
@@ -231,7 +227,7 @@ private fun Selector(
                     scaleX = scale
                     scaleY = scale
                 }
-                .dropShadow(PaneShape(inner), Shadow(PaneLift.blur, PaneLift.color, offset = DpOffset(0.dp, PaneLift.drop)))
+                .paneThumbShadow()
                 .fill(inner)
                 .paneLens(inner, tier, track.crossing)
                 .clearAndSetSemantics {},
@@ -241,8 +237,9 @@ private fun Selector(
     }
 
     Layout(
-        contents = listOf({ Box(surface) }, cells, thumb),
-        modifier = modifier.height(height + slack * 2).selectableGroup(),
+        contents = listOf({ Box(surface) }, cells, { ThumbPath(track, thumb) }),
+        // Its own layer, so a moving thumb does not redraw the page around it.
+        modifier = modifier.height(height + slack * 2).graphicsLayer().selectableGroup(),
     ) { (surfaceSlot, cellSlots, thumbSlot), constraints ->
         val fullHeight = constraints.maxHeight
         val top = slack.roundToPx()
@@ -257,16 +254,24 @@ private fun Selector(
         if (track.edges != edges) track.edges = edges
         val placed = cellSlots.mapIndexed { i, cell -> cell.measure(Constraints.fixed(widths[i], fullHeight)) }
         val base = surfaceSlot.first().measure(Constraints.fixed(edges.last(), visible))
-        val inset = PaneSpace.xs.roundToPx()
-        val left = track.left + inset
-        val pill = thumbSlot.first().measure(
-            Constraints.fixed((track.right - inset - left).coerceAtLeast(0), (visible - 2 * inset).coerceAtLeast(0)),
-        )
+        val path = thumbSlot.first().measure(Constraints.fixed(edges.last(), visible))
         layout(edges.last(), fullHeight) {
             base.placeRelative(0, top)
             placed.forEachIndexed { i, cell -> cell.placeRelative(edges[i], 0) }
-            pill.placeRelative(left, top + inset)
+            path.placeRelative(0, top)
         }
+    }
+}
+
+/** Moves the [thumb] along the [track]. Only this is measured while it slides, not the labels below. */
+@Composable
+private fun ThumbPath(track: Track, thumb: @Composable () -> Unit) {
+    Layout(thumb) { (slot), constraints ->
+        val inset = PaneSpace.xs.roundToPx()
+        val left = track.left + inset
+        val width = (track.right - inset - left).coerceAtLeast(0)
+        val pill = slot.measure(Constraints.fixed(width, (constraints.maxHeight - 2 * inset).coerceAtLeast(0)))
+        layout(constraints.maxWidth, constraints.maxHeight) { pill.placeRelative(left, inset) }
     }
 }
 

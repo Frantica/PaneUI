@@ -87,9 +87,13 @@ private data class GlassElement(
     val radius: Dp,
     val tier: PaneGlassTier,
 ) : ModifierNodeElement<GlassNode>() {
+    /** The backdrop this tier looks through. Veil and Matte never read theirs. */
+    val readBackdrop: PaneBackdrop? get() = backdrop.takeIf { tier >= PaneGlassTier.Frost }
+
     override fun create() = GlassNode(this)
     override fun update(node: GlassNode) {
         node.element = this
+        node.follow(readBackdrop)
     }
 }
 
@@ -104,7 +108,20 @@ private class GlassNode(var element: GlassElement) :
     private var outline: Path? = null
     private var outlineSize = Size.Unspecified
 
+    private var following: PaneBackdrop? = null
+
+    override fun onAttach() = follow(element.readBackdrop)
+
+    /** Tells the backdrop that this glass shows it, so it can keep one image for everyone. */
+    fun follow(backdrop: PaneBackdrop?) {
+        if (backdrop === following) return
+        following?.let { it.readers-- }
+        backdrop?.let { it.readers++ }
+        following = backdrop
+    }
+
     override fun onDetach() {
+        follow(null)
         layer?.let { requireGraphicsContext().releaseGraphicsLayer(it) }
         layer = null
         spec = null
