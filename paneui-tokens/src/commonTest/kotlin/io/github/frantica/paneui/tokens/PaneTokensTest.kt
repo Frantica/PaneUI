@@ -69,6 +69,7 @@ class PaneTokensTest {
         val capsule = paneCorner(radius = 24f, size = Size(200f, 48f))
         assertEquals(24f, capsule.extent, 0.001f)
         assertEquals(2f, capsule.power, 0.001f)
+        assertTrue(capsule.isCircular && !roomy.isCircular)
         assertEquals(capsule, paneCorner(radius = 500f, size = Size(200f, 48f)))
     }
 

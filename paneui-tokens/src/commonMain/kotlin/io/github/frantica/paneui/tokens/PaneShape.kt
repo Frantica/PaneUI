@@ -1,7 +1,10 @@
 package io.github.frantica.paneui.tokens
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -9,6 +12,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.min
@@ -24,8 +28,15 @@ import kotlin.math.sqrt
  */
 @Immutable
 public data class PaneShape(val radius: Dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        Outline.Generic(paneCorner(with(density) { radius.toPx() }, size).path(size))
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val corner = paneCorner(with(density) { radius.toPx() }, size)
+        // Rounded rectangles draw much faster than paths, so use one when it is the same shape.
+        return if (corner.isCircular) {
+            Outline.Rounded(RoundRect(size.toRect(), CornerRadius(corner.extent)))
+        } else {
+            Outline.Generic(corner.path(size))
+        }
+    }
 }
 
 /**
@@ -34,6 +45,9 @@ public data class PaneShape(val radius: Dp) : Shape {
  */
 @Immutable
 public data class PaneCorner(val extent: Float, val power: Float) {
+    /** True when the curve is a plain circle, as on a capsule. */
+    public val isCircular: Boolean get() = abs(power - 2f) < 0.01f
+
     public fun path(size: Size): Path = Path().apply {
         if (extent <= 0f) {
             lineTo(size.width, 0f)

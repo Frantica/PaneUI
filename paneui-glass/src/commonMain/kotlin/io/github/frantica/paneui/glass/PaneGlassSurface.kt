@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RenderEffect
@@ -80,6 +81,9 @@ private class GlassNode(var element: GlassElement) :
     private var layer: GraphicsLayer? = null
     private var spec: GlassSpec? = null
     private var effect: RenderEffect? = null
+    private var corner = PaneCorner(extent = 0f, power = 2f)
+    private var outline: Path? = null
+    private var outlineSize = Size.Unspecified
 
     override fun onDetach() {
         layer?.let { requireGraphicsContext().releaseGraphicsLayer(it) }
@@ -92,11 +96,16 @@ private class GlassNode(var element: GlassElement) :
     }
 
     override fun ContentDrawScope.draw() {
-        val corner = paneCorner(element.radius.toPx(), size)
-        val outline = corner.path(size)
+        val next = paneCorner(element.radius.toPx(), size)
+        if (next != corner || size != outlineSize) {
+            corner = next
+            outlineSize = size
+            outline = null
+        }
         when (element.tier) {
             PaneGlassTier.Lens -> drawBackdrop(corner)
             PaneGlassTier.Frost -> {
+                val outline = outline()
                 clipPath(outline) {
                     drawBackdrop(corner)
                     drawRect(element.glass.frost)
@@ -104,16 +113,21 @@ private class GlassNode(var element: GlassElement) :
                 drawRim(outline)
             }
             PaneGlassTier.Veil -> {
+                val outline = outline()
                 drawPath(outline, element.glass.veil)
                 drawRim(outline)
             }
             PaneGlassTier.Matte -> {
+                val outline = outline()
                 drawPath(outline, element.colors.surface)
                 drawEdge(outline, SolidColor(element.colors.hairline))
             }
         }
         drawContent()
     }
+
+    /** Kept between frames, because a new path is slow to draw. The lens cuts its own edge. */
+    private fun outline(): Path = outline ?: corner.path(outlineSize).also { outline = it }
 
     /** Copies the backdrop behind the glass into its own layer and runs the tier's effect on it. */
     private fun DrawScope.drawBackdrop(corner: PaneCorner) {
