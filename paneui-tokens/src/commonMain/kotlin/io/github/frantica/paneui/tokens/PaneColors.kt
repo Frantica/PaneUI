@@ -11,6 +11,10 @@ import androidx.compose.ui.graphics.luminance
 public data class PaneColors(
     val background: Color,
     val surface: Color,
+    /** A groove that something slides in, such as the track of a selector. */
+    val well: Color,
+    /** Something lifted off a [surface] or out of a [well], such as the selected tab. */
+    val raised: Color,
     val ink: Color,
     val inkMuted: Color,
     val hairline: Color,
@@ -36,18 +40,23 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
     val surface = lerp(if (isDark) Color(0xFF17191B) else Color(0xFFF3F4F4), accent, 0.03f)
     val accentSoft = accent.copy(alpha = if (isDark) 0.22f else 0.12f).compositeOver(background)
     val ink = lerp(if (isDark) Color(0xFFF1F2F2) else Color(0xFF131415), accent, 0.03f)
+    val well = ink.copy(alpha = if (isDark) 0.10f else 0.07f).compositeOver(background)
+    val raised = lerp(if (isDark) Color(0xFF3A3D40) else Color(0xFFFFFFFF), accent, if (isDark) 0.05f else 0f)
     val inkMuted = lerp(ink, background, 0.35f)
         .towards(pole, background)
         .towards(pole, surface)
+        .towards(pole, well)
     return PaneColors(
         background = background,
         surface = surface,
+        well = well,
+        raised = raised,
         ink = ink,
         inkMuted = inkMuted,
         hairline = ink.copy(alpha = 0.12f),
         accent = accent,
         onAccent = if (contrastRatio(Color.White, accent) >= MinTextContrast) Color.White else Color.Black,
-        accentInk = accent.towards(pole, accentSoft).towards(pole, background),
+        accentInk = accent.towards(pole, accentSoft).towards(pole, background).towards(pole, raised),
         accentSoft = accentSoft,
         isDark = isDark,
     )

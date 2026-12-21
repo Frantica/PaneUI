@@ -1,5 +1,6 @@
 package io.github.frantica.paneui.tokens
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -15,12 +16,32 @@ public object PaneSpace {
     public val xxxl: Dp = 48.dp
 }
 
-/** Corner radii by role. Nested shapes use [concentric] instead of picking another role. */
+/** Heights shared by controls. */
+public object PaneSize {
+    /** The smallest touch target, and the height of a one-line control. */
+    public val control: Dp = 48.dp
+
+    /** Bars that float above content. */
+    public val bar: Dp = 60.dp
+}
+
+/**
+ * Corner radii by role, drawn with [PaneShape]. Nested shapes use [concentric] instead of picking
+ * another role.
+ */
 public object PaneRadius {
-    public val control: Dp = 12.dp
-    public val container: Dp = 20.dp
-    public val sheet: Dp = 32.dp
+    /** Half of [PaneSize.control], so one-line controls are capsules. */
+    public val control: Dp = 24.dp
+    public val container: Dp = 32.dp
+    public val sheet: Dp = 40.dp
 
     /** The radius that keeps an inner corner parallel to [outer] when inset by [inset]. */
     public fun concentric(outer: Dp, inset: Dp): Dp = (outer - inset).coerceAtLeast(0.dp)
+}
+
+/** The shadow under a small raised part, such as the thumb of a selector. */
+public object PaneLift {
+    public val blur: Dp = 10.dp
+    public val drop: Dp = 2.dp
+    public val color: Color = Color.Black.copy(alpha = 0.22f)
 }

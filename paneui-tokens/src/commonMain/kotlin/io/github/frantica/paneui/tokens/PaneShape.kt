@@ -1,0 +1,75 @@
+package io.github.frantica.paneui.tokens
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.ln
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * The corner every PaneUI surface uses. The edge eases into the curve instead of switching
+ * abruptly from straight to round, so large corners look soft.
+ *
+ * A [radius] past half the height gives a capsule.
+ */
+@Immutable
+public data class PaneShape(val radius: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
+        Outline.Generic(paneCorner(with(density) { radius.toPx() }, size).path(size))
+}
+
+/**
+ * One corner as the curve `x^power + y^power = extent^power`. It starts [extent] away from the
+ * point where the straight edges would meet.
+ */
+@Immutable
+public data class PaneCorner(val extent: Float, val power: Float) {
+    public fun path(size: Size): Path = Path().apply {
+        if (extent <= 0f) {
+            lineTo(size.width, 0f)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+            return@apply
+        }
+        // Clockwise from the start of the top-right corner.
+        for (corner in 0 until 4) for (step in 0..Steps) {
+            val angle = (step.toFloat() / Steps) * PI.toFloat() / 2
+            val a = extent * (1 - sin(angle).coerceAtLeast(0f).pow(2 / power))
+            val b = extent * (1 - cos(angle).coerceAtLeast(0f).pow(2 / power))
+            val x = if (corner % 2 == 0) a else b
+            val y = if (corner % 2 == 0) b else a
+            val px = if (corner < 2) size.width - x else x
+            val py = if (corner == 0 || corner == 3) y else size.height - y
+            if (corner == 0 && step == 0) moveTo(px, py) else lineTo(px, py)
+        }
+        close()
+    }
+
+    private companion object {
+        const val Steps = 28
+    }
+}
+
+/**
+ * Finds the corner that cuts as deep as a circle of [radius] but starts earlier. When the shape
+ * is too small for the longer curve it turns into a plain circle, so capsules have round ends.
+ */
+public fun paneCorner(radius: Float, size: Size): PaneCorner {
+    val half = size.minDimension / 2
+    val fitted = min(radius, half)
+    if (fitted <= 0f) return PaneCorner(extent = 0f, power = 2f)
+    val extent = min(fitted * 1.42f, half)
+    val depth = (1 - 1 / sqrt(2f)) * fitted / extent
+    return PaneCorner(extent, power = -ln(2f) / ln(1 - depth))
+}

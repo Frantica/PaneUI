@@ -10,14 +10,12 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
@@ -25,6 +23,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.tokens.PaneRadius
+import io.github.frantica.paneui.tokens.PaneShape
+import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
 
 /** How much attention a button asks for. Use [Prominent] once per screen. */
@@ -56,7 +56,7 @@ public fun PaneButton(
         style == PaneButtonStyle.Prominent -> colors.onAccent
         else -> colors.accentInk
     }
-    val shape = RoundedCornerShape(PaneRadius.control)
+    val shape = PaneShape(PaneRadius.control)
 
     Box(
         modifier = modifier
@@ -64,10 +64,9 @@ public fun PaneButton(
                 scaleX = scale
                 scaleY = scale
             }
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .defaultMinSize(minWidth = PaneSize.control, minHeight = PaneSize.control)
             .then(if (focused) Modifier.border(2.dp, colors.accentInk, shape) else Modifier)
-            .clip(shape)
-            .background(container)
+            .background(container, shape)
             .clickable(
                 interactionSource = interactions,
                 indication = null,

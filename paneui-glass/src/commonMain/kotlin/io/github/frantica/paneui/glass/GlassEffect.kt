@@ -1,0 +1,21 @@
+package io.github.frantica.paneui.glass
+
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.RenderEffect
+import io.github.frantica.paneui.tokens.PaneCorner
+import io.github.frantica.paneui.tokens.PaneGlassColors
+
+/** Everything that changes how one glass surface is drawn, in pixels. */
+internal data class GlassSpec(
+    val tier: PaneGlassTier,
+    val size: Size,
+    /** Extra backdrop around the glass, so blur has something to read past the edge. */
+    val margin: Float,
+    val corner: PaneCorner,
+    val density: Float,
+    val colors: PaneGlassColors,
+    val isDark: Boolean,
+)
+
+/** Builds the platform effect for the Frost and Lens tiers. Never called for lower ones. */
+internal expect fun glassEffect(spec: GlassSpec): RenderEffect

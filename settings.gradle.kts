@@ -17,5 +17,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "PaneUI"
 
-include(":paneui-tokens", ":paneui-motion", ":paneui")
+include(":paneui-tokens", ":paneui-motion", ":paneui-glass", ":paneui")
 include(":catalog:shared", ":catalog:android")

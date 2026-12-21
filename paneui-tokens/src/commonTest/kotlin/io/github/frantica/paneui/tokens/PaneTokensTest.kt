@@ -1,6 +1,9 @@
 package io.github.frantica.paneui.tokens
 
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,6 +21,10 @@ class PaneTokensTest {
                 "ink on surface" to (c.ink to c.surface),
                 "inkMuted on background" to (c.inkMuted to c.background),
                 "inkMuted on surface" to (c.inkMuted to c.surface),
+                "ink on well" to (c.ink to c.well),
+                "inkMuted on well" to (c.inkMuted to c.well),
+                "ink on raised" to (c.ink to c.raised),
+                "accentInk on raised" to (c.accentInk to c.raised),
                 "onAccent on accent" to (c.onAccent to c.accent),
                 "accentInk on accentSoft" to (c.accentInk to c.accentSoft),
                 "accentInk on background" to (c.accentInk to c.background),
@@ -30,6 +37,22 @@ class PaneTokensTest {
     }
 
     @Test
+    fun inkIsReadableOnGlassOverAnyContent() {
+        val steps = listOf(0f, 0.5f, 1f)
+        for (r in steps) for (g in steps) for (b in steps) for (dark in listOf(false, true)) {
+            val c = paneColors(Color(r, g, b), dark)
+            val glass = paneGlassColors(c)
+            val lit = maxOf(c.ink.luminance(), glass.luminanceLimit) + 0.05f
+            val dim = minOf(c.ink.luminance(), glass.luminanceLimit) + 0.05f
+            assertTrue(lit / dim >= MinTextContrast, "lens is ${lit / dim} for accent ($r, $g, $b), dark=$dark")
+            for (behind in listOf(Color.Black, Color.White, Color.Gray)) for (tint in listOf(glass.frost, glass.veil)) {
+                val ratio = contrastRatio(c.ink, tint.compositeOver(behind))
+                assertTrue(ratio >= MinTextContrast, "$tint is $ratio for accent ($r, $g, $b), dark=$dark")
+            }
+        }
+    }
+
+    @Test
     fun contrastOfBlackAndWhiteIsTwentyOne() {
         assertEquals(21f, contrastRatio(Color.Black, Color.White), 0.01f)
     }
@@ -37,6 +60,16 @@ class PaneTokensTest {
     @Test
     fun translucentAccentIsRejected() {
         assertFailsWith<IllegalArgumentException> { paneColors(Color.Red.copy(alpha = 0.5f), isDark = false) }
+    }
+
+    @Test
+    fun cornersAreSoftUntilTheShapeIsTooSmall() {
+        val roomy = paneCorner(radius = 32f, size = Size(200f, 200f))
+        assertTrue(roomy.extent > 32f && roomy.power > 2.5f)
+        val capsule = paneCorner(radius = 24f, size = Size(200f, 48f))
+        assertEquals(24f, capsule.extent, 0.001f)
+        assertEquals(2f, capsule.power, 0.001f)
+        assertEquals(capsule, paneCorner(radius = 500f, size = Size(200f, 48f)))
     }
 
     @Test

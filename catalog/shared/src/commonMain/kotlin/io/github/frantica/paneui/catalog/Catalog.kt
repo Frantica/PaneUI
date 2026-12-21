@@ -21,16 +21,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.PaneButton
 import io.github.frantica.paneui.PaneButtonStyle
+import io.github.frantica.paneui.PaneSegmented
+import io.github.frantica.paneui.PaneTabBar
 import io.github.frantica.paneui.PaneTheme
+import io.github.frantica.paneui.glass.PaneGlassTier
+import io.github.frantica.paneui.glass.paneBackdrop
+import io.github.frantica.paneui.glass.rememberPaneBackdrop
+import io.github.frantica.paneui.glass.rememberPaneGlassTier
 import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.motion.PaneSpring
+import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
 import kotlin.math.roundToInt
 
@@ -42,22 +51,48 @@ private val springs = listOf(
     "settle" to PaneMotion.settle,
 )
 
+private enum class Page(val label: String) { Components("Components"), Glass("Glass") }
+
 /** The demo app, shared by Android and iOS. */
 @Composable
 public fun Catalog() {
     PaneTheme(accent = Color(0xFFFF5A1F)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(PaneTheme.colors.background)
-                .verticalScroll(rememberScrollState())
-                .safeDrawingPadding()
-                .padding(PaneSpace.xl),
-            verticalArrangement = Arrangement.spacedBy(PaneSpace.m),
-        ) {
-            BasicText("PaneUI", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
-            Buttons()
-            Springs()
+        var page by rememberSaveable { mutableStateOf(Page.Components) }
+        var tier by rememberSaveable { mutableStateOf<PaneGlassTier?>(null) }
+        val best = rememberPaneGlassTier()
+        val backdrop = rememberPaneBackdrop()
+        val scrolls = Page.entries.map { rememberScrollState() }
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .paneBackdrop(backdrop)
+                    .background(PaneTheme.colors.background)
+                    .verticalScroll(scrolls[page.ordinal])
+                    .safeDrawingPadding()
+                    .padding(PaneSpace.xl)
+                    .padding(bottom = PaneSize.bar + PaneSpace.xl),
+                verticalArrangement = Arrangement.spacedBy(PaneSpace.m),
+            ) {
+                when (page) {
+                    Page.Components -> {
+                        BasicText("PaneUI", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
+                        Buttons()
+                        Selectors()
+                        Springs()
+                    }
+                    Page.Glass -> GlassPage(best, tier, onTier = { tier = it })
+                }
+            }
+            if (page == Page.Glass) DraggableGlass(backdrop, tier ?: best)
+            PaneTabBar(
+                backdrop = backdrop,
+                tabs = Page.entries.map { it.label },
+                selected = page.ordinal,
+                onSelect = { page = Page.entries[it] },
+                tier = tier ?: best,
+                modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(PaneSpace.l),
+            )
         }
     }
 }
@@ -71,6 +106,14 @@ private fun Buttons() {
     PaneButton("Skip for now", {}, Modifier.fillMaxWidth(), PaneButtonStyle.Plain)
     PaneButton("Upload unavailable", {}, Modifier.fillMaxWidth(), enabled = false)
     Note("Saved $saves times")
+}
+
+@Composable
+private fun Selectors() {
+    var range by remember { mutableIntStateOf(1) }
+    Section("Segmented control")
+    PaneSegmented(listOf("Day", "Week", "Month"), range, { range = it }, Modifier.fillMaxWidth())
+    PaneSegmented(listOf("List", "Map"), 0, {}, Modifier.fillMaxWidth(), enabled = false)
 }
 
 @Composable
@@ -99,7 +142,7 @@ private fun SpringLane(name: String, spring: PaneSpring, atEnd: Boolean) {
 }
 
 @Composable
-private fun Section(title: String) {
+internal fun Section(title: String) {
     BasicText(
         text = title,
         modifier = Modifier.padding(top = PaneSpace.l),
@@ -108,6 +151,6 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun Note(text: String) {
+internal fun Note(text: String) {
     BasicText(text, style = PaneTheme.type.caption.copy(color = PaneTheme.colors.inkMuted))
 }
