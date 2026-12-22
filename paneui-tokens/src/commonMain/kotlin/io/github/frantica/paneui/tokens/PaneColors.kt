@@ -15,6 +15,8 @@ public data class PaneColors(
     val well: Color,
     /** Something lifted off a [surface] or out of a [well], such as the selected tab. */
     val raised: Color,
+    /** The knob of a switch or slider. Light in both themes, so it reads on the accent and on a [well]. */
+    val knob: Color,
     val ink: Color,
     val inkMuted: Color,
     val hairline: Color,
@@ -51,6 +53,7 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
         surface = surface,
         well = well,
         raised = raised,
+        knob = if (isDark) Color(0xFFE8E9EA) else Color.White,
         ink = ink,
         inkMuted = inkMuted,
         hairline = ink.copy(alpha = 0.12f),

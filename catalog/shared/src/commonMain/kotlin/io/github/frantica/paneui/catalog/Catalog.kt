@@ -57,6 +57,7 @@ private val springs = listOf(
 
 private enum class Page(val option: PaneOption) {
     Components(PaneOption("Components", Icons.components)),
+    Inputs(PaneOption("Inputs", Icons.inputs)),
     Glass(PaneOption("Glass", Icons.glass)),
 }
 
@@ -88,6 +89,7 @@ public fun Catalog() {
                         Selectors()
                         Springs()
                     }
+                    Page.Inputs -> InputsPage()
                     Page.Glass -> GlassPage(best, tier, onTier = { tier = it })
                 }
             }

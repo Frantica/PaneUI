@@ -30,6 +30,9 @@ import io.github.frantica.paneui.tokens.paneCorner
 
 // What every control shares, so they all feel like one family.
 
+/** How far a pressed control shrinks under the finger. */
+internal const val PressScale: Float = 0.97f
+
 /** Grows the space around a small control to a full touch target. Put it after the click handler. */
 internal fun Modifier.touchTarget(): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)

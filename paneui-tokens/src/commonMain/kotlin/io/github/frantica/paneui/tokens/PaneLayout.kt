@@ -34,6 +34,15 @@ public object PaneSize {
     public val bar: Dp = 56.dp
 
     public val icon: Dp = 18.dp
+
+    /** The knob of a switch or slider at rest. A switch track is this plus [PaneSpace.xs] on each side. */
+    public val thumb: Dp = 24.dp
+
+    /** The width of a switch track. */
+    public val switchWidth: Dp = 52.dp
+
+    /** The groove a slider thumb runs along. */
+    public val track: Dp = 6.dp
 }
 
 /**

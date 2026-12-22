@@ -1,0 +1,95 @@
+package io.github.frantica.paneui.catalog
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import io.github.frantica.paneui.PaneOption
+import io.github.frantica.paneui.PaneSegmented
+import io.github.frantica.paneui.PaneSlider
+import io.github.frantica.paneui.PaneSwitch
+import io.github.frantica.paneui.PaneTextField
+import io.github.frantica.paneui.PaneTheme
+import kotlin.math.roundToInt
+
+private enum class Input(val label: String) { Switch("Switch"), Slider("Slider"), TextField("Text field") }
+
+/** One page per input, picked with a segmented control. */
+@Composable
+internal fun InputsPage() {
+    var shown by rememberSaveable { mutableIntStateOf(0) }
+    BasicText("Inputs", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
+    PaneSegmented(Input.entries.map { PaneOption(it.label) }, shown, { shown = it }, Modifier.fillMaxWidth())
+    when (Input.entries[shown]) {
+        Input.Switch -> Switches()
+        Input.Slider -> Sliders()
+        Input.TextField -> TextFields()
+    }
+}
+
+@Composable
+private fun Switches() {
+    var previews by remember { mutableStateOf(true) }
+    var mobileData by remember { mutableStateOf(false) }
+    var dark by remember { mutableStateOf(false) }
+    Section("Switch")
+    Note("Tap the row or drag the thumb")
+    PaneSwitch(previews, { previews = it }, Modifier.fillMaxWidth(), label = "Show previews")
+    PaneSwitch(mobileData, { mobileData = it }, Modifier.fillMaxWidth(), label = "Sync over mobile data")
+    Note("As wide as its label")
+    PaneSwitch(dark, { dark = it }, label = "Dark map")
+    Note("Without a label")
+    PaneSwitch(dark, { dark = it }, Modifier.semantics { contentDescription = "Dark map" })
+    Note("Disabled")
+    PaneSwitch(true, {}, Modifier.fillMaxWidth(), label = "Backups, managed by your organisation", enabled = false)
+    PaneSwitch(false, {}, Modifier.fillMaxWidth(), label = "Location history", enabled = false)
+}
+
+@Composable
+private fun Sliders() {
+    var volume by remember { mutableFloatStateOf(0.6f) }
+    var size by remember { mutableFloatStateOf(2f) }
+    Section("Slider")
+    Note("Volume, ${(volume * 100).roundToInt()}%")
+    PaneSlider(volume, { volume = it })
+    Note("Text size ${size.roundToInt() + 1} of 5, in steps")
+    PaneSlider(size, { size = it }, valueRange = 0f..4f, steps = 3)
+    Note("Disabled")
+    PaneSlider(0.3f, {}, enabled = false)
+}
+
+@Composable
+private fun TextFields() {
+    var query by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
+    Section("Text field")
+    Note("With an icon")
+    PaneTextField(
+        value = query,
+        onValueChange = { query = it },
+        placeholder = "Search recipes",
+        icon = Icons.search,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+    )
+    Note("Plain")
+    PaneTextField(
+        value = name,
+        onValueChange = { name = it },
+        placeholder = "Your name",
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+    )
+    Note("Disabled")
+    PaneTextField("hello@example.com", {}, placeholder = "Email", enabled = false)
+}

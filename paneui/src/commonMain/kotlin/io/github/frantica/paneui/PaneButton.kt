@@ -110,7 +110,7 @@ private fun ButtonFrame(
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectPressAsState()
     val focused by interactions.collectIsFocusedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, PaneMotion.snap.spec())
+    val scale by animateFloatAsState(if (pressed) PressScale else 1f, PaneMotion.snap.spec())
     // The capsule relaxes into a pane under the finger.
     val radius by animateDpAsState(
         if (pressed) PaneRadius.pressed(size.height) else PaneRadius.capsule(size.height),

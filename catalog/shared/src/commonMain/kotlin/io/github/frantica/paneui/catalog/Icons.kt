@@ -19,6 +19,8 @@ internal object Icons {
     val share = icon("M12 15V4 M8 8l4-4 4 4 M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5")
     val heart = icon("M12 20C7 16 4 13 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 13 17 16 12 20z")
     val check = icon("M5 12.5l4.5 4.5L19 7.5")
+    val inputs = icon("M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7z M16 14a2 2 0 1 0 0-4a2 2 0 0 0 0 4z")
+    val search = icon("M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4")
 
     private fun icon(path: String): ImageVector =
         ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
