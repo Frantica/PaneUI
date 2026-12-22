@@ -111,7 +111,6 @@ private fun Buttons() {
     PaneButton(
         label = if (saved) "Changes saved" else "Save changes",
         onClick = { saved = !saved },
-        modifier = Modifier.fillMaxWidth(),
         style = PaneButtonStyle.Prominent,
         size = PaneButtonSize.Large,
         icon = Icons.check.takeIf { saved },

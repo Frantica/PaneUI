@@ -15,6 +15,8 @@ public data class PaneType(
     val headline: TextStyle,
     val body: TextStyle,
     val label: TextStyle,
+    /** The label of the main action on a screen. */
+    val largeLabel: TextStyle,
     /** Labels on compact controls and under icons. */
     val smallLabel: TextStyle,
     val caption: TextStyle,
@@ -30,6 +32,7 @@ public fun paneType(
     headline = TextStyle(fontFamily = text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
     body = TextStyle(fontFamily = text, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
     label = TextStyle(fontFamily = text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
+    largeLabel = TextStyle(fontFamily = text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = (-0.01).em),
     smallLabel = TextStyle(fontFamily = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp),
     caption = TextStyle(fontFamily = text, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
 )

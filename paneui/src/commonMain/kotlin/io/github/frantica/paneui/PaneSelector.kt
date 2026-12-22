@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,7 @@ import io.github.frantica.paneui.glass.paneActiveGlass
 import io.github.frantica.paneui.glass.paneGlass
 import io.github.frantica.paneui.glass.paneLens
 import io.github.frantica.paneui.glass.paneSurface
-import io.github.frantica.paneui.glass.paneThumbShadow
+import io.github.frantica.paneui.glass.paneCapsuleShadow
 import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.tokens.PaneRadius
 import io.github.frantica.paneui.tokens.PaneSize
@@ -187,7 +186,7 @@ private fun Selector(
     LaunchedEffect(selected) { track.moveTo(selected.toFloat()) }
 
     val interactions = remember(options.size) { List(options.size) { MutableInteractionSource() } }
-    val held by interactions[selected].collectIsPressedAsState()
+    val held by interactions[selected].collectPressAsState()
     val press by animateFloatAsState(if (held) 1f else 0f, PaneMotion.snap.spec())
     // Thicker glass lifts further off the track while it moves.
     val rise = when (tier) {
@@ -201,7 +200,7 @@ private fun Selector(
         options.forEachIndexed { index, option ->
             val source = interactions[index]
             val focused by source.collectIsFocusedAsState()
-            val pressed by source.collectIsPressedAsState()
+            val pressed by source.collectPressAsState()
             val scale by animateFloatAsState(if (pressed && index != selected) 0.94f else 1f, PaneMotion.snap.spec())
             CellContent(
                 option = option,
@@ -227,7 +226,7 @@ private fun Selector(
                     scaleX = scale
                     scaleY = scale
                 }
-                .paneThumbShadow()
+                .paneCapsuleShadow()
                 .fill(inner)
                 .paneLens(inner, tier, track.crossing)
                 .clearAndSetSemantics {},

@@ -60,6 +60,7 @@ private fun lens(spec: GlassSpec): PlatformEffect {
         setFloatUniform("light", sin(angle), -cos(angle))
         setFloatUniform("rimWidth", PaneOptics.rim.value * spec.density)
         setFloatUniform("rimStrength", spec.colors?.rim?.alpha ?: 0f)
+        setFloatUniform("drawnEdge", if (spec.drawnEdge) 1f else 0f)
     }
     val lens = PlatformEffect.createRuntimeShaderEffect(shader, "content")
     val blur = optic.blur.value * spec.density

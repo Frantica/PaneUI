@@ -17,6 +17,8 @@ internal data class GlassSpec(
     val optic: PaneOptic,
     /** Null for clear glass, which bends its content and adds nothing. */
     val colors: PaneGlassColors?,
+    /** True when the lens is drawn at low resolution and the caller draws its edge and rim. */
+    val drawnEdge: Boolean = false,
 )
 
 /** Builds the platform effect for the Frost and Lens tiers. Never called for lower ones. */

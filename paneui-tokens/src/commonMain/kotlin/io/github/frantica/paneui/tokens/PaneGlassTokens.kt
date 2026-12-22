@@ -21,8 +21,11 @@ public data class PaneOptic(
 
 /** The shape of the glass itself: how thick its edge is and how far it bends light. */
 public object PaneOptics {
-    /** Floating panes and bars. Low blur, so the bent edge stays legible as a lens. */
-    public val pane: PaneOptic = PaneOptic(blur = 5.dp, edge = 22.dp, bend = 34.dp, zoom = 1f)
+    /**
+     * Floating panes and bars: a thick lens that magnifies a little and bends hard at the edge, so
+     * what is behind reads as shapes and colour. Low blur, so it still looks like glass.
+     */
+    public val pane: PaneOptic = PaneOptic(blur = 7.dp, edge = 34.dp, bend = 56.dp, zoom = 1.15f)
 
     /** The active item: a thicker lens that is curved nearly to its middle and magnifies. */
     public val active: PaneOptic = PaneOptic(blur = 2.dp, edge = 30.dp, bend = 44.dp, zoom = 1.3f)
@@ -41,7 +44,7 @@ public object PaneOptics {
     public val shadowDrop: Dp = 8.dp
 
     /** How much further blue bends than red at the edge, as a fraction of the bend. */
-    public const val dispersion: Float = 0.08f
+    public const val dispersion: Float = 0.10f
 
     /** Colour boost for what shows through, where 1 leaves it alone. */
     public const val vibrancy: Float = 1.35f

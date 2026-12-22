@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -27,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.glass.PaneGlassTier
+import io.github.frantica.paneui.glass.paneCapsuleShadow
 import io.github.frantica.paneui.glass.paneSurface
 import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.tokens.PaneRadius
@@ -42,7 +42,7 @@ public enum class PaneButtonSize(internal val height: Dp, internal val padding: 
     Medium(PaneSize.control, PaneSpace.l),
 
     /** The main action on a screen. */
-    Large(PaneSize.large, PaneSpace.xl),
+    Large(PaneSize.large, PaneSpace.xxl),
 }
 
 /**
@@ -59,7 +59,11 @@ public fun PaneButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
 ) {
-    val text = if (size == PaneButtonSize.Small) PaneTheme.type.smallLabel else PaneTheme.type.label
+    val text = when (size) {
+        PaneButtonSize.Small -> PaneTheme.type.smallLabel
+        PaneButtonSize.Medium -> PaneTheme.type.label
+        PaneButtonSize.Large -> PaneTheme.type.largeLabel
+    }
     ButtonFrame(onClick, modifier, style, size, enabled, size.padding) { ink ->
         icon?.let { ControlIcon(it, ink) }
         BasicText(label, style = text.copy(color = ink, textAlign = TextAlign.Center))
@@ -104,7 +108,7 @@ private fun ButtonFrame(
 ) {
     val colors = PaneTheme.colors
     val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
+    val pressed by interactions.collectPressAsState()
     val focused by interactions.collectIsFocusedAsState()
     val scale by animateFloatAsState(if (pressed) 0.97f else 1f, PaneMotion.snap.spec())
     // The capsule relaxes into a pane under the finger.
@@ -124,6 +128,9 @@ private fun ButtonFrame(
         else -> colors.ink
     }
     val tier = if (enabled && style != PaneButtonStyle.Plain) PaneTheme.tier else PaneGlassTier.Matte
+    // The main action floats a little, and sinks to the page under the finger.
+    val raised = enabled && style == PaneButtonStyle.Prominent
+    val lift by animateFloatAsState(if (pressed) 0f else 1f, PaneMotion.snap.spec())
 
     Row(
         modifier = modifier
@@ -134,6 +141,7 @@ private fun ButtonFrame(
                 scaleY = scale
             }
             .then(shape)
+            .then(if (raised) Modifier.paneCapsuleShadow { lift } else Modifier)
             .focusRing(focused, colors.accentInk, radius)
             .then(if (fill != null) Modifier.paneSurface(fill, colors, radius, tier) else Modifier)
             .defaultMinSize(minWidth = size.height, minHeight = size.height)

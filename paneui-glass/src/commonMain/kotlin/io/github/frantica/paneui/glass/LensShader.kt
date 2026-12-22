@@ -26,6 +26,8 @@ uniform float dims;
 uniform float2 light;
 uniform float rimWidth;
 uniform float rimStrength;
+// 1 when the caller draws the rim and cuts the edge itself, as it does for a lens drawn at low resolution.
+uniform float drawnEdge;
 
 const half3 luma = half3(0.2126, 0.7152, 0.0722);
 
@@ -69,12 +71,14 @@ half4 main(float2 xy) {
         distance = (reach - extent) / steepness;
         normal = facing * rise / steepness;
     }
-    if (distance > 1.0) return half4(0.0);
+    // A lens drawn at low resolution reaches a pixel past its shape, and the caller cuts it sharp.
+    float bleed = drawnEdge;
+    if (distance > 1.0 + bleed) return half4(0.0);
 
     float slope = clamp(1.0 + distance / edge, 0.0, 1.0);
     float lift = 1.0 - sqrt(1.0 - slope * slope);
     float2 look = -normal * bend * lift - p * (1.0 - 1.0 / zoom);
-    float cover = clamp(0.5 - distance, 0.0, 1.0);
+    float cover = clamp(0.5 + bleed - distance, 0.0, 1.0);
 
     // Clear glass only bends what is drawn inside it, such as a label.
     if (clear > 0.5) return content.eval(xy + look) * half(cover);
@@ -97,7 +101,7 @@ half4 main(float2 xy) {
     // The glow reaches far enough to sit under text, so it goes through the guard. The rim does not.
     color = guard(color + half(0.12 * glint * slope * slope * slope * rimStrength));
     float rim = smoothstep(-rimWidth - 1.0, -rimWidth, distance);
-    color = mix(color, half3(1.0), half((0.15 + 0.85 * glint * glint) * rim * rimStrength));
+    color = mix(color, half3(1.0), half((0.15 + 0.85 * glint * glint) * rim * rimStrength * (1.0 - drawnEdge)));
 
     return half4(clamp(color, 0.0, 1.0) * half(cover), half(cover));
 }

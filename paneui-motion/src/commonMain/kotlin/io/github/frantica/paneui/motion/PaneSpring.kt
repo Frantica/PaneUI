@@ -43,4 +43,10 @@ public object PaneMotion {
 
     /** Large layout changes, with no overshoot. */
     public val settle: PaneSpring = PaneSpring(response = 0.6f, damping = 1f)
+
+    /**
+     * A press stays visible at least this long. A quick tap releases before its spring has moved,
+     * so without it the tap would show nothing.
+     */
+    public const val pressHoldMillis: Long = 150L
 }

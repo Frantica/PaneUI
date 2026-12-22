@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -146,7 +147,12 @@ private class GlassNode(var element: GlassElement) :
             return
         }
         when (element.tier) {
-            PaneGlassTier.Lens -> drawBackdrop(backdrop, corner)
+            PaneGlassTier.Lens -> {
+                // The lens is drawn at half resolution, so its outline and rim are drawn sharp here.
+                val outline = outline()
+                clipPath(outline) { drawBackdrop(backdrop, corner) }
+                drawRim(outline, element.glass.rim)
+            }
             PaneGlassTier.Frost -> {
                 val outline = outline()
                 clipPath(outline) {
@@ -178,7 +184,18 @@ private class GlassNode(var element: GlassElement) :
         if (size.isEmpty()) return
         val blur = if (element.tier == PaneGlassTier.Lens) element.optic.blur else PaneOptics.frostBlur
         val margin = ceil(blur.toPx() * 2)
-        val next = GlassSpec(element.tier, size, margin, corner, density, element.optic, element.glass)
+        // A lens bends a blurred picture, so half resolution looks the same and costs a quarter.
+        val k = if (element.tier == PaneGlassTier.Lens) LensResolution else 1f
+        val next = GlassSpec(
+            tier = element.tier,
+            size = Size(size.width * k, size.height * k),
+            margin = margin * k,
+            corner = PaneCorner(corner.extent * k, corner.power),
+            density = density * k,
+            optic = element.optic,
+            colors = element.glass,
+            drawnEdge = k < 1f,
+        )
         if (next != spec) {
             spec = next
             effect = glassEffect(next)
@@ -187,12 +204,18 @@ private class GlassNode(var element: GlassElement) :
         val shift = backdrop.position - position
         layer.renderEffect = effect
         layer.topLeft = IntOffset(-margin.toInt(), -margin.toInt())
-        layer.record(IntSize(ceil(size.width + 2 * margin).toInt(), ceil(size.height + 2 * margin).toInt())) {
-            translate(margin + shift.x, margin + shift.y) { drawLayer(backdrop.layer) }
+        layer.pivotOffset = Offset.Zero
+        layer.scaleX = 1 / k
+        layer.scaleY = 1 / k
+        layer.record(IntSize(ceil((size.width + 2 * margin) * k).toInt(), ceil((size.height + 2 * margin) * k).toInt())) {
+            scale(k, k, Offset.Zero) { translate(margin + shift.x, margin + shift.y) { drawLayer(backdrop.layer) } }
         }
         drawLayer(layer)
     }
 }
+
+/** How finely the Lens tier draws what it bends, as a share of the screen's resolution. */
+private const val LensResolution = 0.5f
 
 /**
  * A rim lit from above, brightest at the top and where light leaves the glass at the bottom. It is

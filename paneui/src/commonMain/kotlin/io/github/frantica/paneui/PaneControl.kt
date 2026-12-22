@@ -1,8 +1,14 @@
 package io.github.frantica.paneui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
@@ -14,6 +20,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.time.TimeSource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.paneCorner
 
@@ -26,6 +37,44 @@ internal fun Modifier.touchTarget(): Modifier = layout { measurable, constraints
     val width = maxOf(placeable.width, least)
     val height = maxOf(placeable.height, least)
     layout(width, height) { placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2) }
+}
+
+/** How much longer a press has to show after a finger that held it for [heldMillis] lifts. */
+internal fun releaseDelay(heldMillis: Long, leastMillis: Long = PaneMotion.pressHoldMillis): Long =
+    (leastMillis - heldMillis).coerceAtLeast(0)
+
+/**
+ * True while this control is pressed, and for at least [PaneMotion.pressHoldMillis] after a press
+ * starts, so a quick tap still shows. The look of the press is the same in every glass tier.
+ */
+@Composable
+internal fun InteractionSource.collectPressAsState(): State<Boolean> {
+    val shown = remember(this) { mutableStateOf(false) }
+    LaunchedEffect(this) {
+        var since = TimeSource.Monotonic.markNow()
+        var held = 0
+        var ending: Job? = null
+        interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    held++
+                    ending?.cancel()
+                    since = TimeSource.Monotonic.markNow()
+                    shown.value = true
+                }
+                is PressInteraction.Release, is PressInteraction.Cancel -> {
+                    held = (held - 1).coerceAtLeast(0)
+                    if (held == 0) {
+                        ending = launch {
+                            delay(releaseDelay(since.elapsedNow().inWholeMilliseconds))
+                            shown.value = false
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return shown
 }
 
 /** A ring just outside the control, so it shows on any fill. */

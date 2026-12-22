@@ -28,7 +28,7 @@ public object PaneSize {
     public val control: Dp = 40.dp
 
     /** The main action on a screen. */
-    public val large: Dp = 48.dp
+    public val large: Dp = 44.dp
 
     /** Bars that float above content. */
     public val bar: Dp = 56.dp
