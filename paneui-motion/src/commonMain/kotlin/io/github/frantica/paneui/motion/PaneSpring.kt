@@ -49,4 +49,7 @@ public object PaneMotion {
      * so without it the tap would show nothing.
      */
     public const val pressHoldMillis: Long = 150L
+
+    /** How long a toast stays when nobody touches it. */
+    public const val toastMillis: Long = 4000L
 }

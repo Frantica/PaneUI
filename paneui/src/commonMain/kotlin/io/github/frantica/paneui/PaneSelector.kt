@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -210,7 +211,7 @@ private fun Selector(
                     .selectable(index == selected, source, indication = null, enabled = enabled, role = role) { onSelect(index) }
                     .padding(horizontal = PaneSpace.xs, vertical = PaneSpace.xs + slack)
                     .focusRing(focused, colors.accentInk, inner)
-                    .padding(horizontal = cellPadding - PaneSpace.xs)
+                    .yieldingPadding(cellPadding - PaneSpace.xs)
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
@@ -278,7 +279,7 @@ private fun ThumbPath(track: Track, thumb: @Composable () -> Unit) {
 @Composable
 private fun ThumbLabels(options: List<PaneOption>, color: Color, stacked: Boolean, cellPadding: Dp, track: Track) {
     Layout(content = {
-        options.forEach { CellContent(it, color, stacked, Modifier.padding(horizontal = cellPadding)) }
+        options.forEach { CellContent(it, color, stacked, Modifier.yieldingPadding(cellPadding)) }
     }) { labels, constraints ->
         val edges = track.edges
         val inset = PaneSpace.xs.roundToPx()
@@ -334,3 +335,14 @@ internal fun cellWidths(natural: List<Int>, least: Int, most: Int, equal: Boolea
 }
 
 private fun share(room: Int, count: Int): List<Int> = List(count) { room / count + if (it < room % count) 1 else 0 }
+
+/**
+ * Side padding that counts toward a cell's natural width but gives way first when the row is
+ * crowded, so four or five tabs squeeze their padding before cutting a label short.
+ */
+private fun Modifier.yieldingPadding(padding: Dp): Modifier = layout { measurable, constraints ->
+    val side = padding.roundToPx()
+    val content = measurable.measure(constraints.copy(minWidth = 0))
+    val width = (content.width + 2 * side).coerceIn(constraints.minWidth, constraints.maxWidth)
+    layout(width, content.height) { content.place((width - content.width) / 2, 0) }
+}

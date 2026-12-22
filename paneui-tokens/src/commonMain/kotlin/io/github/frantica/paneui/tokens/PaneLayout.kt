@@ -43,6 +43,9 @@ public object PaneSize {
 
     /** The groove a slider thumb runs along. */
     public val track: Dp = 6.dp
+
+    /** The handle at the top of a sheet; it is [PaneSpace.xs] tall. */
+    public val grabber: Dp = 36.dp
 }
 
 /**
@@ -52,6 +55,9 @@ public object PaneSize {
 public object PaneRadius {
     public val container: Dp = 32.dp
     public val sheet: Dp = 40.dp
+
+    /** A grouped list: rows on one surface. */
+    public val group: Dp = 24.dp
 
     /** One-line controls are capsules, so their radius follows their [height]. */
     public fun capsule(height: Dp): Dp = height / 2

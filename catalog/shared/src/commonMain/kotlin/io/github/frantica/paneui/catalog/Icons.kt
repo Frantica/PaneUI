@@ -20,6 +20,9 @@ internal object Icons {
     val heart = icon("M12 20C7 16 4 13 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 13 17 16 12 20z")
     val check = icon("M5 12.5l4.5 4.5L19 7.5")
     val inputs = icon("M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7z M16 14a2 2 0 1 0 0-4a2 2 0 0 0 0 4z")
+    val screens = icon("M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M9 7h6 M9 11h6 M9 15h3")
+    val back = icon("M15 5l-7 7 7 7")
+    val bell = icon("M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20.5a2 2 0 0 0 4 0")
     val search = icon("M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4")
 
     private fun icon(path: String): ImageVector =

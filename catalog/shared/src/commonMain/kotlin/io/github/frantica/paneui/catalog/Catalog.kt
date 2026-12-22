@@ -22,6 +22,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +39,9 @@ import io.github.frantica.paneui.PaneOption
 import io.github.frantica.paneui.PaneSegmented
 import io.github.frantica.paneui.PaneTabBar
 import io.github.frantica.paneui.PaneTheme
+import io.github.frantica.paneui.PaneToastHost
+import io.github.frantica.paneui.rememberPaneToastState
+import io.github.frantica.paneui.rememberPaneTopBarState
 import io.github.frantica.paneui.glass.PaneGlassTier
 import io.github.frantica.paneui.glass.paneBackdrop
 import io.github.frantica.paneui.glass.rememberPaneBackdrop
@@ -58,6 +63,7 @@ private val springs = listOf(
 private enum class Page(val option: PaneOption) {
     Components(PaneOption("Components", Icons.components)),
     Inputs(PaneOption("Inputs", Icons.inputs)),
+    Screens(PaneOption("Screens", Icons.screens)),
     Glass(PaneOption("Glass", Icons.glass)),
 }
 
@@ -70,6 +76,10 @@ public fun Catalog() {
         var page by rememberSaveable { mutableStateOf(Page.Components) }
         val backdrop = rememberPaneBackdrop()
         val scrolls = Page.entries.map { rememberScrollState() }
+        val bar = rememberPaneTopBarState()
+        val toasts = rememberPaneToastState()
+        val scope = rememberCoroutineScope()
+        var sorting by rememberSaveable { mutableStateOf(false) }
         Box(Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
@@ -90,16 +100,42 @@ public fun Catalog() {
                         Springs()
                     }
                     Page.Inputs -> InputsPage()
+                    Page.Screens -> ScreensPage(bar, toasts, onOpenSheet = { sorting = true })
                     Page.Glass -> GlassPage(best, tier, onTier = { tier = it })
                 }
             }
             if (page == Page.Glass) DraggableGlass(backdrop)
+            if (page == Page.Screens) {
+                ScreensTopBar(
+                    backdrop, bar, toasts,
+                    onBack = { page = Page.Components },
+                    modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(horizontal = PaneSpace.l, vertical = PaneSpace.s),
+                )
+            }
+            PaneToastHost(
+                state = toasts,
+                backdrop = backdrop,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .safeDrawingPadding()
+                    .padding(horizontal = PaneSpace.l)
+                    .padding(bottom = PaneSize.bar + PaneSpace.l + PaneSpace.s),
+            )
             PaneTabBar(
                 backdrop = backdrop,
                 tabs = Page.entries.map { it.option },
                 selected = page.ordinal,
                 onSelect = { page = Page.entries[it] },
                 modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(PaneSpace.l),
+            )
+            SortSheet(
+                visible = sorting,
+                backdrop = backdrop,
+                onDismiss = { sorting = false },
+                onApply = {
+                    sorting = false
+                    scope.launch { toasts.show("Showing quickest recipes first") }
+                },
             )
         }
     }
