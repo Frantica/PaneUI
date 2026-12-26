@@ -55,4 +55,13 @@ public object PaneMotion {
 
     /** One turn of a spinner, and one sweep of a progress bar that can't tell how far it is. */
     public const val spinMillis: Int = 1000
+
+    /** Holding a stepper button waits this long before it starts to repeat. */
+    public const val repeatDelayMillis: Long = 400L
+
+    /** Then it steps this often while held. */
+    public const val repeatMillis: Long = 80L
+
+    /** A tooltip stays this long after the finger lifts. */
+    public const val tooltipMillis: Long = 1500L
 }

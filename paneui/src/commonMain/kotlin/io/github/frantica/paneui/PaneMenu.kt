@@ -217,6 +217,7 @@ private fun Floating(
                     modifier = modifier
                         .width(IntrinsicSize.Max)
                         .semantics { isTraversalGroup = true }
+                        .focusOnOpen(visible)
                         .then(
                             if (backdrop != null) Modifier.paneGlass(backdrop, colors, PaneRadius.group, tier)
                             else Modifier.paneSurface(colors.raised, colors, PaneRadius.group, PaneGlassTier.Matte),

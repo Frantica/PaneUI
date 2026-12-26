@@ -103,6 +103,7 @@ public fun PaneAlert(
                     paneTitle = title
                     isTraversalGroup = true
                 }
+                .focusOnOpen(visible)
                 .then(
                     if (backdrop != null) Modifier.paneGlass(backdrop, colors, radius, tier)
                     else Modifier.paneSurface(colors.surface, colors, radius, PaneGlassTier.Matte),

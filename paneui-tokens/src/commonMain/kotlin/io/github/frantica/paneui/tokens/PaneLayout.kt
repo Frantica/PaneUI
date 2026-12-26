@@ -33,6 +33,9 @@ public object PaneSize {
     /** Bars that float above content. */
     public val bar: Dp = 56.dp
 
+    /** A top bar or search bar: one touch target tall, so its control-sized buttons sit [PaneSpace.xs] in all round. */
+    public val topBar: Dp = 48.dp
+
     public val icon: Dp = 18.dp
 
     /** The knob of a switch or slider at rest. A switch track is this plus [PaneSpace.xs] on each side. */
@@ -54,6 +57,17 @@ public object PaneSize {
     public val grabber: Dp = 36.dp
     /** A spinning ring that says something is on its way. */
     public val spinner: Dp = 24.dp
+
+    /** A badge with a count in it; one with nothing to count is a [dot]. */
+    public val badge: Dp = 18.dp
+
+    public val dot: Dp = 8.dp
+
+    /** How far a page is pulled down before letting go refreshes it. */
+    public val pull: Dp = 72.dp
+
+    /** The picture at the top of an empty state. */
+    public val emptyArt: Dp = 64.dp
     /** The narrowest a menu gets, so short items still read as a list. */
     public val menu: Dp = 240.dp
     /** The widest an alert or popover gets. */

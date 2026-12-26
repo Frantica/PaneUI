@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -31,6 +36,8 @@ import io.github.frantica.paneui.glass.paneSurface
 import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.tokens.PaneRadius
 import io.github.frantica.paneui.tokens.PaneSize
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Picks a whole number within [range], one [step] at a time, such as servings or copies: a minus
@@ -106,7 +113,7 @@ private fun StepperBody(
     }
 }
 
-/** A full touch target with a minus or plus in a small circle that shades while pressed. */
+/** A full touch target with a minus or plus in a small circle that shades while pressed. Held, it repeats. */
 @Composable
 private fun StepButton(plus: Boolean, enabled: Boolean, description: String, onClick: () -> Unit) {
     val colors = PaneTheme.colors
@@ -116,10 +123,30 @@ private fun StepButton(plus: Boolean, enabled: Boolean, description: String, onC
     val shade by animateFloatAsState(if (pressed && enabled) 1f else 0f, PaneMotion.snap.spec())
     val scale by animateFloatAsState(if (pressed && enabled) PressScale else 1f, PaneMotion.snap.spec())
     val ink = if (enabled) colors.ink else colors.inkMuted
+    val step by rememberUpdatedState(onClick)
+    val can by rememberUpdatedState(enabled)
+    // Held, it waits a moment and then keeps stepping until let go or the end of the range.
+    var repeated by remember { mutableStateOf(false) }
+    LaunchedEffect(interactions) {
+        interactions.interactions.collectLatest { interaction ->
+            if (interaction is PressInteraction.Press) {
+                repeated = false
+                delay(PaneMotion.repeatDelayMillis)
+                while (can) {
+                    repeated = true
+                    step()
+                    delay(PaneMotion.repeatMillis)
+                }
+            }
+        }
+    }
     Box(
         modifier = Modifier
             .size(PaneSize.touch)
-            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button) {
+                // Letting go after a repeat shouldn't add one more step.
+                if (repeated) repeated = false else onClick()
+            }
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

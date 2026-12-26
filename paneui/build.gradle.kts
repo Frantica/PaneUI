@@ -8,6 +8,7 @@ kotlin {
             api(project(":paneui-glass"))
             implementation(libs.compose.runtime)
             implementation(libs.navigationevent.compose)
+            api(libs.kotlinx.datetime)
             api(libs.compose.foundation)
         }
     }

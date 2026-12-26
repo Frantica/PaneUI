@@ -1,0 +1,135 @@
+package io.github.frantica.paneui
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
+import io.github.frantica.paneui.glass.PaneGlassTier
+import io.github.frantica.paneui.glass.paneSurface
+import io.github.frantica.paneui.motion.PaneMotion
+import io.github.frantica.paneui.tokens.PaneRadius
+import io.github.frantica.paneui.tokens.PaneSize
+import io.github.frantica.paneui.tokens.PaneSpace
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.max
+
+/**
+ * Shows [text] in a small label over [content] while it is held, and for a moment after, such as
+ * the name of an icon button. A held press shows the tooltip instead of clicking.
+ *
+ * The text is for sight only; give [content] its own description for screen readers.
+ */
+@Composable
+public fun PaneTooltipBox(text: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    var shown by remember { mutableStateOf(false) }
+    var lifts by remember { mutableIntStateOf(0) }
+    LaunchedEffect(lifts) {
+        if (lifts > 0) {
+            delay(PaneMotion.tooltipMillis)
+            shown = false
+        }
+    }
+    Box(
+        modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val slop = viewConfiguration.touchSlop
+                // Ends early, with true, if the finger lifts or wanders off before the hold counts.
+                val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    var gone = false
+                    while (!gone) {
+                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
+                        gone = change == null || !change.pressed || (change.position - down.position).getDistance() > slop
+                    }
+                    true
+                }
+                if (ended == null) {
+                    shown = true
+                    // The hold took the press, so the content underneath doesn't click.
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        event.changes.forEach { it.consume() }
+                    } while (event.changes.any { it.pressed })
+                    lifts++
+                }
+            }
+        },
+    ) {
+        content()
+        Tooltip(text, shown)
+    }
+}
+
+@Composable
+private fun Tooltip(text: String, shown: Boolean) {
+    val colors = PaneTheme.colors
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(shown) {
+        // It grows out of what it names, and goes without overshoot.
+        progress.animateTo(if (shown) 1f else 0f, (if (shown) PaneMotion.emerge else PaneMotion.snap).spec())
+    }
+    val present by remember { derivedStateOf { progress.value > 0f } }
+    if (!shown && !present) return
+    val density = LocalDensity.current
+    val position = remember(density) {
+        with(density) { TooltipPosition(PaneSpace.s.roundToPx(), PaneSpace.s.roundToPx()) }
+    }
+    Popup(popupPositionProvider = position, properties = PopupProperties(focusable = false)) {
+        BasicText(
+            text = text,
+            style = PaneTheme.type.label.copy(color = colors.background, textAlign = TextAlign.Center),
+            modifier = Modifier
+                .widthIn(max = PaneSize.alert)
+                .graphicsLayer {
+                    val p = progress.value
+                    alpha = p.coerceIn(0f, 1f)
+                    scaleX = 0.8f + 0.2f * p
+                    scaleY = 0.8f + 0.2f * p
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                }
+                .clearAndSetSemantics {}
+                // Ink on the page's own colour, the reverse of body text, so it stands out from anything.
+                .paneSurface(colors.ink, colors, PaneRadius.capsule(PaneSize.small), PaneGlassTier.Matte)
+                .padding(horizontal = PaneSpace.m, vertical = PaneSpace.s),
+        )
+    }
+}
+
+/** Above what it names when there is room, otherwise below; kept [margin] inside the window. */
+private class TooltipPosition(private val gap: Int, private val margin: Int) : PopupPositionProvider {
+    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset =
+        tooltipPlace(anchorBounds, windowSize, popupContentSize, gap, margin)
+}
+
+internal fun tooltipPlace(anchor: IntRect, window: IntSize, size: IntSize, gap: Int, margin: Int): IntOffset {
+    val x = (anchor.center.x - size.width / 2).coerceIn(margin, max(margin, window.width - margin - size.width))
+    val above = anchor.top - gap - size.height
+    return IntOffset(x, if (above >= margin) above else anchor.bottom + gap)
+}

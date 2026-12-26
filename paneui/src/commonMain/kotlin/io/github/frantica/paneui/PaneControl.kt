@@ -11,6 +11,12 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -152,4 +158,18 @@ internal fun PaneBackHandler(enabled: Boolean, onBack: () -> Unit) {
         isBackEnabled = enabled,
         onBackCompleted = onBack,
     )
+}
+
+/**
+ * Moves keyboard focus into what just opened, such as a menu or an alert, so the arrow and tab keys
+ * start inside it. Only for keyboard use: a finger that opened it sees no focus ring.
+ */
+@Composable
+internal fun Modifier.focusOnOpen(open: Boolean): Modifier {
+    val requester = remember { FocusRequester() }
+    val input = LocalInputModeManager.current
+    LaunchedEffect(open) {
+        if (open && input.inputMode == InputMode.Keyboard) requester.requestFocus(FocusDirection.Enter)
+    }
+    return focusRequester(requester).focusGroup()
 }

@@ -30,13 +30,18 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Velocity
 import io.github.frantica.paneui.glass.PaneBackdrop
 import io.github.frantica.paneui.glass.PaneGlassTier
 import io.github.frantica.paneui.glass.paneGlass
@@ -51,6 +56,9 @@ import io.github.frantica.paneui.tokens.PaneSpace
  * A sheet that rises from the bottom of the screen over a dimmed page, for a short task such as
  * sorting or sharing. Drag it down, tap the page or use the back button to close it; each calls [onDismiss], and the
  * sheet leaves once [visible] turns false.
+ *
+ * It is never taller than the screen. For a long list, give a scrolling column inside it
+ * `Modifier.weight(1f, fill = false)`: the list scrolls, and pulling down at its top drags the sheet.
  *
  * Put it last in a box that fills the screen, so it covers everything. With a [backdrop] it is
  * glass; without one it is a solid surface.
@@ -100,9 +108,43 @@ public fun PaneSheet(
         val drag = rememberDraggableState { delta ->
             if (travel > 0f) dragAt = sheetDrag(shown(), -delta / travel)
         }
+        val release: suspend (Float) -> Unit = { velocity ->
+            val at = dragAt ?: progress.value
+            progress.snapTo(at)
+            dragAt = null
+            releases++
+            if (travel > 0f && sheetDismisses(at, velocity / travel)) dismiss()
+        }
+        // A list inside scrolls first. Pulled down at its top, the sheet follows the finger instead.
+        val nested = remember {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    val before = dragAt ?: return Offset.Zero
+                    if (available.y >= 0f || travel <= 0f || source != NestedScrollSource.UserInput) return Offset.Zero
+                    val after = sheetDrag(before, -available.y / travel).coerceAtMost(1f)
+                    dragAt = after
+                    return Offset(0f, -(after - before) * travel)
+                }
+
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    if (available.y <= 0f || travel <= 0f || source != NestedScrollSource.UserInput) return Offset.Zero
+                    dragAt = sheetDrag(shown(), -available.y / travel)
+                    return Offset(0f, available.y)
+                }
+
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    if (dragAt == null) return Velocity.Zero
+                    release(available.y)
+                    return available
+                }
+            }
+        }
         Column(
             modifier = modifier
                 .align(Alignment.BottomCenter)
+                // Never taller than the screen below the status bar, with a gap that shows the page.
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                .padding(top = PaneSpace.xxxl)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                 .padding(PaneSpace.s)
                 .fillMaxWidth()
@@ -122,14 +164,9 @@ public fun PaneSheet(
                         progress.stop()
                         dragAt = progress.value
                     },
-                    onDragStopped = { velocity ->
-                        val at = dragAt ?: progress.value
-                        progress.snapTo(at)
-                        dragAt = null
-                        releases++
-                        if (travel > 0f && sheetDismisses(at, velocity / travel)) dismiss()
-                    },
+                    onDragStopped = { velocity -> release(velocity) },
                 )
+                .nestedScroll(nested)
                 .semantics { isTraversalGroup = true }
                 .then(
                     if (backdrop != null) Modifier.paneGlass(backdrop, colors, PaneRadius.sheet, tier)

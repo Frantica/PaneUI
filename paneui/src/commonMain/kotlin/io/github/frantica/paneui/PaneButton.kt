@@ -73,7 +73,10 @@ public fun PaneButton(
     }
 }
 
-/** A round button with only an icon. [description] says what it does, for screen readers. */
+/**
+ * A round button with only an icon. [description] says what it does: screen readers read it, and
+ * holding the button shows it as a tooltip.
+ */
 @Composable
 public fun PaneIconButton(
     icon: ImageVector,
@@ -84,17 +87,20 @@ public fun PaneIconButton(
     size: PaneButtonSize = PaneButtonSize.Medium,
     enabled: Boolean = true,
 ) {
-    ButtonFrame(
-        onClick = onClick,
-        modifier = modifier.semantics { contentDescription = description },
-        style = style,
-        size = size,
-        enabled = enabled,
-        padding = 0.dp,
-        // Stays round when a row runs out of room.
-        shape = Modifier.requiredSize(size.height),
-    ) { ink ->
-        ControlIcon(icon, ink)
+    // Holding the button names it, since it has no words of its own.
+    PaneTooltipBox(description, modifier) {
+        ButtonFrame(
+            onClick = onClick,
+            modifier = Modifier.semantics { contentDescription = description },
+            style = style,
+            size = size,
+            enabled = enabled,
+            padding = 0.dp,
+            // Stays round when a row runs out of room.
+            shape = Modifier.requiredSize(size.height),
+        ) { ink ->
+            ControlIcon(icon, ink)
+        }
     }
 }
 

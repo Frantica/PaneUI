@@ -1,0 +1,391 @@
+package io.github.frantica.paneui
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import io.github.frantica.paneui.glass.PaneGlassTier
+import io.github.frantica.paneui.glass.paneActiveGlass
+import io.github.frantica.paneui.motion.PaneMotion
+import io.github.frantica.paneui.tokens.PaneRadius
+import io.github.frantica.paneui.tokens.PaneSize
+import io.github.frantica.paneui.tokens.PaneSpace
+import io.github.frantica.paneui.tokens.paneCorner
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlinx.coroutines.launch
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.number
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
+
+/**
+ * Picks a day from a month laid out as a calendar.
+ *
+ * Months slide: drag across the days, or use the buttons beside the month's name. Tap the name to
+ * jump far with a month wheel and a year wheel, then tap it again to go back to the days.
+ *
+ * Today sits on a soft accent disc, and the chosen day on the accent's glass. Days before [min] or
+ * after [max] can't be picked; without them the calendar reaches a hundred years either way of
+ * today. Weeks start on [firstDayOfWeek]. [monthName] and [dayName] give the words, in English
+ * unless you pass your own.
+ *
+ * It fills the width it is given, a seventh of it for each day.
+ */
+@OptIn(ExperimentalTime::class)
+@Composable
+public fun PaneDatePicker(
+    selected: LocalDate?,
+    onSelect: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+    min: LocalDate? = null,
+    max: LocalDate? = null,
+    firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+    monthName: (Month) -> String = ::englishMonth,
+    dayName: (DayOfWeek) -> String = ::englishDay,
+    tier: PaneGlassTier = PaneTheme.tier,
+) {
+    val colors = PaneTheme.colors
+    val type = PaneTheme.type
+    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+    val first = monthIndex(min ?: LocalDate(today.year - CalendarYears, 1, 1))
+    val last = monthIndex(max ?: LocalDate(today.year + CalendarYears, 12, 1))
+    val pager = rememberPagerState(initialPage = (monthIndex(selected ?: today) - first).coerceIn(0, last - first)) { last - first + 1 }
+    val scope = rememberCoroutineScope()
+    var choosingMonth by rememberSaveable { mutableStateOf(false) }
+    val shown = monthStart(first + pager.currentPage)
+    // The days and the wheels cross-fade, without overshoot.
+    val wheels by animateFloatAsState(if (choosingMonth) 1f else 0f, PaneMotion.snap.spec())
+
+    Column(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MonthTitle(
+                text = "${monthName(shown.month)} ${shown.year}",
+                open = choosingMonth,
+                modifier = Modifier.weight(1f),
+            ) { choosingMonth = !choosingMonth }
+            val stepping = !choosingMonth
+            ChevronButton(back = true, enabled = stepping && pager.currentPage > 0, description = "Previous month") {
+                scope.launch { pager.animateScrollToPage(pager.currentPage - 1, animationSpec = PaneMotion.glide.spec()) }
+            }
+            ChevronButton(back = false, enabled = stepping && pager.currentPage < pager.pageCount - 1, description = "Next month") {
+                scope.launch { pager.animateScrollToPage(pager.currentPage + 1, animationSpec = PaneMotion.glide.spec()) }
+            }
+        }
+        // The days and the wheels share one fixed space, so the page never jumps when they swap.
+        Box(Modifier.fillMaxWidth().height(PaneSize.control + PaneSize.touch * 6)) {
+            if (wheels < 1f) {
+                Column(Modifier.graphicsLayer { alpha = 1f - wheels }) {
+                    Row(Modifier.fillMaxWidth().height(PaneSize.control), verticalAlignment = Alignment.CenterVertically) {
+                        weekDays(firstDayOfWeek).forEach { day ->
+                            BasicText(
+                                text = dayName(day),
+                                style = type.smallLabel.copy(color = colors.inkMuted, textAlign = TextAlign.Center),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    HorizontalPager(state = pager, userScrollEnabled = !choosingMonth, beyondViewportPageCount = 1) { page ->
+                        MonthGrid(monthStart(first + page), selected, today, min, max, firstDayOfWeek, monthName, dayName, tier, onSelect)
+                    }
+                }
+            }
+            if (wheels > 0f) {
+                MonthAndYear(
+                    shown = shown,
+                    first = first,
+                    last = last,
+                    monthName = monthName,
+                    tier = tier,
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = wheels },
+                ) { scope.launch { pager.scrollToPage((it - first).coerceIn(0, pager.pageCount - 1)) } }
+            }
+        }
+    }
+}
+
+/** The month's name as a button that opens the month and year wheels, with a chevron that turns. */
+@Composable
+private fun MonthTitle(text: String, open: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val colors = PaneTheme.colors
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectPressAsState()
+    val focused by interactions.collectIsFocusedAsState()
+    val shade by animateFloatAsState(if (pressed) 1f else 0f, PaneMotion.snap.spec())
+    val scale by animateFloatAsState(if (pressed) PressScale else 1f, PaneMotion.snap.spec())
+    val turn by animateFloatAsState(if (open) 90f else 0f, PaneMotion.snap.spec())
+    val radius = PaneRadius.capsule(PaneSize.control)
+    Box(modifier.height(PaneSize.touch), contentAlignment = Alignment.CenterStart) {
+        Row(
+            modifier = Modifier
+                .height(PaneSize.control)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .focusRing(focused, colors.accentInk, radius)
+                .drawBehind { if (shade > 0f) drawPath(paneCorner(radius.toPx(), size).path(size), colors.well, alpha = shade) }
+                .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
+                .semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                    stateDescription = if (open) "Choosing month and year" else "Showing days"
+                }
+                .padding(horizontal = PaneSpace.s),
+            horizontalArrangement = Arrangement.spacedBy(PaneSpace.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BasicText(text, style = PaneTheme.type.headline.copy(color = colors.ink), maxLines = 1)
+            Canvas(Modifier.size(PaneSize.icon)) {
+                val arm = size.minDimension * 0.18f
+                rotate(turn) { drawChevron(colors.accentInk, Offset(center.x + arm / 2, center.y), -arm, arm, size.minDimension / 9) }
+            }
+        }
+    }
+}
+
+/** A month wheel and a year wheel on one band, for jumping far. */
+@Composable
+private fun MonthAndYear(
+    shown: LocalDate,
+    first: Int,
+    last: Int,
+    monthName: (Month) -> String,
+    tier: PaneGlassTier,
+    modifier: Modifier,
+    onPick: (Int) -> Unit,
+) {
+    val firstYear = monthStart(first).year
+    val years = remember(first, last) { (firstYear..monthStart(last).year).map { it.toString() } }
+    val months = remember(monthName) { Month.entries.map(monthName) }
+    Box(modifier, contentAlignment = Alignment.Center) {
+        WheelFrame(Modifier, enabled = true, tier = tier) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WheelColumn(months, shown.month.number - 1, { onPick(shown.year * 12 + it) }, enabled = true, label = "Month")
+                WheelColumn(years, shown.year - firstYear, { onPick((firstYear + it) * 12 + shown.month.number - 1) }, enabled = true, label = "Year")
+            }
+        }
+    }
+}
+
+/** Six weeks of one month. */
+@Composable
+private fun MonthGrid(
+    start: LocalDate,
+    selected: LocalDate?,
+    today: LocalDate,
+    min: LocalDate?,
+    max: LocalDate?,
+    firstDayOfWeek: DayOfWeek,
+    monthName: (Month) -> String,
+    dayName: (DayOfWeek) -> String,
+    tier: PaneGlassTier,
+    onSelect: (LocalDate) -> Unit,
+) {
+    Column {
+        monthCells(start, firstDayOfWeek).chunked(7).forEach { week ->
+            Row(Modifier.fillMaxWidth()) {
+                week.forEach { date ->
+                    Box(Modifier.weight(1f).height(PaneSize.touch), contentAlignment = Alignment.Center) {
+                        if (date != null) {
+                            DayCell(
+                                date = date,
+                                chosen = date == selected,
+                                today = date == today,
+                                enabled = (min == null || date >= min) && (max == null || date <= max),
+                                description = "${dayName(date.dayOfWeek)} ${date.day} ${monthName(date.month)} ${date.year}",
+                                tier = tier,
+                            ) { onSelect(date) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayCell(
+    date: LocalDate,
+    chosen: Boolean,
+    today: Boolean,
+    enabled: Boolean,
+    description: String,
+    tier: PaneGlassTier,
+    onClick: () -> Unit,
+) {
+    val colors = PaneTheme.colors
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectPressAsState()
+    val focused by interactions.collectIsFocusedAsState()
+    val scale by animateFloatAsState(if (pressed && enabled) PressScale else 1f, PaneMotion.snap.spec())
+    // The glass grows in under a newly chosen day and shrinks away from the last one, without overshoot.
+    val glass by animateFloatAsState(if (chosen) 1f else 0f, PaneMotion.snap.spec())
+    val radius = PaneRadius.capsule(PaneSize.control)
+    val ink = when {
+        chosen -> colors.onAccent
+        !enabled -> colors.inkMuted
+        today -> colors.accentInk
+        else -> colors.ink
+    }
+    Box(
+        modifier = Modifier
+            .size(PaneSize.touch)
+            .selectable(chosen, interactions, indication = null, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = if (today) "Today, $description" else description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(PaneSize.control)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .focusRing(focused, colors.accentInk, radius)
+                .drawBehind {
+                    when {
+                        pressed && enabled && !chosen -> drawCircle(if (today) colors.accentSoft else colors.well)
+                        today -> drawCircle(colors.accentSoft)
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (glass > 0f) {
+                Box(
+                    Modifier
+                        .size(PaneSize.control)
+                        .graphicsLayer {
+                            scaleX = 0.6f + 0.4f * glass
+                            scaleY = scaleX
+                            alpha = glass
+                        }
+                        .paneActiveGlass(null, colors, radius, tier),
+                )
+            }
+            BasicText(
+                text = date.day.toString(),
+                style = PaneTheme.type.body.copy(
+                    color = ink,
+                    fontWeight = if (today || chosen) FontWeight.SemiBold else null,
+                    textAlign = TextAlign.Center,
+                    fontFeatureSettings = "tnum",
+                ),
+            )
+        }
+    }
+}
+
+/** A full touch target with a chevron, for stepping through months. */
+@Composable
+private fun ChevronButton(back: Boolean, enabled: Boolean, description: String, onClick: () -> Unit) {
+    val colors = PaneTheme.colors
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectPressAsState()
+    val focused by interactions.collectIsFocusedAsState()
+    val shade by animateFloatAsState(if (pressed && enabled) 1f else 0f, PaneMotion.snap.spec())
+    val scale by animateFloatAsState(if (pressed && enabled) PressScale else 1f, PaneMotion.snap.spec())
+    val ink = if (enabled) colors.accentInk else colors.inkMuted
+    Box(
+        modifier = Modifier
+            .size(PaneSize.touch)
+            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(
+            Modifier
+                .size(PaneSize.control)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .focusRing(focused, colors.accentInk, PaneSize.control / 2),
+        ) {
+            if (shade > 0f) drawCircle(colors.well, alpha = shade)
+            val arm = PaneSize.icon.toPx() * 0.25f
+            val stroke = PaneSize.icon.toPx() / 9
+            drawChevron(ink, Offset(center.x + if (back) -arm / 2 else arm / 2, center.y), if (back) arm else -arm, arm, stroke)
+        }
+    }
+}
+
+private fun DrawScope.drawChevron(color: Color, tip: Offset, dx: Float, dy: Float, stroke: Float) {
+    drawLine(color, tip, Offset(tip.x + dx, tip.y - dy), stroke, StrokeCap.Round)
+    drawLine(color, tip, Offset(tip.x + dx, tip.y + dy), stroke, StrokeCap.Round)
+}
+
+/** Without a [PaneDatePicker] min or max, how many years it reaches each way of today. */
+private const val CalendarYears = 100
+
+/** Months counted from year 0, so stepping a month is adding one. */
+internal fun monthIndex(date: LocalDate): Int = date.year * 12 + date.month.number - 1
+
+internal fun monthStart(index: Int): LocalDate = LocalDate(index.floorDiv(12), index.mod(12) + 1, 1)
+
+/** The seven days of a week, from [first]. */
+internal fun weekDays(first: DayOfWeek): List<DayOfWeek> =
+    List(7) { DayOfWeek.entries[(first.isoDayNumber - 1 + it) % 7] }
+
+/**
+ * Six weeks of cells for the month that starts on [first]: blanks before its first day, then every
+ * day, then blanks. Always six weeks, so the picker keeps its height from month to month.
+ */
+internal fun monthCells(first: LocalDate, firstDayOfWeek: DayOfWeek): List<LocalDate?> {
+    val lead = (first.dayOfWeek.isoDayNumber - firstDayOfWeek.isoDayNumber + 7) % 7
+    val next = first.plus(DatePeriod(months = 1))
+    return List(42) { cell ->
+        val date = first.plus(DatePeriod(days = cell - lead))
+        if (cell < lead || date >= next) null else date
+    }
+}
+
+internal fun englishMonth(month: Month): String = month.name.lowercase().replaceFirstChar { it.uppercase() }
+
+internal fun englishDay(day: DayOfWeek): String = day.name.take(3).lowercase().replaceFirstChar { it.uppercase() }

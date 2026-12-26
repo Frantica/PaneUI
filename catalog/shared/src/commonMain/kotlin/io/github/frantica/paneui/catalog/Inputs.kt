@@ -1,7 +1,5 @@
 package io.github.frantica.paneui.catalog
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -23,19 +20,22 @@ import androidx.compose.ui.text.input.KeyboardType
 import io.github.frantica.paneui.PaneButton
 import io.github.frantica.paneui.PaneButtonSize
 import io.github.frantica.paneui.PaneOption
-import io.github.frantica.paneui.PaneProgressBar
 import io.github.frantica.paneui.PaneSegmented
 import io.github.frantica.paneui.PaneSlider
-import io.github.frantica.paneui.PaneSpinner
 import io.github.frantica.paneui.PaneStepper
+import io.github.frantica.paneui.PaneDatePicker
 import io.github.frantica.paneui.PaneSwitch
+import io.github.frantica.paneui.PaneTimePicker
+import io.github.frantica.paneui.PaneWheel
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import io.github.frantica.paneui.PaneTextField
 import io.github.frantica.paneui.PaneTheme
 import io.github.frantica.paneui.tokens.PaneSpace
 import kotlin.math.roundToInt
 
 private enum class Input(val label: String) {
-    Switch("Switch"), Slider("Slider"), TextField("Text field"), Stepper("Stepper"), Progress("Progress"),
+    Switch("Switch"), Slider("Slider"), TextField("Text field"), Stepper("Stepper"), Pickers("Pickers"),
 }
 
 /** One page per input, picked with a segmented control. */
@@ -49,7 +49,7 @@ internal fun InputsPage() {
         Input.Slider -> Sliders()
         Input.TextField -> TextFields()
         Input.Stepper -> Steppers()
-        Input.Progress -> Progresses()
+        Input.Pickers -> Pickers()
     }
 }
 
@@ -133,21 +133,22 @@ private fun Steppers() {
     PaneStepper(2, {}, 1..12, Modifier.fillMaxWidth(), label = "Guests, set by the host", enabled = false)
 }
 
+private val Portions = listOf("Bite", "Small", "Regular", "Large", "Sharing", "Party tray")
+
 @Composable
-private fun Progresses() {
-    var done by remember { mutableFloatStateOf(0.35f) }
-    Section("Progress")
-    Note("Downloading 24 recipes, ${(done * 100).roundToInt()}%")
-    PaneProgressBar(done)
-    Row(horizontalArrangement = Arrangement.spacedBy(PaneSpace.s)) {
-        PaneButton("Add 10%", { done = (done + 0.1f).coerceAtMost(1f) }, size = PaneButtonSize.Small, enabled = done < 1f)
-        PaneButton("Start over", { done = 0f }, size = PaneButtonSize.Small, enabled = done > 0f)
-    }
-    Note("When there's no telling how long")
-    PaneProgressBar(null)
-    Note("Spinner")
-    Row(horizontalArrangement = Arrangement.spacedBy(PaneSpace.m), verticalAlignment = Alignment.CenterVertically) {
-        PaneSpinner()
-        BasicText("Checking for updates", style = PaneTheme.type.body.copy(color = PaneTheme.colors.ink))
-    }
+private fun Pickers() {
+    var portion by remember { mutableIntStateOf(2) }
+    var time by remember { mutableStateOf(LocalTime(18, 30)) }
+    var twelveHour by remember { mutableStateOf(false) }
+    var day by remember { mutableStateOf<LocalDate?>(null) }
+    Section("Wheel")
+    Note("Portion: ${Portions[portion]}")
+    PaneWheel(Portions, portion, { portion = it }, label = "Portion")
+    Section("Time")
+    Note("Dinner at ${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}, in steps of 5 minutes")
+    PaneTimePicker(time, { time = it }, use24Hour = !twelveHour, minuteStep = 5)
+    PaneSwitch(twelveHour, { twelveHour = it }, Modifier.fillMaxWidth(), label = "12-hour clock")
+    Section("Date")
+    Note(day?.let { "Cooking on ${it.day} ${it.month.name.lowercase().replaceFirstChar(Char::uppercase)}" } ?: "Pick a day to cook. Swipe for other months.")
+    PaneDatePicker(day, { day = it })
 }

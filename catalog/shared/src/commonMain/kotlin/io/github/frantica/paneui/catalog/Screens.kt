@@ -1,7 +1,14 @@
 package io.github.frantica.paneui.catalog
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.ColorFilter
+import io.github.frantica.paneui.PaneBadge
+import io.github.frantica.paneui.PaneEmptyState
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -59,6 +66,9 @@ internal class ScreensState(val more: PaneAnchor, val offline: PaneAnchor) {
     var menu by mutableStateOf(false)
     var deleting by mutableStateOf(false)
     var explaining by mutableStateOf(false)
+    var choosingCuisine by mutableStateOf(false)
+    var cuisine by mutableStateOf("Italian")
+    var refreshing by mutableStateOf(false)
 
     fun closeSearch() {
         searching = false
@@ -77,7 +87,7 @@ internal fun rememberScreensState(): ScreensState {
 private val Settings = listOf(
     "Name", "Notifications", "Show previews", "Download over mobile data", "Text size", "Servings",
     "Offline recipes", "Check for updates", "Sort recipes", "Save recipe", "Export recipes", "Version",
-    "Licences", "Privacy",
+    "Licences", "Privacy", "Cuisine",
 )
 
 /** A settings screen made of the library's screen pieces: bars, grouped rows, overlays and feedback. */
@@ -88,12 +98,18 @@ internal fun ScreensPage(bar: PaneTopBarState, toasts: PaneToastState, state: Sc
     var mobileData by remember { mutableStateOf(false) }
     var servings by remember { mutableIntStateOf(4) }
     // Room for the floating bar above the large title.
-    Spacer(Modifier.height(PaneSize.bar))
+    Spacer(Modifier.height(PaneSize.topBar))
     PaneLargeTitle("Settings", bar)
     if (state.query.isNotBlank()) {
         val found = Settings.filter { it.contains(state.query.trim(), ignoreCase = true) }
         if (found.isEmpty()) {
-            Note("No settings match “${state.query.trim()}”")
+            PaneEmptyState(
+                title = "No settings match “${state.query.trim()}”",
+                message = "Try a shorter word, or check the spelling.",
+                icon = Icons.search,
+                action = "Clear search",
+                onAction = { state.query = "" },
+            )
         } else {
             PaneListSection(title = "Results") {
                 found.forEach { name -> PaneListRow(name, onClick = { scope.launch { toasts.show("$name opened") } }) }
@@ -103,7 +119,12 @@ internal fun ScreensPage(bar: PaneTopBarState, toasts: PaneToastState, state: Sc
     }
     PaneListSection(title = "Account") {
         PaneListRow("Name", value = "Alex Rivera")
-        PaneListRow("Notifications", icon = Icons.bell, onClick = { scope.launch { toasts.show("Notifications opened") } })
+        PaneListRow(
+            label = "Notifications",
+            icon = Icons.bell,
+            onClick = { scope.launch { toasts.show("Notifications opened") } },
+            trailing = { PaneBadge(3, description = "3 unread") },
+        )
     }
     PaneListSection(title = "Reading", footer = "Photos download in full only on Wi-Fi unless you allow mobile data.") {
         PaneListSwitch("Show previews", previews, { previews = it })
@@ -114,6 +135,7 @@ internal fun ScreensPage(bar: PaneTopBarState, toasts: PaneToastState, state: Sc
     Offline(toasts, state)
     PaneListSection(title = "Try it") {
         PaneListRow("Sort recipes", detail = "Opens a sheet", onClick = onOpenSheet)
+        PaneListRow("Cuisine", detail = "A long list in a sheet", value = state.cuisine, onClick = { state.choosingCuisine = true })
         PaneListRow(
             label = "Save recipe",
             detail = "Shows a toast you can undo",
@@ -244,6 +266,43 @@ internal fun ScreensOverlays(backdrop: PaneBackdrop, state: ScreensState, toasts
         destructive = true,
         backdrop = backdrop,
     )
+    CuisineSheet(state, backdrop)
+}
+
+private val Cuisines = listOf(
+    "Chinese", "Ethiopian", "French", "Greek", "Indian", "Indonesian", "Italian", "Japanese", "Korean", "Lebanese",
+    "Mexican", "Moroccan", "Peruvian", "Persian", "Spanish", "Thai", "Turkish", "Vietnamese",
+)
+
+/** A sheet longer than the screen: the list scrolls, and pulling down at its top drags the sheet. */
+@Composable
+private fun CuisineSheet(state: ScreensState, backdrop: PaneBackdrop) {
+    PaneSheet(visible = state.choosingCuisine, onDismiss = { state.choosingCuisine = false }, backdrop = backdrop) {
+        BasicText(
+            text = "Cuisine",
+            style = PaneTheme.type.title.copy(color = PaneTheme.colors.ink),
+            modifier = Modifier.padding(bottom = PaneSpace.m),
+        )
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            PaneListSection {
+                Cuisines.forEach { name ->
+                    val chosen = name == state.cuisine
+                    PaneListRow(
+                        label = name,
+                        onClick = {
+                            state.cuisine = name
+                            state.choosingCuisine = false
+                        },
+                        trailing = if (chosen) {
+                            { Image(Icons.check, "Chosen", colorFilter = ColorFilter.tint(PaneTheme.colors.accentInk)) }
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** A short task in a sheet: pick an order, filter, then apply. */

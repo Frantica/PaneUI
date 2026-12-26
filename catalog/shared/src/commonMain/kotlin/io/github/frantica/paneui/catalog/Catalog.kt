@@ -6,6 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,11 +24,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,6 +44,7 @@ import io.github.frantica.paneui.PaneButtonSize
 import io.github.frantica.paneui.PaneButtonStyle
 import io.github.frantica.paneui.PaneIconButton
 import io.github.frantica.paneui.PaneOption
+import io.github.frantica.paneui.PanePullRefresh
 import io.github.frantica.paneui.PaneSegmented
 import io.github.frantica.paneui.PaneTabBar
 import io.github.frantica.paneui.PaneTheme
@@ -81,28 +90,50 @@ public fun Catalog() {
         val scope = rememberCoroutineScope()
         var sorting by rememberSaveable { mutableStateOf(false) }
         val screens = rememberScreensState()
+        // The tab bar and toasts stay at the bottom of the screen when the keyboard opens, behind it.
+        val bottom = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
+        val top = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
+        LaunchedEffect(screens.refreshing) {
+            if (screens.refreshing) {
+                delay(1500)
+                // Shown apart, since turning refreshing off restarts this effect.
+                scope.launch { toasts.show("Settings are up to date") }
+                screens.refreshing = false
+            }
+        }
         Box(Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .paneBackdrop(backdrop)
-                    .background(PaneTheme.colors.background)
-                    .verticalScroll(scrolls[page.ordinal])
-                    .safeDrawingPadding()
-                    .padding(PaneSpace.xl)
-                    .padding(bottom = PaneSize.bar + PaneSpace.xl),
-                verticalArrangement = Arrangement.spacedBy(PaneSpace.m),
+            PanePullRefresh(
+                refreshing = screens.refreshing,
+                onRefresh = { screens.refreshing = true },
+                enabled = page == Page.Screens,
+                // Below the floating top bar of the Screens page.
+                indicatorPadding = top + PaneSize.topBar + PaneSpace.l,
             ) {
-                when (page) {
-                    Page.Components -> {
-                        BasicText("PaneUI", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
-                        Buttons()
-                        Selectors()
-                        Springs()
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .paneBackdrop(backdrop)
+                        .background(PaneTheme.colors.background)
+                        .verticalScroll(scrolls[page.ordinal])
+                        .safeDrawingPadding()
+                        .padding(PaneSpace.xl)
+                        .padding(bottom = PaneSize.bar + PaneSpace.xl),
+                    verticalArrangement = Arrangement.spacedBy(PaneSpace.m),
+                ) {
+                    when (page) {
+                        Page.Components -> {
+                            BasicText("PaneUI", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
+                            Buttons()
+                            Selectors()
+                            Badges()
+                            Progresses()
+                            EmptyStates()
+                            Springs()
+                        }
+                        Page.Inputs -> InputsPage()
+                        Page.Screens -> ScreensPage(bar, toasts, screens, onOpenSheet = { sorting = true })
+                        Page.Glass -> GlassPage(best, tier, onTier = { tier = it })
                     }
-                    Page.Inputs -> InputsPage()
-                    Page.Screens -> ScreensPage(bar, toasts, screens, onOpenSheet = { sorting = true })
-                    Page.Glass -> GlassPage(best, tier, onTier = { tier = it })
                 }
             }
             if (page == Page.Glass) DraggableGlass(backdrop)
@@ -118,7 +149,7 @@ public fun Catalog() {
                 backdrop = backdrop,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .safeDrawingPadding()
+                    .windowInsetsPadding(bottom)
                     .padding(horizontal = PaneSpace.l)
                     .padding(bottom = PaneSize.bar + PaneSpace.l + PaneSpace.s),
             )
@@ -127,7 +158,7 @@ public fun Catalog() {
                 tabs = Page.entries.map { it.option },
                 selected = page.ordinal,
                 onSelect = { page = Page.entries[it] },
-                modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(PaneSpace.l),
+                modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bottom).padding(PaneSpace.l),
             )
             SortSheet(
                 visible = sorting,

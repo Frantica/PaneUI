@@ -77,7 +77,7 @@ public fun PaneSearchBar(
     val close by rememberUpdatedState(onClose)
     val radius = PaneRadius.capsule(PaneSize.control)
     // The field is a control tall in a bar-tall row, so the page keeps its place when search opens.
-    val slack = (PaneSize.bar - PaneSize.control) / 2
+    val slack = (PaneSize.topBar - PaneSize.control) / 2
     val lift by animateFloatAsState(if (focused && enabled) 1f else 0f, PaneMotion.snap.spec())
     val clearable = enabled && query.isNotEmpty()
     val selection = remember(colors) { TextSelectionColors(handleColor = colors.accent, backgroundColor = colors.accentSoft) }
@@ -95,7 +95,7 @@ public fun PaneSearchBar(
                 onValueChange = onQueryChange,
                 modifier = Modifier
                     .weight(1f)
-                    .height(PaneSize.bar)
+                    .height(PaneSize.topBar)
                     .focusRequester(focus),
                 enabled = enabled,
                 singleLine = true,
@@ -154,10 +154,10 @@ private fun CloseButton(backdrop: PaneBackdrop, tier: PaneGlassTier, onClick: ()
     val radius = PaneRadius.capsule(PaneSize.control)
     Box(
         modifier = Modifier
-            .size(PaneSize.bar)
+            .size(PaneSize.topBar)
             .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "Close search" }
-            .padding((PaneSize.bar - PaneSize.control) / 2)
+            .padding((PaneSize.topBar - PaneSize.control) / 2)
             .focusRing(focused, colors.accentInk, radius)
             .paneGlass(backdrop, colors, radius, tier)
             .drawWithContent {
