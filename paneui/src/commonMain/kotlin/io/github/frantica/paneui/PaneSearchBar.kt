@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.glass.PaneBackdrop
 import io.github.frantica.paneui.glass.PaneGlassTier
 import io.github.frantica.paneui.glass.paneGlass
@@ -74,7 +75,10 @@ public fun PaneSearchBar(
     val focused by interactions.collectIsFocusedAsState()
     val focus = remember { FocusRequester() }
     val close by rememberUpdatedState(onClose)
-    val radius = PaneRadius.capsule(PaneSize.bar)
+    val radius = PaneRadius.capsule(PaneSize.control)
+    // The field is a control tall in a bar-tall row, so the page keeps its place when search opens.
+    val slack = (PaneSize.bar - PaneSize.control) / 2
+    val lift by animateFloatAsState(if (focused && enabled) 1f else 0f, PaneMotion.snap.spec())
     val clearable = enabled && query.isNotEmpty()
     val selection = remember(colors) { TextSelectionColors(handleColor = colors.accent, backgroundColor = colors.accentSoft) }
     LaunchedEffect(Unit) { if (focusOnShow && enabled) focus.requestFocus() }
@@ -101,28 +105,36 @@ public fun PaneSearchBar(
                 keyboardActions = keyboardActions,
                 interactionSource = interactions,
                 decorationBox = { field ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .focusRing(focused, colors.accentInk, radius)
-                            .paneGlass(backdrop, colors, radius, if (enabled) tier else PaneGlassTier.Matte)
-                            .padding(start = PaneSpace.l, end = if (clearable) PaneSpace.xs else PaneSpace.l),
-                        horizontalArrangement = Arrangement.spacedBy(PaneSpace.s),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        SearchGlyph(colors.inkMuted)
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                            if (query.isEmpty()) {
-                                BasicText(
-                                    text = placeholder,
-                                    style = type.body.copy(color = colors.inkMuted),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                    Box(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .padding(vertical = slack)
+                                .paneGlass(backdrop, colors, radius, if (enabled) tier else PaneGlassTier.Matte)
+                                .fieldOutline(colors.accentInk, PaneSize.stroke, radius, lift),
+                        )
+                        // The row keeps the full height, so the clear button keeps a full touch target.
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(start = PaneSpace.m, end = if (clearable) 0.dp else PaneSpace.l),
+                            horizontalArrangement = Arrangement.spacedBy(PaneSpace.s),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            SearchGlyph(colors.inkMuted)
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                                if (query.isEmpty()) {
+                                    BasicText(
+                                        text = placeholder,
+                                        style = type.body.copy(color = colors.inkMuted),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                field()
                             }
-                            field()
+                            if (clearable) ClearButton(onClick = { onQueryChange("") }, under = colors.surface)
                         }
-                        if (clearable) ClearButton(onClick = { onQueryChange("") }, under = colors.surface)
                     }
                 },
             )
@@ -131,7 +143,7 @@ public fun PaneSearchBar(
     }
 }
 
-/** A round glass button, a bar tall, with a cross; it shades while pressed. */
+/** A round glass button, a control wide in a bar-tall touch area, with a cross; it shades while pressed. */
 @Composable
 private fun CloseButton(backdrop: PaneBackdrop, tier: PaneGlassTier, onClick: () -> Unit) {
     val colors = PaneTheme.colors
@@ -139,12 +151,13 @@ private fun CloseButton(backdrop: PaneBackdrop, tier: PaneGlassTier, onClick: ()
     val pressed by interactions.collectPressAsState()
     val focused by interactions.collectIsFocusedAsState()
     val shade by animateFloatAsState(if (pressed) 1f else 0f, PaneMotion.snap.spec())
-    val radius = PaneRadius.capsule(PaneSize.bar)
+    val radius = PaneRadius.capsule(PaneSize.control)
     Box(
         modifier = Modifier
             .size(PaneSize.bar)
             .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "Close search" }
+            .padding((PaneSize.bar - PaneSize.control) / 2)
             .focusRing(focused, colors.accentInk, radius)
             .paneGlass(backdrop, colors, radius, tier)
             .drawWithContent {

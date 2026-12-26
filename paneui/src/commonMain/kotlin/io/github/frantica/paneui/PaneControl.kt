@@ -98,6 +98,19 @@ internal fun Modifier.focusRing(focused: Boolean, color: Color, radius: Dp): Mod
         }
     }
 
+/**
+ * A line just inside the edge of a field, [width] wide, faded by [alpha]. A field being typed in
+ * draws it in the accent, so the outline sits on the field instead of floating around it.
+ */
+internal fun Modifier.fieldOutline(color: Color, width: Dp, radius: Dp, alpha: Float = 1f): Modifier =
+    if (alpha <= 0f) this else drawBehind {
+        val w = width.toPx()
+        val inner = Size(size.width - w, size.height - w)
+        translate(w / 2, w / 2) {
+            drawPath(paneCorner(radius.toPx() - w / 2, inner).path(inner), color, alpha, Stroke(w))
+        }
+    }
+
 @Composable
 internal fun ControlIcon(icon: ImageVector, tint: Color) {
     Image(icon, contentDescription = null, modifier = Modifier.size(PaneSize.icon), colorFilter = ColorFilter.tint(tint))

@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import io.github.frantica.paneui.PaneButton
 import io.github.frantica.paneui.PaneButtonSize
 import io.github.frantica.paneui.PaneOption
@@ -87,8 +88,24 @@ private fun Sliders() {
 private fun TextFields() {
     var query by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
     Section("Text field")
-    Note("With an icon")
+    Note("With a label that moves up as you type")
+    PaneTextField(
+        value = name,
+        onValueChange = { name = it },
+        label = "Your name",
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+    )
+    Note("A label and an example")
+    PaneTextField(
+        value = email,
+        onValueChange = { email = it },
+        label = "Email",
+        placeholder = "name@example.com",
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
+    )
+    Note("With an icon, no label")
     PaneTextField(
         value = query,
         onValueChange = { query = it },
@@ -96,15 +113,8 @@ private fun TextFields() {
         icon = Icons.search,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     )
-    Note("Plain")
-    PaneTextField(
-        value = name,
-        onValueChange = { name = it },
-        placeholder = "Your name",
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-    )
-    Note("Disabled")
-    PaneTextField("hello@example.com", {}, placeholder = "Email", enabled = false)
+    Note("Disabled: an outline, no fill")
+    PaneTextField("hello@example.com", {}, label = "Account email", enabled = false)
 }
 
 @Composable

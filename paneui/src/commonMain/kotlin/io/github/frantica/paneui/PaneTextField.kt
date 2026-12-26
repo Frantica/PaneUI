@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,8 +30,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,17 +48,25 @@ import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
 
 /**
- * One line of text the user types, such as a name or a search. The [placeholder] says what to
- * type, such as "Search recipes", and hides once there is text. While the field is focused and
- * holds text, a button at its end clears it.
+ * One line of text the user types, such as a name or a search.
  *
- * It fills the width it is given.
+ * A [label] names the field and never goes away: it rests where the text goes, then moves up
+ * above it once the field is focused or holds text. The [placeholder] is an example of what to
+ * type, such as "name@example.com", shown while the field is empty. It is shown at once when there
+ * is no label, and only while typing when there is one.
+ *
+ * While typed in, the field lifts out of its groove and gets an accent outline. A disabled field
+ * is only an outline, with no fill. While the field is focused and holds text, a button at its end
+ * clears it.
+ *
+ * It fills the width it is given. With a label it is a bar tall, without one a control tall.
  */
 @Composable
 public fun PaneTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    label: String? = null,
     placeholder: String = "",
     icon: ImageVector? = null,
     enabled: Boolean = true,
@@ -64,15 +76,29 @@ public fun PaneTextField(
 ) {
     val colors = PaneTheme.colors
     val type = PaneTheme.type
+    val density = LocalDensity.current
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
     val pressed by interactions.collectPressAsState()
     val scale by animateFloatAsState(if (pressed && enabled) PressScale else 1f, PaneMotion.snap.spec())
-    val radius = PaneRadius.capsule(PaneSize.control)
-    // The field is drawn a control tall, centred in a full touch target.
-    val slack = (PaneSize.touch - PaneSize.control) / 2
-    val clearable = enabled && focused && value.isNotEmpty()
+    val typing = enabled && focused
+    val lift by animateFloatAsState(if (typing) 1f else 0f, PaneMotion.snap.spec())
+    val raised by animateFloatAsState(if (focused || value.isNotEmpty()) 1f else 0f, PaneMotion.settle.spec())
+    val height = if (label != null) PaneSize.bar else PaneSize.control
+    val radius = PaneRadius.capsule(height)
+    // A control-tall field is centred in a full touch target.
+    val slack = ((PaneSize.touch - height) / 2).coerceAtLeast(0.dp)
+    val fill = lerp(colors.well, colors.field, lift)
+    val clearable = typing && value.isNotEmpty()
     val selection = remember(colors) { TextSelectionColors(handleColor = colors.accent, backgroundColor = colors.accentSoft) }
+    val hint = @Composable {
+        BasicText(
+            text = placeholder,
+            style = type.body.copy(color = colors.inkMuted),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 
     CompositionLocalProvider(LocalTextSelectionColors provides selection) {
         BasicTextField(
@@ -80,7 +106,7 @@ public fun PaneTextField(
             onValueChange = onValueChange,
             modifier = modifier
                 .fillMaxWidth()
-                .height(PaneSize.touch)
+                .height(height + slack * 2)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -98,8 +124,11 @@ public fun PaneTextField(
                         Modifier
                             .matchParentSize()
                             .padding(vertical = slack)
-                            .focusRing(focused, colors.accentInk, radius)
-                            .paneSurface(colors.well, colors, radius, if (enabled) tier else PaneGlassTier.Matte),
+                            .then(if (enabled) Modifier.paneSurface(fill, colors, radius, tier) else Modifier)
+                            .then(
+                                if (enabled) Modifier.fieldOutline(colors.accentInk, PaneSize.stroke, radius, lift)
+                                else Modifier.fieldOutline(colors.hairline, PaneSize.hairline, radius),
+                            ),
                     )
                     Row(
                         modifier = Modifier
@@ -109,18 +138,41 @@ public fun PaneTextField(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         icon?.let { ControlIcon(it, colors.inkMuted) }
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                            if (value.isEmpty()) {
+                        if (label == null) {
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                                if (value.isEmpty()) hint()
+                                field()
+                            }
+                        } else {
+                            val labelLine = with(density) { type.smallLabel.lineHeight.toDp() }
+                            val textLine = with(density) { type.body.lineHeight.toDp() }
+                            // Raised, the label and the text sit together in the middle of the field.
+                            val top = (height - labelLine - textLine) / 2
+                            val rest = (height - textLine) / 2
+                            val shrink = type.smallLabel.fontSize.value / type.body.fontSize.value
+                            Box(Modifier.weight(1f).fillMaxHeight()) {
                                 BasicText(
-                                    text = placeholder,
-                                    style = type.body.copy(color = colors.inkMuted),
+                                    text = label,
+                                    style = type.body.copy(color = if (enabled) lerp(colors.inkMuted, colors.accentInk, lift) else colors.inkMuted),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .padding(top = rest)
+                                        .graphicsLayer {
+                                            transformOrigin = TransformOrigin(0f, 0f)
+                                            val s = 1f - (1f - shrink) * raised
+                                            scaleX = s
+                                            scaleY = s
+                                            translationY = -(rest - top).toPx() * raised
+                                        },
                                 )
+                                Box(Modifier.padding(top = top + labelLine)) {
+                                    if (value.isEmpty() && focused) hint()
+                                    field()
+                                }
                             }
-                            field()
                         }
-                        if (clearable) ClearButton(onClick = { onValueChange("") })
+                        if (clearable) ClearButton(onClick = { onValueChange("") }, under = fill)
                     }
                 }
             },

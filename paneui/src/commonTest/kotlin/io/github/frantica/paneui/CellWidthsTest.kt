@@ -27,7 +27,17 @@ class CellWidthsTest {
     }
 
     @Test
-    fun aRowThatIsTooNarrowIsSharedEvenly() {
-        assertEquals(listOf(50, 50, 50), cellWidths(labels, least = 0, most = 150, equal = false))
+    fun aCrowdedRowTakesTheSamePaddingFromEveryCell() {
+        assertEquals(listOf(40, 80, 60), cellWidths(labels, least = 0, most = 180, equal = false))
+    }
+
+    @Test
+    fun aRowThatIsFarTooNarrowIsSharedEvenly() {
+        assertEquals(listOf(20, 20, 20), cellWidths(labels, least = 0, most = 60, equal = false))
+    }
+
+    @Test
+    fun crowdedEqualCellsStayEqual() {
+        assertEquals(listOf(50, 50, 50), cellWidths(labels, least = 0, most = 150, equal = true))
     }
 }

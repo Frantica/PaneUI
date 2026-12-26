@@ -15,6 +15,8 @@ public data class PaneColors(
     val well: Color,
     /** Something lifted off a [surface] or out of a [well], such as the selected tab. */
     val raised: Color,
+    /** A field being typed in, lifted out of its [well]. Dark themes keep it low so muted text still reads. */
+    val field: Color,
     /** The knob of a switch or slider. Light in both themes, so it reads on the accent and on a [well]. */
     val knob: Color,
     /** Dims the page behind a sheet. */
@@ -49,15 +51,18 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
     val ink = lerp(if (isDark) Color(0xFFF1F2F2) else Color(0xFF131415), accent, 0.03f)
     val well = ink.copy(alpha = if (isDark) 0.10f else 0.07f).compositeOver(background)
     val raised = lerp(if (isDark) Color(0xFF3A3D40) else Color(0xFFFFFFFF), accent, if (isDark) 0.05f else 0f)
+    val field = if (isDark) ink.copy(alpha = 0.16f).compositeOver(background) else raised
     val inkMuted = lerp(ink, background, 0.35f)
         .towards(pole, background)
         .towards(pole, surface)
         .towards(pole, well)
+        .towards(pole, field)
     return PaneColors(
         background = background,
         surface = surface,
         well = well,
         raised = raised,
+        field = field,
         knob = if (isDark) Color(0xFFE8E9EA) else Color.White,
         scrim = Color.Black.copy(alpha = if (isDark) 0.48f else 0.28f),
         ink = ink,
@@ -65,7 +70,7 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
         hairline = ink.copy(alpha = 0.12f),
         accent = accent,
         onAccent = if (contrastRatio(Color.White, accent) >= MinTextContrast) Color.White else Color.Black,
-        accentInk = accent.towards(pole, accentSoft).towards(pole, background).towards(pole, raised),
+        accentInk = accent.towards(pole, accentSoft).towards(pole, background).towards(pole, raised).towards(pole, field),
         accentSoft = accentSoft,
         danger = Danger,
         onDanger = if (contrastRatio(Color.White, Danger) >= MinTextContrast) Color.White else Color.Black,

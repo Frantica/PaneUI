@@ -44,6 +44,12 @@ public object PaneSize {
     /** The groove a slider thumb runs along. */
     public val track: Dp = 6.dp
 
+    /** The outline of a field being typed in. */
+    public val stroke: Dp = 2.dp
+
+    /** The outline of a field that can't be used. */
+    public val hairline: Dp = 1.dp
+
     /** The handle at the top of a sheet; it is [PaneSpace.xs] tall. */
     public val grabber: Dp = 36.dp
     /** A spinning ring that says something is on its way. */

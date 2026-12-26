@@ -327,10 +327,15 @@ internal fun cellWidths(natural: List<Int>, least: Int, most: Int, equal: Boolea
     val total = natural.sum()
     val even = natural.max() * natural.size
     val room = (if (equal) even else total).coerceIn(least, max(least, most))
-    return if (room in total until even) {
-        natural.zip(share(room - total, natural.size), Int::plus)
-    } else {
-        share(room, natural.size)
+    return when {
+        room in total until even -> natural.zip(share(room - total, natural.size), Int::plus)
+        // Crowded: every cell gives up the same amount of padding, so a long label keeps the same
+        // room on its sides as a short one instead of touching the thumb.
+        room < total && !equal -> {
+            val cut = natural.zip(share(total - room, natural.size), Int::minus)
+            if (cut.all { it > 0 }) cut else share(room, natural.size)
+        }
+        else -> share(room, natural.size)
     }
 }
 
