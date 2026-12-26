@@ -80,6 +80,7 @@ public fun Catalog() {
         val toasts = rememberPaneToastState()
         val scope = rememberCoroutineScope()
         var sorting by rememberSaveable { mutableStateOf(false) }
+        val screens = rememberScreensState()
         Box(Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
@@ -100,14 +101,14 @@ public fun Catalog() {
                         Springs()
                     }
                     Page.Inputs -> InputsPage()
-                    Page.Screens -> ScreensPage(bar, toasts, onOpenSheet = { sorting = true })
+                    Page.Screens -> ScreensPage(bar, toasts, screens, onOpenSheet = { sorting = true })
                     Page.Glass -> GlassPage(best, tier, onTier = { tier = it })
                 }
             }
             if (page == Page.Glass) DraggableGlass(backdrop)
             if (page == Page.Screens) {
                 ScreensTopBar(
-                    backdrop, bar, toasts,
+                    backdrop, bar, screens,
                     onBack = { page = Page.Components },
                     modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(horizontal = PaneSpace.l, vertical = PaneSpace.s),
                 )
@@ -137,6 +138,7 @@ public fun Catalog() {
                     scope.launch { toasts.show("Showing quickest recipes first") }
                 },
             )
+            if (page == Page.Screens) ScreensOverlays(backdrop, screens, toasts, onSort = { sorting = true })
         }
     }
 }

@@ -24,6 +24,10 @@ internal object Icons {
     val back = icon("M15 5l-7 7 7 7")
     val bell = icon("M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20.5a2 2 0 0 0 4 0")
     val search = icon("M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4")
+    val more = icon("M5 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z M19 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z")
+    val info = icon("M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z M12 11v5 M12 8h.01")
+    val sort = icon("M4 7h16 M7 12h10 M10 17h4")
+    val trash = icon("M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13")
 
     private fun icon(path: String): ImageVector =
         ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)

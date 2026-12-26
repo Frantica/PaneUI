@@ -1,5 +1,7 @@
 package io.github.frantica.paneui.catalog
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
@@ -11,20 +13,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import io.github.frantica.paneui.PaneButton
+import io.github.frantica.paneui.PaneButtonSize
 import io.github.frantica.paneui.PaneOption
+import io.github.frantica.paneui.PaneProgressBar
 import io.github.frantica.paneui.PaneSegmented
 import io.github.frantica.paneui.PaneSlider
+import io.github.frantica.paneui.PaneSpinner
+import io.github.frantica.paneui.PaneStepper
 import io.github.frantica.paneui.PaneSwitch
 import io.github.frantica.paneui.PaneTextField
 import io.github.frantica.paneui.PaneTheme
+import io.github.frantica.paneui.tokens.PaneSpace
 import kotlin.math.roundToInt
 
-private enum class Input(val label: String) { Switch("Switch"), Slider("Slider"), TextField("Text field") }
+private enum class Input(val label: String) {
+    Switch("Switch"), Slider("Slider"), TextField("Text field"), Stepper("Stepper"), Progress("Progress"),
+}
 
 /** One page per input, picked with a segmented control. */
 @Composable
@@ -36,6 +47,8 @@ internal fun InputsPage() {
         Input.Switch -> Switches()
         Input.Slider -> Sliders()
         Input.TextField -> TextFields()
+        Input.Stepper -> Steppers()
+        Input.Progress -> Progresses()
     }
 }
 
@@ -92,4 +105,39 @@ private fun TextFields() {
     )
     Note("Disabled")
     PaneTextField("hello@example.com", {}, placeholder = "Email", enabled = false)
+}
+
+@Composable
+private fun Steppers() {
+    var servings by remember { mutableIntStateOf(4) }
+    var copies by remember { mutableIntStateOf(1) }
+    var minutes by remember { mutableIntStateOf(15) }
+    Section("Stepper")
+    Note("Servings, from 1 to 12")
+    PaneStepper(servings, { servings = it }, 1..12, Modifier.fillMaxWidth(), label = "Servings")
+    Note("At the lowest value, minus is off")
+    PaneStepper(copies, { copies = it }, 1..99, Modifier.fillMaxWidth(), label = "Copies")
+    Note("In steps of 5, as wide as its label")
+    PaneStepper(minutes, { minutes = it }, 0..60, label = "Timer, minutes", step = 5)
+    Note("Disabled")
+    PaneStepper(2, {}, 1..12, Modifier.fillMaxWidth(), label = "Guests, set by the host", enabled = false)
+}
+
+@Composable
+private fun Progresses() {
+    var done by remember { mutableFloatStateOf(0.35f) }
+    Section("Progress")
+    Note("Downloading 24 recipes, ${(done * 100).roundToInt()}%")
+    PaneProgressBar(done)
+    Row(horizontalArrangement = Arrangement.spacedBy(PaneSpace.s)) {
+        PaneButton("Add 10%", { done = (done + 0.1f).coerceAtMost(1f) }, size = PaneButtonSize.Small, enabled = done < 1f)
+        PaneButton("Start over", { done = 0f }, size = PaneButtonSize.Small, enabled = done > 0f)
+    }
+    Note("When there's no telling how long")
+    PaneProgressBar(null)
+    Note("Spinner")
+    Row(horizontalArrangement = Arrangement.spacedBy(PaneSpace.m), verticalAlignment = Alignment.CenterVertically) {
+        PaneSpinner()
+        BasicText("Checking for updates", style = PaneTheme.type.body.copy(color = PaneTheme.colors.ink))
+    }
 }

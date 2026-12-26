@@ -33,8 +33,11 @@ import io.github.frantica.paneui.tokens.PaneRadius
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
 
-/** How much attention a button asks for. Use [Prominent] once per screen. */
-public enum class PaneButtonStyle { Prominent, Soft, Plain }
+/**
+ * How much attention a button asks for. Use [Prominent] once per screen, and [Destructive] only to
+ * confirm something that can't be undone.
+ */
+public enum class PaneButtonStyle { Prominent, Soft, Plain, Destructive }
 
 public enum class PaneButtonSize(internal val height: Dp, internal val padding: Dp) {
     /** Inside rows and toolbars. It still takes a full touch target. */
@@ -119,17 +122,19 @@ private fun ButtonFrame(
     val fill = when {
         style == PaneButtonStyle.Plain -> if (pressed) colors.well else null
         style == PaneButtonStyle.Prominent && enabled -> colors.accent
+        style == PaneButtonStyle.Destructive && enabled -> colors.danger
         else -> colors.well
     }
     val ink = when {
         !enabled -> colors.inkMuted
         style == PaneButtonStyle.Prominent -> colors.onAccent
+        style == PaneButtonStyle.Destructive -> colors.onDanger
         style == PaneButtonStyle.Plain -> colors.accentInk
         else -> colors.ink
     }
     val tier = if (enabled && style != PaneButtonStyle.Plain) PaneTheme.tier else PaneGlassTier.Matte
     // The main action floats a little, and sinks to the page under the finger.
-    val raised = enabled && style == PaneButtonStyle.Prominent
+    val raised = enabled && (style == PaneButtonStyle.Prominent || style == PaneButtonStyle.Destructive)
     val lift by animateFloatAsState(if (pressed) 0f else 1f, PaneMotion.snap.spec())
 
     Row(

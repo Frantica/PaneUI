@@ -46,6 +46,12 @@ public object PaneSize {
 
     /** The handle at the top of a sheet; it is [PaneSpace.xs] tall. */
     public val grabber: Dp = 36.dp
+    /** A spinning ring that says something is on its way. */
+    public val spinner: Dp = 24.dp
+    /** The narrowest a menu gets, so short items still read as a list. */
+    public val menu: Dp = 240.dp
+    /** The widest an alert or popover gets. */
+    public val alert: Dp = 300.dp
 }
 
 /**

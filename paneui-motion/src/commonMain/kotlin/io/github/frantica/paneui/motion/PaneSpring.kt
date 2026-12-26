@@ -52,4 +52,7 @@ public object PaneMotion {
 
     /** How long a toast stays when nobody touches it. */
     public const val toastMillis: Long = 4000L
+
+    /** One turn of a spinner, and one sweep of a progress bar that can't tell how far it is. */
+    public const val spinMillis: Int = 1000
 }

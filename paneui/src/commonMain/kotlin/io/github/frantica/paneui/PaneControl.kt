@@ -4,12 +4,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -17,15 +21,19 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.max
 import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import io.github.frantica.paneui.motion.PaneMotion
 import io.github.frantica.paneui.tokens.PaneSize
+import io.github.frantica.paneui.tokens.PaneSpace
 import io.github.frantica.paneui.tokens.paneCorner
 
 // What every control shares, so they all feel like one family.
@@ -93,4 +101,42 @@ internal fun Modifier.focusRing(focused: Boolean, color: Color, radius: Dp): Mod
 @Composable
 internal fun ControlIcon(icon: ImageVector, tint: Color) {
     Image(icon, contentDescription = null, modifier = Modifier.size(PaneSize.icon), colorFilter = ColorFilter.tint(tint))
+}
+
+/**
+ * A [label] at the start and a [control] at the end, at least a touch target tall. It is as wide as
+ * both; stretched with `fillMaxWidth()`, the control moves to the end and a long label wraps.
+ */
+@Composable
+internal fun LabelRow(label: String, enabled: Boolean, modifier: Modifier, control: @Composable () -> Unit) {
+    val colors = PaneTheme.colors
+    Layout(
+        contents = listOf(
+            { BasicText(label, style = PaneTheme.type.body.copy(color = if (enabled) colors.ink else colors.inkMuted)) },
+            control,
+        ),
+        modifier = modifier,
+    ) { (textSlot, controlSlot), constraints ->
+        val gap = PaneSpace.m.roundToPx()
+        val end = controlSlot.first().measure(Constraints())
+        val room = if (constraints.hasBoundedWidth) constraints.maxWidth - end.width - gap else Constraints.Infinity
+        val text = textSlot.first().measure(Constraints(maxWidth = room.coerceAtLeast(0)))
+        val natural = text.width + gap + end.width
+        val width = natural.coerceIn(constraints.minWidth, max(constraints.minWidth, constraints.maxWidth))
+        val height = maxOf(text.height, end.height, PaneSize.touch.roundToPx(), constraints.minHeight)
+        layout(width, height) {
+            text.placeRelative(0, (height - text.height) / 2)
+            end.placeRelative(width - end.width, (height - end.height) / 2)
+        }
+    }
+}
+
+/** Runs [onBack] when the back button or gesture is used while [enabled], instead of leaving the screen. */
+@Composable
+internal fun PaneBackHandler(enabled: Boolean, onBack: () -> Unit) {
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = enabled,
+        onBackCompleted = onBack,
+    )
 }

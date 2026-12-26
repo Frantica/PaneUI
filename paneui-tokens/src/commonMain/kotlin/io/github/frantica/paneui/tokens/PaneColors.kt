@@ -26,6 +26,9 @@ public data class PaneColors(
     val onAccent: Color,
     val accentInk: Color,
     val accentSoft: Color,
+    /** Fills the button that confirms something that can't be undone, such as "Delete recipes". */
+    val danger: Color,
+    val onDanger: Color,
     val isDark: Boolean,
 )
 
@@ -64,9 +67,14 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
         onAccent = if (contrastRatio(Color.White, accent) >= MinTextContrast) Color.White else Color.Black,
         accentInk = accent.towards(pole, accentSoft).towards(pole, background).towards(pole, raised),
         accentSoft = accentSoft,
+        danger = Danger,
+        onDanger = if (contrastRatio(Color.White, Danger) >= MinTextContrast) Color.White else Color.Black,
         isDark = isDark,
     )
 }
+
+/** One red for both themes, dark enough to carry white text. */
+private val Danger = Color(0xFFD7372B)
 
 /** WCAG AA contrast for body text. */
 public const val MinTextContrast: Float = 4.5f

@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -119,7 +120,7 @@ public fun PaneTextField(
                             }
                             field()
                         }
-                        if (clearable) ClearButton { onValueChange("") }
+                        if (clearable) ClearButton(onClick = { onValueChange("") })
                     }
                 }
             },
@@ -129,7 +130,7 @@ public fun PaneTextField(
 
 /** A full touch target at the end of the field, with a small filled mark in its middle. */
 @Composable
-private fun ClearButton(onClick: () -> Unit) {
+internal fun ClearButton(onClick: () -> Unit, under: Color = PaneTheme.colors.well) {
     val colors = PaneTheme.colors
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectPressAsState()
@@ -147,8 +148,8 @@ private fun ClearButton(onClick: () -> Unit) {
             val arm = size.minDimension * 0.17f
             val stroke = size.minDimension / 9
             val c = center
-            drawLine(colors.well, Offset(c.x - arm, c.y - arm), Offset(c.x + arm, c.y + arm), stroke, StrokeCap.Round)
-            drawLine(colors.well, Offset(c.x - arm, c.y + arm), Offset(c.x + arm, c.y - arm), stroke, StrokeCap.Round)
+            drawLine(under, Offset(c.x - arm, c.y - arm), Offset(c.x + arm, c.y + arm), stroke, StrokeCap.Round)
+            drawLine(under, Offset(c.x - arm, c.y + arm), Offset(c.x + arm, c.y - arm), stroke, StrokeCap.Round)
         }
     }
 }

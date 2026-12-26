@@ -29,6 +29,7 @@ class PaneTokensTest {
                 "accentInk on accentSoft" to (c.accentInk to c.accentSoft),
                 "accentInk on background" to (c.accentInk to c.background),
                 "ink on accentSoft, selected text" to (c.ink to c.accentSoft),
+                "onDanger on danger" to (c.onDanger to c.danger),
             )
             for ((name, pair) in pairs) {
                 val ratio = contrastRatio(pair.first, pair.second)

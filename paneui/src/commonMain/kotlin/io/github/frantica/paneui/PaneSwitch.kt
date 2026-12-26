@@ -120,25 +120,7 @@ public fun PaneSwitch(
         body(modifier.then(toggle).touchTarget())
         return
     }
-    Layout(
-        contents = listOf(
-            { BasicText(label, style = PaneTheme.type.body.copy(color = if (enabled) colors.ink else colors.inkMuted)) },
-            { body(Modifier) },
-        ),
-        modifier = modifier.then(toggle),
-    ) { (textSlot, bodySlot), constraints ->
-        val gap = PaneSpace.m.roundToPx()
-        val switch = bodySlot.first().measure(Constraints())
-        val room = if (constraints.hasBoundedWidth) constraints.maxWidth - switch.width - gap else Constraints.Infinity
-        val text = textSlot.first().measure(Constraints(maxWidth = room.coerceAtLeast(0)))
-        val natural = text.width + gap + switch.width
-        val width = natural.coerceIn(constraints.minWidth, max(constraints.minWidth, constraints.maxWidth))
-        val height = maxOf(text.height, switch.height, PaneSize.touch.roundToPx(), constraints.minHeight)
-        layout(width, height) {
-            text.placeRelative(0, (height - text.height) / 2)
-            switch.placeRelative(width - switch.width, (height - switch.height) / 2)
-        }
-    }
+    LabelRow(label, enabled, modifier.then(toggle)) { body(Modifier) }
 }
 
 /** A thumb let go at [position], from 0 for off to 1 for on, settles on the nearer side. */

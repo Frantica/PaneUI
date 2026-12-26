@@ -49,7 +49,7 @@ import io.github.frantica.paneui.tokens.PaneSpace
 
 /**
  * A sheet that rises from the bottom of the screen over a dimmed page, for a short task such as
- * sorting or sharing. Drag it down or tap the page to close it; both call [onDismiss], and the
+ * sorting or sharing. Drag it down, tap the page or use the back button to close it; each calls [onDismiss], and the
  * sheet leaves once [visible] turns false.
  *
  * Put it last in a box that fills the screen, so it covers everything. With a [backdrop] it is
@@ -85,6 +85,7 @@ public fun PaneSheet(
         }
         if (progress.value != target) progress.animateTo(target, spring.spec())
     }
+    PaneBackHandler(visible) { dismiss() }
     val present by remember { derivedStateOf { dragAt != null || progress.value > 0f } }
     if (!visible && !present) return
 

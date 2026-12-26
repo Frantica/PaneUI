@@ -7,6 +7,7 @@ kotlin {
             api(project(":paneui-motion"))
             api(project(":paneui-glass"))
             implementation(libs.compose.runtime)
+            implementation(libs.navigationevent.compose)
             api(libs.compose.foundation)
         }
     }
