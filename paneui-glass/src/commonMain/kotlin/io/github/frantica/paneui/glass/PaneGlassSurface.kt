@@ -184,8 +184,8 @@ private class GlassNode(var element: GlassElement) :
         if (size.isEmpty()) return
         val blur = if (element.tier == PaneGlassTier.Lens) element.optic.blur else PaneOptics.frostBlur
         val margin = ceil(blur.toPx() * 2)
-        // A lens bends a blurred picture, so half resolution looks the same and costs a quarter.
-        val k = if (element.tier == PaneGlassTier.Lens) LensResolution else 1f
+        // Both see a blurred picture, so half resolution looks the same and costs a quarter.
+        val k = BackdropResolution
         val next = GlassSpec(
             tier = element.tier,
             size = Size(size.width * k, size.height * k),
@@ -214,8 +214,8 @@ private class GlassNode(var element: GlassElement) :
     }
 }
 
-/** How finely the Lens tier draws what it bends, as a share of the screen's resolution. */
-private const val LensResolution = 0.5f
+/** How finely Frost and Lens draw what they see through, as a share of the screen's resolution. */
+private const val BackdropResolution = 0.5f
 
 /**
  * A rim lit from above, brightest at the top and where light leaves the glass at the bottom. It is
