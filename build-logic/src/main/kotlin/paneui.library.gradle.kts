@@ -6,6 +6,8 @@ plugins {
     id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.compose")
+    // Gives each module a lint task; its settings are under kotlin.android.lint below.
+    id("com.android.lint")
 }
 
 group = providers.gradleProperty("GROUP").get()
@@ -25,6 +27,15 @@ kotlin {
         minSdk = sdk("minSdk")
         compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
         withHostTest {}
+        lint {
+            // A warning is either fixed or turned off here with a reason, so a clean run stays clean.
+            warningsAsErrors = true
+            abortOnError = true
+            checkDependencies = false
+            // Versions are pinned on purpose (see gradle/libs.versions.toml): AGP waits for Android Studio,
+            // Compose 1.13 would force compileSdk 37.1 on every app. Raising them is a decision, not a lint fix.
+            disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+        }
     }
 
     iosArm64()
@@ -34,3 +45,4 @@ kotlin {
         commonTest.dependencies { implementation(kotlin("test")) }
     }
 }
+

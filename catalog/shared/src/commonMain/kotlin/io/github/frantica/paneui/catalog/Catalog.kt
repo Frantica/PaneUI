@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.frantica.paneui.paneClearOfBars
 import io.github.frantica.paneui.PaneButton
 import io.github.frantica.paneui.PaneButtonSize
 import io.github.frantica.paneui.PaneButtonStyle
@@ -116,6 +117,11 @@ public fun Catalog() {
                         .paneBackdrop(backdrop)
                         .background(PaneTheme.colors.background)
                         .verticalScroll(scrolls[page.ordinal])
+                        // Focus and text fields scroll clear of the status bar, the top bar and the tab bar.
+                        .paneClearOfBars(
+                            top = top + if (page == Page.Screens) PaneSize.topBar + PaneSpace.l else PaneSpace.l,
+                            bottom = bottom.asPaddingValues().calculateBottomPadding() + PaneSize.bar + PaneSpace.l,
+                        )
                         .safeDrawingPadding()
                         .padding(PaneSpace.xl)
                         .padding(bottom = PaneSize.bar + PaneSpace.xl),

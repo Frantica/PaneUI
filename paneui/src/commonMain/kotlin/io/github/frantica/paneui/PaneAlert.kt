@@ -1,5 +1,7 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -83,7 +85,10 @@ public fun PaneAlert(
                 .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
                 .background(colors.scrim)
                 // Holds every tap, so nothing behind the alert reacts.
-                .then(if (visible) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier),
+                .then(if (visible) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier)
+                // Covers the page for screen readers too, so they stay in the alert. The empty description is
+                // what makes it count as covering, and it gives them nothing to stop on.
+                .semantics { contentDescription = "" },
         )
         // The buttons sit 12 dp in, so the corner is concentric with theirs.
         val radius = PaneRadius.capsule(PaneSize.control) + PaneSpace.m
@@ -94,6 +99,8 @@ public fun PaneAlert(
                 .widthIn(max = PaneSize.alert)
                 .fillMaxWidth()
                 .graphicsLayer {
+                    // Drawn once into its own layer, so growing and fading don't redraw it each frame.
+                    compositingStrategy = CompositingStrategy.Offscreen
                     val p = progress.value
                     alpha = p.coerceIn(0f, 1f)
                     scaleX = AlertFrom + (1f - AlertFrom) * p
@@ -103,7 +110,7 @@ public fun PaneAlert(
                     paneTitle = title
                     isTraversalGroup = true
                 }
-                .focusOnOpen(visible)
+                .focusOnOpen(visible) { dismiss() }
                 .then(
                     if (backdrop != null) Modifier.paneGlass(backdrop, colors, radius, tier)
                     else Modifier.paneSurface(colors.surface, colors, radius, PaneGlassTier.Matte),

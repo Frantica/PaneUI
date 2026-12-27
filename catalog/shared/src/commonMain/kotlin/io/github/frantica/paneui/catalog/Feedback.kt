@@ -81,8 +81,8 @@ internal fun Badges() {
     }
     Note("On its own: a count, more than 99, and a dot")
     Row(horizontalArrangement = Arrangement.spacedBy(PaneSpace.m), verticalAlignment = Alignment.CenterVertically) {
-        PaneBadge(7)
-        PaneBadge(250)
+        PaneBadge(count = 7)
+        PaneBadge(count = 250)
         PaneBadge()
     }
     Note("Any content can carry a tooltip")
@@ -226,7 +226,7 @@ internal fun Placeholders() {
         }
     }
     if (loading) {
-        PanePlaceholderLines(3)
+        PanePlaceholderLines(lines = 3)
     } else {
         BasicText(
             "Roast the tomatoes with garlic until they collapse, then blend with stock and a little cream. Finish with basil.",

@@ -98,7 +98,9 @@ public fun PaneTopBar(
 ) {
     val colors = PaneTheme.colors
     val type = PaneTheme.type
-    val radius = PaneRadius.capsule(PaneSize.topBar)
+    // A bar tall, or taller when very large text needs it.
+    val barHeight = textHeight(PaneSize.topBar, PaneTheme.type.headline, room = PaneSpace.xs)
+    val radius = PaneRadius.capsule(barHeight)
     Layout(
         contents = listOf(
             navigation,
@@ -115,7 +117,7 @@ public fun PaneTopBar(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(PaneSize.topBar)
+            .height(barHeight)
             .onGloballyPositioned { state?.barBottom = it.boundsInRoot().bottom }
             .paneGlass(backdrop, colors, radius, tier)
             // A 40 dp button fills its 48 dp touch area, so it sits 4 dp in all round, concentric with the bar.

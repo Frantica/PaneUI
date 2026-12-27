@@ -1,5 +1,9 @@
 package io.github.frantica.paneui
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -91,6 +95,10 @@ public fun PaneSwipeBox(
     val ends by rememberUpdatedState(endActions)
     val starts by rememberUpdatedState(startActions)
     val shown = { dragAt ?: offset.value }
+    // Actions behind a closed row can't be seen, so screen readers and keys skip them; the row offers
+    // them as its own actions instead.
+    val endOpen by remember { derivedStateOf { shown() < 0f } }
+    val startOpen by remember { derivedStateOf { shown() > 0f } }
 
     fun close() = scope.launch { offset.animateTo(0f, PaneMotion.snap.spec()) }
     fun run(action: PaneSwipeAction, towardStart: Boolean) = scope.launch {
@@ -147,8 +155,8 @@ public fun PaneSwipeBox(
                     CompositionLocalProvider(LocalSwipeActions provides described) { content() }
                 }
             },
-            { endActions.forEachIndexed { i, action -> ActionPanel(action, primary = i == 0) { run(action, towardStart = true) } } },
-            { startActions.forEachIndexed { i, action -> ActionPanel(action, primary = i == 0) { run(action, towardStart = false) } } },
+            { endActions.forEachIndexed { i, action -> ActionPanel(action, primary = i == 0, reachable = endOpen) { run(action, towardStart = true) } } },
+            { startActions.forEachIndexed { i, action -> ActionPanel(action, primary = i == 0, reachable = startOpen) { run(action, towardStart = false) } } },
         ),
         modifier = modifier
             .clipToBounds()
@@ -201,7 +209,7 @@ public fun PaneSwipeBox(
 internal val LocalSwipeActions = staticCompositionLocalOf { emptyList<CustomAccessibilityAction>() }
 
 @Composable
-private fun ActionPanel(action: PaneSwipeAction, primary: Boolean, onClick: () -> Unit) {
+private fun ActionPanel(action: PaneSwipeAction, primary: Boolean, reachable: Boolean, onClick: () -> Unit) {
     val colors = PaneTheme.colors
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectPressAsState()
@@ -213,6 +221,8 @@ private fun ActionPanel(action: PaneSwipeAction, primary: Boolean, onClick: () -
     }
     Box(
         Modifier
+            .focusProperties { canFocus = reachable }
+            .semantics { if (!reachable) hideFromAccessibility() }
             .clickable(interactions, indication = null, role = Role.Button, onClickLabel = action.label, onClick = onClick)
             .drawBehind {
                 drawRect(fill)

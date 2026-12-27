@@ -1,5 +1,6 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.Orientation
@@ -55,7 +56,8 @@ import io.github.frantica.paneui.tokens.paneCorner
  * Picks a value from [valueRange] by dragging a thumb along a track. With [steps] above 0 it stops
  * at that many points between the ends, and the thumb springs to the nearest one when let go.
  *
- * It fills the width it is given. [onValueChangeFinished] runs once the finger lifts.
+ * It fills the width it is given. [onValueChangeFinished] runs once the finger lifts. Screen readers
+ * call it [description], such as "Volume", and read its value after.
  */
 @Composable
 public fun PaneSlider(
@@ -66,6 +68,7 @@ public fun PaneSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null,
+    description: String? = null,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
     require(steps >= 0) { "steps is $steps but cannot be negative" }
@@ -200,6 +203,7 @@ public fun PaneSlider(
             .height(PaneSize.touch)
             .onSizeChanged { width = it.width }
             .semantics {
+                description?.let { contentDescription = it }
                 if (!enabled) disabled()
                 setProgress { target ->
                     val next = sliderValue(sliderFraction(target, valueRange), valueRange, steps)

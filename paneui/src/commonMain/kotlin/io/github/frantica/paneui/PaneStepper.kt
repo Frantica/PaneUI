@@ -1,5 +1,6 @@
 package io.github.frantica.paneui
 
+import io.github.frantica.paneui.tokens.PaneSpace
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -74,15 +75,16 @@ private fun StepperBody(
     modifier: Modifier,
 ) {
     val colors = PaneTheme.colors
-    // The capsule is a control tall, centred in a full touch target, like a text field.
+    // The capsule is a control tall, centred in a full touch target, both taller with very large text.
+    val tall = textHeight(PaneSize.touch, PaneTheme.type.label, room = PaneSpace.xs)
     val slack = (PaneSize.touch - PaneSize.control) / 2
     val name = label?.let { " $it" } ?: ""
-    Box(modifier.height(PaneSize.touch)) {
+    Box(modifier.height(tall)) {
         Box(
             Modifier
                 .matchParentSize()
                 .padding(vertical = slack)
-                .paneSurface(colors.well, colors, PaneRadius.capsule(PaneSize.control), if (enabled) tier else PaneGlassTier.Matte),
+                .paneSurface(colors.well, colors, PaneRadius.capsule(tall - slack * 2), if (enabled) tier else PaneGlassTier.Matte),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             StepButton(

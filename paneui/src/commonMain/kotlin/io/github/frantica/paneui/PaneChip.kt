@@ -238,8 +238,10 @@ private fun ChipFrame(
     val focused by interactions.collectIsFocusedAsState()
     val held = enabled && pressed
     val scale by animateFloatAsState(if (held) PressScale else 1f, PaneMotion.snap.spec())
+    // A small capsule, or taller when very large text needs it.
+    val tall = textHeight(PaneSize.small, PaneTheme.type.label, room = PaneSpace.xs)
     val radius by animateDpAsState(
-        if (held) PaneRadius.pressed(PaneSize.small) else PaneRadius.capsule(PaneSize.small),
+        if (held) PaneRadius.pressed(tall) else PaneRadius.capsule(tall),
         PaneMotion.snap.spec(),
     )
     Box(
@@ -265,7 +267,7 @@ private fun ChipFrame(
         Box(Modifier.matchParentSize().paneSurface(colors.well, colors, radius, PaneGlassTier.Matte))
         fill(radius)
         Row(
-            Modifier.height(PaneSize.small).padding(start = startPadding, end = endPadding),
+            Modifier.height(tall).padding(start = startPadding, end = endPadding),
 
             verticalAlignment = Alignment.CenterVertically,
             content = content,

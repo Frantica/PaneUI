@@ -154,7 +154,7 @@ internal fun ScreensPage(bar: PaneTopBarState, toasts: PaneToastState, state: Sc
             label = "Notifications",
             icon = Icons.bell,
             onClick = { scope.launch { toasts.show("Notifications opened") } },
-            trailing = { PaneBadge(3, description = "3 unread") },
+            trailing = { PaneBadge(count = 3, description = "3 unread") },
         )
     }
     PaneListSection(title = "Reading", footer = "Photos download in full only on Wi-Fi unless you allow mobile data.") {

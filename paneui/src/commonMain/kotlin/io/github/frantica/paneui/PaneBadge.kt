@@ -31,8 +31,8 @@ import io.github.frantica.paneui.tokens.paneCorner
  */
 @Composable
 public fun PaneBadge(
-    count: Int? = null,
     modifier: Modifier = Modifier,
+    count: Int? = null,
     max: Int = 99,
     description: String = if (count == null) "New" else "$count new",
 ) {

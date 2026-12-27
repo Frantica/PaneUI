@@ -1,5 +1,7 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -103,7 +105,9 @@ public fun PaneSheet(
                 .fillMaxSize()
                 .graphicsLayer { alpha = shown().coerceIn(0f, 1f) }
                 .background(colors.scrim)
-                .clickable(interactionSource = null, indication = null, onClickLabel = "Close", role = Role.Button) { dismiss() },
+                .clickable(interactionSource = null, indication = null, onClickLabel = "Close", role = Role.Button) { dismiss() }
+                // Screen readers reach it last, after the sheet, as a button that closes it.
+                .semantics { contentDescription = "Close sheet"; traversalIndex = 1f },
         )
         val drag = rememberDraggableState { delta ->
             if (travel > 0f) dragAt = sheetDrag(shown(), -delta / travel)
@@ -168,6 +172,7 @@ public fun PaneSheet(
                 )
                 .nestedScroll(nested)
                 .semantics { isTraversalGroup = true }
+                .focusOnOpen(visible) { dismiss() }
                 .then(
                     if (backdrop != null) Modifier.paneGlass(backdrop, colors, PaneRadius.sheet, tier)
                     else Modifier.paneSurface(colors.surface, colors, PaneRadius.sheet, PaneGlassTier.Matte),

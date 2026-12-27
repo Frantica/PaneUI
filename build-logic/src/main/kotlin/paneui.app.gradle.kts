@@ -15,3 +15,11 @@ android {
     }
     buildFeatures { compose = true }
 }
+
+android.lint {
+    // As in the library modules: fixed, or turned off here with a reason.
+    warningsAsErrors = true
+    abortOnError = true
+    // Versions are pinned on purpose (see gradle/libs.versions.toml).
+    disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+}

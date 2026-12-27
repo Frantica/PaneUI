@@ -1,0 +1,6 @@
+# Baseline profile for paneui-tokens: Android compiles these ahead of time when an app installs, so the first
+# scroll, sheet or menu doesn't wait on the JIT. A small UI library uses all of itself on most
+# screens, so it lists the whole package rather than a recorded trace.
+# Everything in the tokens package.
+Lio/github/frantica/paneui/tokens/**;
+HSPLio/github/frantica/paneui/tokens/**->**(**)**

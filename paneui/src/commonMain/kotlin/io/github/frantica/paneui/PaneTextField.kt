@@ -1,5 +1,15 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import kotlin.math.roundToInt
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -102,6 +112,7 @@ public fun PaneTextField(
     require(maxLines >= 1) { "maxLines must be at least 1, but it is $maxLines" }
     val colors = PaneTheme.colors
     val type = PaneTheme.type
+    val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
@@ -116,7 +127,8 @@ public fun PaneTextField(
     val alarm by animateFloatAsState(if (wrong) 1f else 0f, PaneMotion.snap.spec())
     var revealed by remember { mutableStateOf(false) }
     val multiline = maxLines > 1
-    val height = if (label != null) PaneSize.bar else PaneSize.control
+    // Taller than a bar or a control only when very large text needs it.
+    val height = if (label != null) textHeight(PaneSize.bar, type.smallLabel, type.body, room = PaneSpace.xs) else textHeight(PaneSize.control, type.body, room = PaneSpace.xs)
     val radius = PaneRadius.capsule(height)
     // A control-tall field is centred in a full touch target.
     val slack = ((PaneSize.touch - height) / 2).coerceAtLeast(0.dp)
@@ -143,6 +155,8 @@ public fun PaneTextField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (multiline) Modifier.heightIn(min = height + slack * 2) else Modifier.height(height + slack * 2))
+                    // Tab always moves on, even in a field of several lines, so the keyboard is never stuck in it.
+                    .then(if (multiline) Modifier.onPreviewKeyEvent { event -> tabAway(event, focusManager) } else Modifier)
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
@@ -356,4 +370,14 @@ internal fun ClearButton(onClick: () -> Unit, under: Color = PaneTheme.colors.we
             drawLine(under, Offset(c.x - arm, c.y + arm), Offset(c.x + arm, c.y - arm), stroke, StrokeCap.Round)
         }
     }
+}
+
+/** Moves focus on for Tab, or back for Shift+Tab, and says whether it did. */
+internal fun tabAway(event: KeyEvent, focusManager: FocusManager): Boolean {
+    if (event.key != Key.Tab) return false
+    // Both the press and the release are used up, so no tab character is typed.
+    if (event.type == KeyEventType.KeyDown) {
+        focusManager.moveFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
+    }
+    return true
 }

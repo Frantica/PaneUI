@@ -53,8 +53,8 @@ public fun Modifier.panePlaceholder(
  */
 @Composable
 public fun PanePlaceholderLines(
-    lines: Int = 3,
     modifier: Modifier = Modifier,
+    lines: Int = 3,
     visible: Boolean = true,
     description: String? = null,
 ) {

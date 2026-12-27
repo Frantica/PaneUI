@@ -1,5 +1,8 @@
 package io.github.frantica.paneui
 
+import kotlin.math.max
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.Orientation
@@ -198,12 +201,9 @@ public fun PaneRangeSlider(
             val focus = remember { MutableInteractionSource() }
             val focused by focus.collectIsFocusedAsState()
             val here = if (i == 0) value.start else value.endInclusive
-            Thumb(
-                grow = { grows[i].value },
-                tier = tier,
-                enabled = enabled,
-                modifier = Modifier
-                    .focusRing(focused, colors.accentInk, PaneRadius.capsule(PaneSize.thumb))
+            // Screen readers and touch find each thumb by a full touch target round the drawn thumb.
+            Box(
+                Modifier
                     .semantics {
                         contentDescription = if (i == 0) startDescription else endDescription
                         if (!enabled) disabled()
@@ -227,9 +227,19 @@ public fun PaneRangeSlider(
                         finished?.invoke()
                         true
                     },
+                contentAlignment = Alignment.Center,
             ) {
-                val visual = shown(i) * room()
-                under(if (rtl) width - thumbWidth - visual else visual)
+                Thumb(
+                    grow = { grows[i].value },
+                    tier = tier,
+                    enabled = enabled,
+                    modifier = Modifier
+                        .size(PaneSize.thumb + PaneSpace.m, PaneSize.thumb)
+                        .focusRing(focused, colors.accentInk, PaneRadius.capsule(PaneSize.thumb)),
+                ) {
+                    val visual = shown(i) * room()
+                    under(if (rtl) width - thumbWidth - visual else visual)
+                }
             }
         }
     }
@@ -255,7 +265,6 @@ public fun PaneRangeSlider(
         val w = constraints.maxWidth
         val h = constraints.maxHeight
         val tw = thumbWidth.roundToInt()
-        val th = PaneSize.thumb.roundToPx()
         val gh = PaneSize.track.roundToPx()
         val span = (w - tw).coerceAtLeast(0)
         val a = (span * shown(0)).roundToInt()
@@ -263,19 +272,17 @@ public fun PaneRangeSlider(
         val well = wellSlot.first().measure(Constraints.fixed(w, gh))
         // The fill runs between the thumbs' middles, with rounded ends hidden under them.
         val fill = fillSlot.first().measure(Constraints.fixed((b - a + gh).coerceAtLeast(gh), gh))
-        val start = startSlot.first().measure(Constraints.fixed(tw, th))
-        val end = endSlot.first().measure(Constraints.fixed(tw, th))
+        // Each thumb's slot is a touch target wide (or the thumb, if wider) and the slider tall.
+        val slot = max(tw, PaneSize.touch.roundToPx())
+        val edge = (slot - tw) / 2
+        val start = startSlot.first().measure(Constraints.fixed(slot, h))
+        val end = endSlot.first().measure(Constraints.fixed(slot, h))
         layout(w, h) {
             well.placeRelative(0, (h - gh) / 2)
             fill.placeRelative(a + tw / 2 - gh / 2, (h - gh) / 2)
-            // The thumb being held sits on top.
-            if (active == 0) {
-                end.placeRelative(b, (h - th) / 2)
-                start.placeRelative(a, (h - th) / 2)
-            } else {
-                start.placeRelative(a, (h - th) / 2)
-                end.placeRelative(b, (h - th) / 2)
-            }
+            // Placed start then end, so keys move focus in that order; the thumb being held sits on top.
+            start.placeRelative(a - edge, 0, zIndex = if (active == 0) 1f else 0f)
+            end.placeRelative(b - edge, 0, zIndex = if (active == 1) 1f else 0f)
         }
     }
 }

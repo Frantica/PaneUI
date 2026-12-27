@@ -75,9 +75,11 @@ public fun PaneSearchBar(
     val focused by interactions.collectIsFocusedAsState()
     val focus = remember { FocusRequester() }
     val close by rememberUpdatedState(onClose)
-    val radius = PaneRadius.capsule(PaneSize.control)
     // The field is a control tall in a bar-tall row, so the page keeps its place when search opens.
+    // Both grow when very large text needs it.
     val slack = (PaneSize.topBar - PaneSize.control) / 2
+    val row = textHeight(PaneSize.topBar, PaneTheme.type.body, room = slack + PaneSpace.xs)
+    val radius = PaneRadius.capsule(row - slack * 2)
     val lift by animateFloatAsState(if (focused && enabled) 1f else 0f, PaneMotion.snap.spec())
     val clearable = enabled && query.isNotEmpty()
     val selection = remember(colors) { TextSelectionColors(handleColor = colors.accent, backgroundColor = colors.accentSoft) }
@@ -95,7 +97,7 @@ public fun PaneSearchBar(
                 onValueChange = onQueryChange,
                 modifier = Modifier
                     .weight(1f)
-                    .height(PaneSize.topBar)
+                    .height(row)
                     .focusRequester(focus),
                 enabled = enabled,
                 singleLine = true,

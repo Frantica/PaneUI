@@ -1,5 +1,15 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -99,11 +109,15 @@ internal fun InteractionSource.collectPressAsState(): State<Boolean> {
 
 /** A ring just outside the control, so it shows on any fill. */
 internal fun Modifier.focusRing(focused: Boolean, color: Color, radius: Dp): Modifier =
+    focusRing(focused, color) { radius }
+
+/** The same ring around a corner that changes, read while drawing. */
+internal fun Modifier.focusRing(focused: Boolean, color: Color, radius: () -> Dp): Modifier =
     if (!focused) this else drawBehind {
         val gap = 3.dp.toPx()
         val ring = Size(size.width + 2 * gap, size.height + 2 * gap)
         translate(-gap, -gap) {
-            drawPath(paneCorner(radius.toPx() + gap, ring).path(ring), color, style = Stroke(2.dp.toPx()))
+            drawPath(paneCorner(radius().toPx() + gap, ring).path(ring), color, style = Stroke(2.dp.toPx()))
         }
     }
 
@@ -173,14 +187,37 @@ internal fun PaneBackHandler(enabled: Boolean, onBack: () -> Unit) {
 
 /**
  * Moves keyboard focus into what just opened, such as a menu or an alert, so the arrow and tab keys
- * start inside it. Only for keyboard use: a finger that opened it sees no focus ring.
+ * start inside it, and Escape calls [onEscape]. Only for keyboard use: a finger that opened it sees no
+ * focus ring.
  */
 @Composable
-internal fun Modifier.focusOnOpen(open: Boolean): Modifier {
+internal fun Modifier.focusOnOpen(open: Boolean, onEscape: () -> Unit): Modifier {
     val requester = remember { FocusRequester() }
     val input = LocalInputModeManager.current
+    val escape by rememberUpdatedState(onEscape)
     LaunchedEffect(open) {
         if (open && input.inputMode == InputMode.Keyboard) requester.requestFocus(FocusDirection.Enter)
     }
-    return focusRequester(requester).focusGroup()
+    return focusRequester(requester)
+        // While open, Tab and the arrows stay inside, as they would in any dialog.
+        .focusProperties { onExit = { if (open) cancelFocusChange() } }
+        .focusGroup()
+        // Escape closes it, as the back button does. What has focus inside sees the key first.
+        .onKeyEvent { event ->
+            if (event.key != Key.Escape) return@onKeyEvent false
+            if (event.type == KeyEventType.KeyDown && open) escape()
+            true
+        }
+}
+
+/**
+ * [base], or taller when [lines] of text plus [room] above and below don't fit in it, as with the
+ * phone's largest text sizes. Each line is as tall as its style's line height; [plus] adds
+ * anything else stacked with them, such as an icon.
+ */
+@Composable
+internal fun textHeight(base: Dp, vararg lines: TextStyle, room: Dp = PaneSpace.s, plus: Dp = 0.dp): Dp {
+    val density = LocalDensity.current
+    val text = with(density) { lines.fold(0.dp) { sum, style -> sum + style.lineHeight.toDp() } }
+    return maxOf(base, text + plus + room * 2)
 }

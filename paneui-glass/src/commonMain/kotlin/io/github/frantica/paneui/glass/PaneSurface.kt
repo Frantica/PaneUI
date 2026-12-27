@@ -1,5 +1,6 @@
 package io.github.frantica.paneui.glass
 
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
@@ -34,6 +35,17 @@ public fun Modifier.paneSurface(color: Color, colors: PaneColors, radius: Dp, ti
         onDrawBehind { drawSurface(outline, color, rim, tier) }
     }
 
+/**
+ * The same surface with a [radius] that changes, such as a button's corner as it is pressed. The
+ * radius is read while drawing, so an animated corner redraws the surface without recomposing it.
+ */
+public fun Modifier.paneSurface(color: Color, colors: PaneColors, radius: () -> Dp, tier: PaneGlassTier): Modifier =
+    drawWithCache {
+        val outline = paneCorner(radius().toPx(), size).path(size)
+        val rim = Color.White.copy(alpha = if (colors.isDark) 0.22f else 0.45f)
+        onDrawBehind { drawSurface(outline, color, rim, tier) }
+    }
+
 /** Ends above the label, so it never lowers the contrast of light text. */
 private val sheen = Brush.verticalGradient(0f to Color.White.copy(alpha = 0.10f), 0.3f to Color.Transparent)
 
@@ -58,6 +70,11 @@ private data class LensElement(
     val crossing: () -> Boolean,
 ) : ModifierNodeElement<LensNode>() {
     override fun create() = LensNode(this)
+    override fun InspectorInfo.inspectableProperties() {
+        name = "paneLens"
+        properties["radius"] = radius
+        properties["tier"] = tier
+    }
     override fun update(node: LensNode) {
         node.element = this
     }

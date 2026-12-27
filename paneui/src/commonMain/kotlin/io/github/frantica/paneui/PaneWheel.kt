@@ -1,5 +1,22 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.unit.dp
+import io.github.frantica.paneui.tokens.paneCorner
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.focusable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -102,32 +119,35 @@ public fun PaneTimePicker(
     val minutes = remember(minuteStep) { (0 until 60 step minuteStep).map { it.toString().padStart(2, '0') } }
     val colors = PaneTheme.colors
     WheelFrame(modifier, enabled, tier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WheelColumn(
-                items = hours,
-                selected = if (use24Hour) time.hour else time.hour % 12,
-                onSelect = { change(LocalTime(wheelHour(it, now.hour, use24Hour), now.minute)) },
-                enabled = enabled,
-                label = "Hour",
-                cyclic = true,
-            )
-            BasicText(":", style = PaneTheme.type.headline.copy(color = if (enabled) colors.ink else colors.inkMuted))
-            WheelColumn(
-                items = minutes,
-                selected = time.minute / minuteStep,
-                onSelect = { change(LocalTime(now.hour, it * minuteStep)) },
-                enabled = enabled,
-                label = "Minute",
-                cyclic = true,
-            )
-            if (!use24Hour) {
+        // A time reads hours then minutes, left to right, even in right-to-left languages.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 WheelColumn(
-                    items = listOf("AM", "PM"),
-                    selected = if (time.hour < 12) 0 else 1,
-                    onSelect = { change(LocalTime(now.hour % 12 + 12 * it, now.minute)) },
+                    items = hours,
+                    selected = if (use24Hour) time.hour else time.hour % 12,
+                    onSelect = { change(LocalTime(wheelHour(it, now.hour, use24Hour), now.minute)) },
                     enabled = enabled,
-                    label = "Morning or afternoon",
+                    label = "Hour",
+                    cyclic = true,
                 )
+                BasicText(":", style = PaneTheme.type.headline.copy(color = if (enabled) colors.ink else colors.inkMuted))
+                WheelColumn(
+                    items = minutes,
+                    selected = time.minute / minuteStep,
+                    onSelect = { change(LocalTime(now.hour, it * minuteStep)) },
+                    enabled = enabled,
+                    label = "Minute",
+                    cyclic = true,
+                )
+                if (!use24Hour) {
+                    WheelColumn(
+                        items = listOf("AM", "PM"),
+                        selected = if (time.hour < 12) 0 else 1,
+                        onSelect = { change(LocalTime(now.hour % 12 + 12 * it, now.minute)) },
+                        enabled = enabled,
+                        label = "Morning or afternoon",
+                    )
+                }
             }
         }
     }
@@ -148,9 +168,11 @@ internal fun wheelHour(index: Int, current: Int, use24Hour: Boolean): Int =
 @Composable
 internal fun WheelFrame(modifier: Modifier, enabled: Boolean, tier: PaneGlassTier, content: @Composable () -> Unit) {
     val colors = PaneTheme.colors
+    val row = wheelRow()
+    val band = row - (PaneSize.touch - PaneSize.control)
     Box(
         modifier
-            .height(PaneSize.touch * VisibleRows)
+            .height(row * VisibleRows)
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
@@ -161,8 +183,8 @@ internal fun WheelFrame(modifier: Modifier, enabled: Boolean, tier: PaneGlassTie
         Box(
             Modifier
                 .matchParentSize()
-                .padding(vertical = (PaneSize.touch * VisibleRows - PaneSize.control) / 2)
-                .paneSurface(colors.well, colors, PaneRadius.capsule(PaneSize.control), if (enabled) tier else PaneGlassTier.Matte),
+                .padding(vertical = (row * VisibleRows - band) / 2)
+                .paneSurface(colors.well, colors, PaneRadius.capsule(band), if (enabled) tier else PaneGlassTier.Matte),
         )
         content()
     }
@@ -185,7 +207,7 @@ internal fun WheelColumn(
     val colors = PaneTheme.colors
     val style = PaneTheme.type.headline
     val density = LocalDensity.current
-    val row = PaneSize.touch
+    val row = wheelRow()
     val rowPx = with(density) { row.toPx() }
     val start = selected.coerceIn(items.indices)
     val state = rememberLazyListState(initialFirstVisibleItemIndex = if (cyclic) WheelLaps / 2 * size + start else start)
@@ -199,6 +221,8 @@ internal fun WheelColumn(
     }
     val centred by remember(state) { derivedStateOf { wheelCentre(state, rowPx, count) } }
     val haptics = LocalHapticFeedback.current
+    val keys = remember { MutableInteractionSource() }
+    val focused by keys.collectIsFocusedAsState()
 
     // A light tick for every row that passes the middle, like the detents of a real dial.
     LaunchedEffect(state) {
@@ -228,7 +252,32 @@ internal fun WheelColumn(
             .semantics {
                 isTraversalGroup = true
                 label?.let { contentDescription = it }
-            },
+            }
+            // For keys the wheel is one stop: up and down turn it a row at a time, and a ring marks
+            // the middle band while it has focus.
+            .drawWithContent {
+                drawContent()
+                if (focused) {
+                    val band = Size(this.size.width, (row - (PaneSize.touch - PaneSize.control)).toPx())
+                    translate(0f, (this.size.height - band.height) / 2) {
+                        drawPath(paneCorner(band.height / 2, band).path(band), colors.accentInk, style = Stroke(2.dp.toPx()))
+                    }
+                }
+            }
+            .onKeyEvent { event ->
+                val step = when (event.key) {
+                    Key.DirectionUp -> -1
+                    Key.DirectionDown -> 1
+                    else -> 0
+                }
+                if (step == 0 || !enabled) return@onKeyEvent false
+                if (event.type == KeyEventType.KeyDown) {
+                    val next = (centred + step).coerceIn(0, count - 1)
+                    scope.launch { state.animateScrollToItem(next) }
+                }
+                true
+            }
+            .focusable(enabled, keys),
         contentPadding = PaddingValues(vertical = row * (VisibleRows / 2)),
         flingBehavior = rememberSnapFlingBehavior(state, SnapPosition.Center),
         userScrollEnabled = enabled,
@@ -248,6 +297,8 @@ internal fun WheelColumn(
                         alpha = turn.light
                         cameraDistance = DrumCamera * this.density
                     }
+                    // Screen readers pick a row directly; keys turn the whole wheel instead.
+                    .focusProperties { canFocus = false }
                     .selectable(
                         selected = index == centred,
                         interactionSource = remember { MutableInteractionSource() },
@@ -322,3 +373,7 @@ private val DrumShade = Brush.verticalGradient(
 
 /** Five rows show: the choice and two on each side. */
 private const val VisibleRows = 5
+
+/** How tall each row of a wheel is: a touch target, or taller when very large text needs it. */
+@Composable
+internal fun wheelRow(): Dp = textHeight(PaneSize.touch, PaneTheme.type.headline, room = PaneSpace.xs)

@@ -1,5 +1,11 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.CompositingStrategy
 import kotlin.math.roundToInt
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -72,13 +78,16 @@ public class PaneAnchor internal constructor() {
     internal var owner: Any? = null
     /** Set by a select field, whose menu is as wide as the field. */
     internal var widen: Boolean = false
+    /** Gives focus back to what the menu opened from, when it closes. */
+    internal val focus: FocusRequester = FocusRequester()
 }
 
 @Composable
 public fun rememberPaneAnchor(): PaneAnchor = remember { PaneAnchor() }
 
 /** Marks what a menu or popover opens from, such as a "More" button. */
-public fun Modifier.paneAnchor(anchor: PaneAnchor): Modifier = onGloballyPositioned { anchor.bounds = it.boundsInRoot() }
+public fun Modifier.paneAnchor(anchor: PaneAnchor): Modifier =
+    onGloballyPositioned { anchor.bounds = it.boundsInRoot() }.focusRequester(anchor.focus)
 
 /**
  * A short list of actions that opens from [anchor], such as Share or Sort. Fill it with
@@ -205,6 +214,9 @@ private fun Floating(
     val present by remember { derivedStateOf { progress.value > 0f } }
     PaneBackHandler(visible) { dismiss() }
     if (!visible && !present) return
+    // Closed from the keyboard, focus goes back to what the menu opened from.
+    var focusInside by remember { mutableStateOf(false) }
+    LaunchedEffect(visible) { if (!visible && focusInside) runCatching { anchor.focus.requestFocus() } }
     val bounds = anchor.bounds ?: return
     var origin by remember { mutableStateOf(Offset.Zero) }
     val insets = WindowInsets.safeDrawing
@@ -215,7 +227,9 @@ private fun Floating(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .clickable(interactionSource = null, indication = null, onClickLabel = "Close", role = Role.Button) { dismiss() },
+                    .clickable(interactionSource = null, indication = null, onClickLabel = "Close", role = Role.Button) { dismiss() }
+                    // Screen readers reach it last, after what floats, as a button that closes it.
+                    .semantics { contentDescription = "Close"; traversalIndex = 1f },
             )
         }
         Layout(
@@ -224,7 +238,8 @@ private fun Floating(
                     modifier = modifier
                         .width(IntrinsicSize.Max)
                         .semantics { isTraversalGroup = true }
-                        .focusOnOpen(visible)
+                        .onFocusChanged { focusInside = it.hasFocus }
+                        .focusOnOpen(visible) { dismiss() }
                         .then(
                             if (backdrop != null) Modifier.paneGlass(backdrop, colors, PaneRadius.group, tier)
                             else Modifier.paneSurface(colors.raised, colors, PaneRadius.group, PaneGlassTier.Matte),
@@ -258,6 +273,8 @@ private fun Floating(
             )
             layout(constraints.maxWidth, constraints.maxHeight) {
                 surface.placeWithLayer(place.offset) {
+                    // Drawn once into its own layer, so growing and fading don't redraw its corners each frame.
+                    compositingStrategy = CompositingStrategy.Offscreen
                     val p = progress.value
                     alpha = p.coerceIn(0f, 1f)
                     scaleX = FloatingFrom + (1f - FloatingFrom) * p

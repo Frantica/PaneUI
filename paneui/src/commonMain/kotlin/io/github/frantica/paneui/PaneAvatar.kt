@@ -1,5 +1,6 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -159,9 +160,14 @@ private fun Count(rest: Int, size: PaneAvatarSize) {
     }
 }
 
+/** The initials' style. It keeps one size whatever the phone's text size, since it has to fit the circle. */
 @Composable
-private fun PaneAvatarSize.style(): TextStyle = when (this) {
-    PaneAvatarSize.Small -> PaneTheme.type.smallLabel
-    PaneAvatarSize.Medium -> PaneTheme.type.label
-    PaneAvatarSize.Large -> PaneTheme.type.headline
+private fun PaneAvatarSize.style(): TextStyle {
+    val style = when (this) {
+        PaneAvatarSize.Small -> PaneTheme.type.smallLabel
+        PaneAvatarSize.Medium -> PaneTheme.type.label
+        PaneAvatarSize.Large -> PaneTheme.type.headline
+    }
+    val scale = LocalDensity.current.fontScale
+    return style.copy(fontSize = style.fontSize / scale, lineHeight = style.lineHeight / scale)
 }

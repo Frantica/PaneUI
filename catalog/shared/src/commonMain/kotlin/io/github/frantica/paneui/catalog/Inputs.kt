@@ -162,16 +162,16 @@ private fun Sliders() {
     var time by remember { mutableStateOf(0.2f..0.7f) }
     Section("Slider")
     Note("Volume, ${(volume * 100).roundToInt()}%")
-    PaneSlider(volume, { volume = it })
+    PaneSlider(volume, { volume = it }, description = "Volume")
     Note("Text size ${size.roundToInt() + 1} of 5, in steps")
-    PaneSlider(size, { size = it }, valueRange = 0f..4f, steps = 3)
+    PaneSlider(size, { size = it }, valueRange = 0f..4f, steps = 3, description = "Text size")
     Section("Range slider")
     Note("Price per serving, \$${price.start.roundToInt()} to \$${price.endInclusive.roundToInt()}")
     PaneRangeSlider(price, { price = it }, valueRange = 0f..40f, steps = 7, startDescription = "Lowest price", endDescription = "Highest price")
     Note("Cooking time, ${(time.start * 120).roundToInt()} to ${(time.endInclusive * 120).roundToInt()} minutes")
     PaneRangeSlider(time, { time = it }, startDescription = "Shortest time", endDescription = "Longest time")
     Note("Disabled")
-    PaneSlider(0.3f, {}, enabled = false)
+    PaneSlider(0.3f, {}, enabled = false, description = "Brightness")
 }
 
 @Composable

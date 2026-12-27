@@ -75,6 +75,11 @@ public data class PaneGlassColors(
 // Aim a little past the minimum to cover rounding to 8-bit colour.
 private const val GlassTextContrast = MinTextContrast * 1.04f
 
+// Veil lies over sharp, unblurred content, so even faint text behind it competes with the text on
+// it. Seen on an Android 10 phone: at 90% the page's words read through a tab bar. At 96% only a
+// hint of colour shows.
+private const val VeilOpacity = 0.96f
+
 /** Neutral glass, for text in `ink`. */
 public fun paneGlassColors(colors: PaneColors): PaneGlassColors {
     return PaneGlassColors(
@@ -83,7 +88,7 @@ public fun paneGlassColors(colors: PaneColors): PaneGlassColors {
         luminanceLimit = luminanceLimit(colors.ink, colors.isDark),
         dims = colors.isDark,
         frost = colors.surface.untilReadable(colors.ink, colors.isDark, from = 0.45f),
-        veil = colors.surface.untilReadable(colors.ink, colors.isDark, from = 0.90f),
+        veil = colors.surface.untilReadable(colors.ink, colors.isDark, from = VeilOpacity),
         rim = Color.White.copy(alpha = if (colors.isDark) 0.45f else 0.85f),
         shadow = Color.Black.copy(alpha = if (colors.isDark) 0.40f else 0.16f),
     )
@@ -98,7 +103,7 @@ public fun paneActiveGlassColors(colors: PaneColors): PaneGlassColors {
         luminanceLimit = luminanceLimit(colors.onAccent, dims),
         dims = dims,
         frost = colors.accent.untilReadable(colors.onAccent, dims, from = 0.80f),
-        veil = colors.accent.untilReadable(colors.onAccent, dims, from = 0.90f),
+        veil = colors.accent.untilReadable(colors.onAccent, dims, from = VeilOpacity),
         rim = Color.White.copy(alpha = if (colors.isDark) 0.65f else 0.90f),
         shadow = PaneLift.color,
     )

@@ -1,0 +1,6 @@
+# Baseline profile for paneui: Android compiles these ahead of time when an app installs, so the first
+# scroll, sheet or menu doesn't wait on the JIT. A small UI library uses all of itself on most
+# screens, so it lists the whole package rather than a recorded trace.
+# One star: the package itself, not the tokens, motion and glass packages below it, nor an app's own code there.
+Lio/github/frantica/paneui/*;
+HSPLio/github/frantica/paneui/*->**(**)**

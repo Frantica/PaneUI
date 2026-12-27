@@ -87,7 +87,8 @@ public fun PaneSelectField(
     val turn by animateFloatAsState(if (open) 1f else 0f, PaneMotion.snap.spec())
     val alarm by animateFloatAsState(if (error != null && enabled) 1f else 0f, PaneMotion.snap.spec())
     val raised by animateFloatAsState(if (value != null) 1f else 0f, PaneMotion.settle.spec())
-    val height = if (label != null) PaneSize.bar else PaneSize.control
+    // Taller than a bar or a control only when very large text needs it.
+    val height = if (label != null) textHeight(PaneSize.bar, type.smallLabel, type.body, room = PaneSpace.xs) else textHeight(PaneSize.control, type.body, room = PaneSpace.xs)
     val radius = PaneRadius.capsule(height)
     val slack = ((PaneSize.touch - height) / 2).coerceAtLeast(0.dp)
     val fill = lerp(colors.well, colors.field, lift)

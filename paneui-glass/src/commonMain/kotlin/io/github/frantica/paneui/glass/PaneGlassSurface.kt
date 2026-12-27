@@ -1,5 +1,6 @@
 package io.github.frantica.paneui.glass
 
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -92,6 +93,12 @@ private data class GlassElement(
     val readBackdrop: PaneBackdrop? get() = backdrop.takeIf { tier >= PaneGlassTier.Frost }
 
     override fun create() = GlassNode(this)
+    override fun InspectorInfo.inspectableProperties() {
+        name = "paneGlass"
+        properties["tier"] = tier
+        properties["radius"] = radius
+        properties["backdrop"] = backdrop
+    }
     override fun update(node: GlassNode) {
         node.element = this
         node.follow(readBackdrop)

@@ -121,7 +121,8 @@ private fun ButtonFrame(
     val focused by interactions.collectIsFocusedAsState()
     val scale by animateFloatAsState(if (pressed) PressScale else 1f, PaneMotion.snap.spec())
     // The capsule relaxes into a pane under the finger.
-    val radius by animateDpAsState(
+    // Read only while drawing, so pressing redraws the button without recomposing it.
+    val radius = animateDpAsState(
         if (pressed) PaneRadius.pressed(size.height) else PaneRadius.capsule(size.height),
         PaneMotion.snap.spec(),
     )
@@ -153,8 +154,8 @@ private fun ButtonFrame(
             }
             .then(shape)
             .then(if (raised) Modifier.paneCapsuleShadow { lift } else Modifier)
-            .focusRing(focused, colors.accentInk, radius)
-            .then(if (fill != null) Modifier.paneSurface(fill, colors, radius, tier) else Modifier)
+            .focusRing(focused, colors.accentInk) { radius.value }
+            .then(if (fill != null) Modifier.paneSurface(fill, colors, { radius.value }, tier) else Modifier)
             .defaultMinSize(minWidth = size.height, minHeight = size.height)
             .padding(horizontal = padding),
         horizontalArrangement = Arrangement.spacedBy(PaneSpace.s, Alignment.CenterHorizontally),

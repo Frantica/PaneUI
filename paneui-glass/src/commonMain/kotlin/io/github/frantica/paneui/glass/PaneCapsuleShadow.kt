@@ -1,5 +1,6 @@
 package io.github.frantica.paneui.glass
 
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -31,6 +32,10 @@ public fun Modifier.paneCapsuleShadow(lift: () -> Float = { 1f }): Modifier = th
 
 private data class CapsuleShadowElement(val lift: () -> Float) : ModifierNodeElement<CapsuleShadowNode>() {
     override fun create() = CapsuleShadowNode(lift)
+    override fun InspectorInfo.inspectableProperties() {
+        name = "paneCapsuleShadow"
+        properties["lift"] = lift
+    }
     override fun update(node: CapsuleShadowNode) {
         node.lift = lift
     }

@@ -1,5 +1,7 @@
 package io.github.frantica.paneui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Density
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.Orientation
@@ -95,13 +97,15 @@ public fun PaneSegmented(
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
     val colors = PaneTheme.colors
-    val radius = PaneRadius.capsule(PaneSize.control)
+    // A control tall, or taller when very large text needs it.
+    val height = textHeight(PaneSize.control, PaneTheme.type.label, room = PaneSpace.xs)
+    val radius = PaneRadius.capsule(height)
     Selector(
         options = options,
         selected = selected,
         onSelect = onSelect,
         modifier = modifier,
-        height = PaneSize.control,
+        height = height,
         surface = Modifier.paneSurface(colors.well, colors, radius, PaneGlassTier.Matte),
         fill = { inner ->
             if (enabled) paneActiveGlass(backdrop = null, colors, inner, tier)
@@ -127,14 +131,20 @@ public fun PaneTabBar(
     modifier: Modifier = Modifier,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
-    val colors = PaneTheme.colors
-    val radius = PaneRadius.capsule(PaneSize.bar)
-    Selector(
-        options = tabs,
-        selected = selected,
-        onSelect = onSelect,
-        modifier = modifier,
-        height = PaneSize.bar,
+    // Its labels and badges grow with the phone's text size only up to TabBarTextScale, so the bar
+    // stays one row; a name too long for its tab ends in an ellipsis, and screen readers hear it whole.
+    val density = LocalDensity.current
+    val capped = remember(density) { Density(density.density, minOf(density.fontScale, TabBarTextScale)) }
+    CompositionLocalProvider(LocalDensity provides capped) {
+        val colors = PaneTheme.colors
+        val height = textHeight(PaneSize.bar, PaneTheme.type.smallLabel, plus = PaneSize.icon + 2.dp)
+        val radius = PaneRadius.capsule(height)
+        Selector(
+            options = tabs,
+            selected = selected,
+            onSelect = onSelect,
+            modifier = modifier,
+            height = height,
         surface = Modifier.paneGlass(backdrop, colors, radius, tier),
         fill = { inner -> paneActiveGlass(backdrop, colors, inner, tier) },
         tier = tier,
@@ -143,9 +153,13 @@ public fun PaneTabBar(
         cellPadding = PaneSpace.xl,
         equal = true,
         stacked = true,
-        scrolls = false,
-    )
+            scrolls = false,
+        )
+    }
 }
+
+/** The most a tab bar's labels grow with the phone's text size. */
+private const val TabBarTextScale = 1.2f
 
 /** Where the cells are, and how far the thumb has travelled between them. */
 @Stable

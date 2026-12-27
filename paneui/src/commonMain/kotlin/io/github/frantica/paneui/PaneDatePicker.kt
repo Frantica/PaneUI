@@ -1,5 +1,12 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.geometry.Size
@@ -157,50 +164,61 @@ private fun Calendar(
     // The days and the wheels cross-fade, without overshoot.
     val wheels by animateFloatAsState(if (choosingMonth) 1f else 0f, PaneMotion.snap.spec())
 
-    Column(modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            MonthTitle(
-                text = "${monthName(shown.month)} ${shown.year}",
-                open = choosingMonth,
-                modifier = Modifier.weight(1f),
-            ) { choosingMonth = !choosingMonth }
-            val stepping = !choosingMonth
-            ChevronButton(back = true, enabled = stepping && pager.currentPage > 0, description = "Previous month") {
-                scope.launch { pager.animateScrollToPage(pager.currentPage - 1, animationSpec = PaneMotion.glide.spec()) }
-            }
-            ChevronButton(back = false, enabled = stepping && pager.currentPage < pager.pageCount - 1, description = "Next month") {
-                scope.launch { pager.animateScrollToPage(pager.currentPage + 1, animationSpec = PaneMotion.glide.spec()) }
-            }
-        }
-        // The days and the wheels share one fixed space, so the page never jumps when they swap.
-        Box(Modifier.fillMaxWidth().height(PaneSize.control + PaneSize.touch * 6)) {
-            if (wheels < 1f) {
-                Column(Modifier.graphicsLayer { alpha = 1f - wheels }) {
-                    Row(Modifier.fillMaxWidth().height(PaneSize.control), verticalAlignment = Alignment.CenterVertically) {
-                        weekDays(firstDayOfWeek).forEach { day ->
-                            BasicText(
-                                text = dayName(day),
-                                style = type.smallLabel.copy(color = colors.inkMuted, textAlign = TextAlign.Center),
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                    HorizontalPager(state = pager, userScrollEnabled = !choosingMonth, beyondViewportPageCount = 1) { page ->
-                        MonthGrid(monthStart(first + page), start, end, today, min, max, firstDayOfWeek, monthName, dayName, tier, onDay)
-                    }
+    // Seven days must fit across a phone, so its words grow with the phone's text size only up to
+    // CalendarTextScale; screen readers still hear every day in full.
+    val density = LocalDensity.current
+    val capped = remember(density) { Density(density.density, minOf(density.fontScale, CalendarTextScale)) }
+    CompositionLocalProvider(LocalDensity provides capped) {
+        Column(modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MonthTitle(
+                    text = "${monthName(shown.month)} ${shown.year}",
+                    open = choosingMonth,
+                    modifier = Modifier.weight(1f),
+                ) { choosingMonth = !choosingMonth }
+                val stepping = !choosingMonth
+                ChevronButton(back = true, enabled = stepping && pager.currentPage > 0, description = "Previous month") {
+                    scope.launch { pager.animateScrollToPage(pager.currentPage - 1, animationSpec = PaneMotion.glide.spec()) }
+                }
+                ChevronButton(back = false, enabled = stepping && pager.currentPage < pager.pageCount - 1, description = "Next month") {
+                    scope.launch { pager.animateScrollToPage(pager.currentPage + 1, animationSpec = PaneMotion.glide.spec()) }
                 }
             }
-            if (wheels > 0f) {
-                MonthAndYear(
-                    shown = shown,
-                    first = first,
-                    last = last,
-                    monthName = monthName,
-                    tier = tier,
-                    modifier = Modifier
-                        .matchParentSize()
-                        .graphicsLayer { alpha = wheels },
-                ) { scope.launch { pager.scrollToPage((it - first).coerceIn(0, pager.pageCount - 1)) } }
+            // The days and the wheels share one fixed space, so the page never jumps when they swap.
+            Box(Modifier.fillMaxWidth().height(PaneSize.control + PaneSize.touch * 6)) {
+                if (wheels < 1f) {
+                    Column(Modifier.graphicsLayer { alpha = 1f - wheels }) {
+                        Row(Modifier.fillMaxWidth().height(PaneSize.control), verticalAlignment = Alignment.CenterVertically) {
+                            weekDays(firstDayOfWeek).forEach { day ->
+                                BasicText(
+                                    text = dayName(day),
+                                    style = type.smallLabel.copy(color = colors.inkMuted, textAlign = TextAlign.Center),
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                        HorizontalPager(state = pager, userScrollEnabled = !choosingMonth, beyondViewportPageCount = 1) { page ->
+                            // The months either side are kept ready for swiping, but screen readers only find the one shown.
+                            Box(Modifier.semantics { if (page != pager.currentPage) hideFromAccessibility() }) {
+                                MonthGrid(monthStart(first + page), start, end, today, min, max, firstDayOfWeek, monthName, dayName, tier, onDay) {
+                                    page == pager.currentPage
+                                }
+                            }
+                        }
+                    }
+                }
+                if (wheels > 0f) {
+                    MonthAndYear(
+                        shown = shown,
+                        first = first,
+                        last = last,
+                        monthName = monthName,
+                        tier = tier,
+                        modifier = Modifier
+                            .matchParentSize()
+                            .graphicsLayer { alpha = wheels },
+                    ) { scope.launch { pager.scrollToPage((it - first).coerceIn(0, pager.pageCount - 1)) } }
+                }
             }
         }
     }
@@ -240,7 +258,11 @@ private fun MonthTitle(text: String, open: Boolean, modifier: Modifier, onClick:
             BasicText(text, style = PaneTheme.type.headline.copy(color = colors.ink), maxLines = 1)
             Canvas(Modifier.size(PaneSize.icon)) {
                 val arm = size.minDimension * 0.18f
-                rotate(turn) { drawChevron(colors.accentInk, Offset(center.x + arm / 2, center.y), -arm, arm, size.minDimension / 9) }
+                // Closed, it points to the end of the line: right, or left in right-to-left layouts.
+                val flip = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
+                scale(flip, 1f) {
+                    rotate(turn) { drawChevron(colors.accentInk, Offset(center.x + arm / 2, center.y), -arm, arm, size.minDimension / 9) }
+                }
             }
         }
     }
@@ -284,6 +306,8 @@ private fun MonthGrid(
     dayName: (DayOfWeek) -> String,
     tier: PaneGlassTier,
     onDay: (LocalDate) -> Unit,
+    // Only the month shown takes keyboard focus; those kept ready either side don't.
+    reachable: () -> Boolean,
 ) {
     val colors = PaneTheme.colors
     // A new range fades in; a page that comes into view with one already set shows it at once.
@@ -331,6 +355,7 @@ private fun MonthGrid(
                                     else -> words
                                 },
                                 tier = tier,
+                                reachable = reachable,
                             ) { onDay(date) }
                         }
                     }
@@ -357,6 +382,7 @@ private fun DayCell(
     enabled: Boolean,
     description: String,
     tier: PaneGlassTier,
+    reachable: () -> Boolean,
     onClick: () -> Unit,
 ) {
     val colors = PaneTheme.colors
@@ -376,6 +402,7 @@ private fun DayCell(
     Box(
         modifier = Modifier
             .size(PaneSize.touch)
+            .focusProperties { canFocus = reachable() }
             .selectable(chosen, interactions, indication = null, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = if (today) "Today, $description" else description },
         contentAlignment = Alignment.Center,
@@ -410,6 +437,8 @@ private fun DayCell(
             }
             BasicText(
                 text = date.day.toString(),
+                // The cell already says the whole date, so the number isn't read a second time.
+                modifier = Modifier.clearAndSetSemantics {},
                 style = PaneTheme.type.body.copy(
                     color = ink,
                     fontWeight = if (today || chosen) FontWeight.SemiBold else null,
@@ -450,7 +479,10 @@ private fun ChevronButton(back: Boolean, enabled: Boolean, description: String, 
             if (shade > 0f) drawCircle(colors.well, alpha = shade)
             val arm = PaneSize.icon.toPx() * 0.25f
             val stroke = PaneSize.icon.toPx() / 9
-            drawChevron(ink, Offset(center.x + if (back) -arm / 2 else arm / 2, center.y), if (back) arm else -arm, arm, stroke)
+            // Back points to the start of the line and forward to its end, so both turn round in right-to-left layouts.
+            scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
+                drawChevron(ink, Offset(center.x + if (back) -arm / 2 else arm / 2, center.y), if (back) arm else -arm, arm, stroke)
+            }
         }
     }
 }
@@ -462,6 +494,9 @@ internal fun DrawScope.drawChevron(color: Color, tip: Offset, dx: Float, dy: Flo
 
 /** Without a [PaneDatePicker] min or max, how many years it reaches each way of today. */
 private const val CalendarYears = 100
+
+/** The most a calendar's words grow with the phone's text size. */
+private const val CalendarTextScale = 1.5f
 
 /** Months counted from year 0, so stepping a month is adding one. */
 internal fun monthIndex(date: LocalDate): Int = date.year * 12 + date.month.number - 1

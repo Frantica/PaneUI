@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two panes, one over the other: the back one solid, the front one a lighter sheet. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#66FFFFFF"
+        android:pathData="M38,32h26a8,8 0,0 1,8 8v26a8,8 0,0 1,-8 8h-26a8,8 0,0 1,-8 -8v-26a8,8 0,0 1,8 -8z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48,42h18a8,8 0,0 1,8 8v18a8,8 0,0 1,-8 8h-18a8,8 0,0 1,-8 -8v-18a8,8 0,0 1,8 -8z" />
+</vector>

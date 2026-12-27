@@ -1,5 +1,6 @@
 package io.github.frantica.paneui.glass
 
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -45,6 +46,10 @@ public fun Modifier.paneBackdrop(backdrop: PaneBackdrop): Modifier = this then B
 
 private data class BackdropElement(val backdrop: PaneBackdrop) : ModifierNodeElement<BackdropNode>() {
     override fun create() = BackdropNode(backdrop)
+    override fun InspectorInfo.inspectableProperties() {
+        name = "paneBackdrop"
+        properties["backdrop"] = backdrop
+    }
     override fun update(node: BackdropNode) {
         node.backdrop = backdrop
     }
