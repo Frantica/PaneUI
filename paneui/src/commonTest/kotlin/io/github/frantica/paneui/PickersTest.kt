@@ -115,3 +115,26 @@ class PickersTest {
         assertTrue(pullDistance(10_000f, t) <= 2 * t)
     }
 }
+
+class DateRangeTest {
+    private val d10 = kotlinx.datetime.LocalDate(2027, 1, 10)
+    private val d13 = kotlinx.datetime.LocalDate(2027, 1, 13)
+    private val d8 = kotlinx.datetime.LocalDate(2027, 1, 8)
+
+    @kotlin.test.Test
+    fun tapsBuildARange() {
+        kotlin.test.assertEquals(d10 to null, rangeTap(null, null, d10))
+        kotlin.test.assertEquals(d10 to d13, rangeTap(d10, null, d13))
+        kotlin.test.assertEquals(d10 to d10, rangeTap(d10, null, d10))
+        kotlin.test.assertEquals(d8 to null, rangeTap(d10, null, d8))
+        kotlin.test.assertEquals(d8 to null, rangeTap(d10, d13, d8))
+    }
+
+    @kotlin.test.Test
+    fun theBandCoversOnlyTheRangeDaysOfAWeek() {
+        val week = listOf(null, null) + (1..5).map { kotlinx.datetime.LocalDate(2027, 1, it) }
+        kotlin.test.assertEquals(2..4, bandSpan(week, kotlinx.datetime.LocalDate(2026, 12, 20), kotlinx.datetime.LocalDate(2027, 1, 3)))
+        kotlin.test.assertEquals(5..6, bandSpan(week, kotlinx.datetime.LocalDate(2027, 1, 4), kotlinx.datetime.LocalDate(2027, 1, 9)))
+        kotlin.test.assertEquals(null, bandSpan(week, kotlinx.datetime.LocalDate(2027, 2, 1), kotlinx.datetime.LocalDate(2027, 2, 9)))
+    }
+}

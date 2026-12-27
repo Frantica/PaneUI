@@ -1,5 +1,10 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Size
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -72,12 +77,10 @@ import kotlinx.datetime.todayIn
  * Today sits on a soft accent disc, and the chosen day on the accent's glass. Days before [min] or
  * after [max] can't be picked; without them the calendar reaches a hundred years either way of
  * today. Weeks start on [firstDayOfWeek], as the phone's region has it. [monthName] and [dayName] give
- * the words, in the phone's language
- * unless you pass your own.
+ * the words, in the phone's language unless you pass your own.
  *
  * It fills the width it is given, a seventh of it for each day.
  */
-@OptIn(ExperimentalTime::class)
 @Composable
 public fun PaneDatePicker(
     selected: LocalDate?,
@@ -90,12 +93,64 @@ public fun PaneDatePicker(
     dayName: (DayOfWeek) -> String = ::localDayName,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
+    Calendar(selected, null, onSelect, modifier, min, max, firstDayOfWeek, monthName, dayName, tier)
+}
+
+/**
+ * Picks a stretch of days, such as the nights of a trip, on the same calendar as [PaneDatePicker].
+ * The first tap sets [start], the next a later day sets [end]; a day before the start, or a tap
+ * once both are set, starts again. Tap the start twice for a single day.
+ *
+ * The ends sit on the accent's glass, and the days between on a soft accent band that fades in.
+ */
+@Composable
+public fun PaneDateRangePicker(
+    start: LocalDate?,
+    end: LocalDate?,
+    onRangeChange: (start: LocalDate?, end: LocalDate?) -> Unit,
+    modifier: Modifier = Modifier,
+    min: LocalDate? = null,
+    max: LocalDate? = null,
+    firstDayOfWeek: DayOfWeek = localFirstDayOfWeek(),
+    monthName: (Month) -> String = ::localMonthName,
+    dayName: (DayOfWeek) -> String = ::localDayName,
+    tier: PaneGlassTier = PaneTheme.tier,
+) {
+    val from by rememberUpdatedState(start)
+    val to by rememberUpdatedState(end)
+    Calendar(start, end, { day -> rangeTap(from, to, day).let { (s, e) -> onRangeChange(s, e) } }, modifier, min, max, firstDayOfWeek, monthName, dayName, tier)
+}
+
+/**
+ * Where a tap on [day] leaves a range from [start] to [end]: the first tap starts it, a tap on the
+ * start or a later day ends it, and a tap before the start, or on a finished range, starts again.
+ */
+internal fun rangeTap(start: LocalDate?, end: LocalDate?, day: LocalDate): Pair<LocalDate?, LocalDate?> = when {
+    start == null || end != null || day < start -> day to null
+    else -> start to day
+}
+
+/** The month pages, header and wheels both pickers share, with the days from [start] to [end] chosen. */
+@OptIn(ExperimentalTime::class)
+@Composable
+private fun Calendar(
+    start: LocalDate?,
+    end: LocalDate?,
+    onDay: (LocalDate) -> Unit,
+    modifier: Modifier,
+    min: LocalDate?,
+    max: LocalDate?,
+    firstDayOfWeek: DayOfWeek,
+    monthName: (Month) -> String,
+    dayName: (DayOfWeek) -> String,
+    tier: PaneGlassTier,
+) {
     val colors = PaneTheme.colors
     val type = PaneTheme.type
     val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val first = monthIndex(min ?: LocalDate(today.year - CalendarYears, 1, 1))
     val last = monthIndex(max ?: LocalDate(today.year + CalendarYears, 12, 1))
-    val pager = rememberPagerState(initialPage = (monthIndex(selected ?: today) - first).coerceIn(0, last - first)) { last - first + 1 }
+    val pager = rememberPagerState(initialPage = (monthIndex(start ?: today) - first).coerceIn(0, last - first)) { last - first + 1 }
     val scope = rememberCoroutineScope()
     var choosingMonth by rememberSaveable { mutableStateOf(false) }
     val shown = monthStart(first + pager.currentPage)
@@ -131,7 +186,7 @@ public fun PaneDatePicker(
                         }
                     }
                     HorizontalPager(state = pager, userScrollEnabled = !choosingMonth, beyondViewportPageCount = 1) { page ->
-                        MonthGrid(monthStart(first + page), selected, today, min, max, firstDayOfWeek, monthName, dayName, tier, onSelect)
+                        MonthGrid(monthStart(first + page), start, end, today, min, max, firstDayOfWeek, monthName, dayName, tier, onDay)
                     }
                 }
             }
@@ -218,8 +273,9 @@ private fun MonthAndYear(
 /** Six weeks of one month. */
 @Composable
 private fun MonthGrid(
-    start: LocalDate,
-    selected: LocalDate?,
+    month: LocalDate,
+    start: LocalDate?,
+    end: LocalDate?,
     today: LocalDate,
     min: LocalDate?,
     max: LocalDate?,
@@ -227,28 +283,70 @@ private fun MonthGrid(
     monthName: (Month) -> String,
     dayName: (DayOfWeek) -> String,
     tier: PaneGlassTier,
-    onSelect: (LocalDate) -> Unit,
+    onDay: (LocalDate) -> Unit,
 ) {
+    val colors = PaneTheme.colors
+    // A new range fades in; a page that comes into view with one already set shows it at once.
+    val shown = remember { mutableStateOf(false) }
+    val band = remember(start, end) { Animatable(if (shown.value) 0f else 1f) }
+    LaunchedEffect(start, end) {
+        shown.value = true
+        band.animateTo(1f, PaneMotion.snap.spec())
+    }
     Column {
-        monthCells(start, firstDayOfWeek).chunked(7).forEach { week ->
-            Row(Modifier.fillMaxWidth()) {
+        monthCells(month, firstDayOfWeek).chunked(7).forEach { week ->
+            val span = if (start != null && end != null && end > start) bandSpan(week, start, end) else null
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .drawBehind {
+                        if (span == null) return@drawBehind
+                        // One capsule per week, from the middle of its first day in the range to
+                        // the middle of its last, as wide as the discs on its ends.
+                        val cell = size.width / 7
+                        val disc = PaneSize.control.toPx()
+                        val (from, to) = if (layoutDirection == LayoutDirection.Rtl) (6 - span.last) to (6 - span.first) else span.first to span.last
+                        val left = cell * from + (cell - disc) / 2
+                        val shape = Size(cell * (to - from) + disc, disc)
+                        translate(left, (size.height - disc) / 2) {
+                            drawPath(paneCorner(disc / 2, shape).path(shape), colors.accentSoft, alpha = band.value.coerceIn(0f, 1f))
+                        }
+                    },
+            ) {
                 week.forEach { date ->
                     Box(Modifier.weight(1f).height(PaneSize.touch), contentAlignment = Alignment.Center) {
                         if (date != null) {
+                            val between = start != null && end != null && date > start && date < end
+                            val words = "${dayName(date.dayOfWeek)} ${date.day} ${monthName(date.month)} ${date.year}"
                             DayCell(
                                 date = date,
-                                chosen = date == selected,
+                                chosen = date == start || date == end,
                                 today = date == today,
                                 enabled = (min == null || date >= min) && (max == null || date <= max),
-                                description = "${dayName(date.dayOfWeek)} ${date.day} ${monthName(date.month)} ${date.year}",
+                                description = when {
+                                    end == null || start == end -> words
+                                    date == start -> "$words, start"
+                                    date == end -> "$words, end"
+                                    between -> "$words, in range"
+                                    else -> words
+                                },
                                 tier = tier,
-                            ) { onSelect(date) }
+                            ) { onDay(date) }
                         }
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * The columns of [week] that a range from [start] to [end] covers, ends included, or null when it
+ * covers none of them. Blank days around the month never count.
+ */
+internal fun bandSpan(week: List<LocalDate?>, start: LocalDate, end: LocalDate): IntRange? {
+    val inside = week.indices.filter { i -> week[i]?.let { it in start..end } == true }
+    return if (inside.isEmpty()) null else inside.first()..inside.last()
 }
 
 @Composable
@@ -357,7 +455,7 @@ private fun ChevronButton(back: Boolean, enabled: Boolean, description: String, 
     }
 }
 
-private fun DrawScope.drawChevron(color: Color, tip: Offset, dx: Float, dy: Float, stroke: Float) {
+internal fun DrawScope.drawChevron(color: Color, tip: Offset, dx: Float, dy: Float, stroke: Float) {
     drawLine(color, tip, Offset(tip.x + dx, tip.y - dy), stroke, StrokeCap.Round)
     drawLine(color, tip, Offset(tip.x + dx, tip.y + dy), stroke, StrokeCap.Round)
 }

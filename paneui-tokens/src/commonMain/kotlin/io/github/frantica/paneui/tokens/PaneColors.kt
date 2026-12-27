@@ -31,6 +31,12 @@ public data class PaneColors(
     /** Fills the button that confirms something that can't be undone, such as "Delete recipes". */
     val danger: Color,
     val onDanger: Color,
+    /** Error text and outlines, such as a field's message: [danger] made readable on the page and on fields. */
+    val dangerInk: Color,
+    /** A warning's mark and title, such as "Low on storage": amber made readable on the page and on surfaces. */
+    val warningInk: Color,
+    /** A success's mark and title, such as "Recipe shared": green made readable on the page and on surfaces. */
+    val successInk: Color,
     val isDark: Boolean,
 )
 
@@ -70,16 +76,23 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
         hairline = ink.copy(alpha = 0.12f),
         accent = accent,
         onAccent = if (contrastRatio(Color.White, accent) >= MinTextContrast) Color.White else Color.Black,
-        accentInk = accent.towards(pole, accentSoft).towards(pole, background).towards(pole, raised).towards(pole, field),
+        accentInk = accent.towards(pole, accentSoft).towards(pole, surface).towards(pole, background).towards(pole, raised).towards(pole, field),
         accentSoft = accentSoft,
         danger = Danger,
         onDanger = if (contrastRatio(Color.White, Danger) >= MinTextContrast) Color.White else Color.Black,
+        dangerInk = Danger.towards(pole, surface).towards(pole, background).towards(pole, raised).towards(pole, field).towards(pole, well),
+        warningInk = Warning.towards(pole, surface).towards(pole, background).towards(pole, raised),
+        successInk = Success.towards(pole, surface).towards(pole, background).towards(pole, raised),
         isDark = isDark,
     )
 }
 
 /** One red for both themes, dark enough to carry white text. */
 private val Danger = Color(0xFFD7372B)
+
+/** One amber and one green for both themes, before they are made readable. */
+private val Warning = Color(0xFFB86E00)
+private val Success = Color(0xFF1F8A4C)
 
 /** WCAG AA contrast for body text. */
 public const val MinTextContrast: Float = 4.5f

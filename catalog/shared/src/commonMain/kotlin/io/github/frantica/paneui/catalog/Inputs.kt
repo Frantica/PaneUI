@@ -28,8 +28,12 @@ import io.github.frantica.paneui.PaneButtonSize
 import io.github.frantica.paneui.PaneOption
 import io.github.frantica.paneui.PaneSegmented
 import io.github.frantica.paneui.PaneSlider
+import io.github.frantica.paneui.PaneRangeSlider
 import io.github.frantica.paneui.PaneStepper
 import io.github.frantica.paneui.PaneDatePicker
+import io.github.frantica.paneui.PaneDateRangePicker
+import io.github.frantica.paneui.localMonthName
+import kotlinx.datetime.daysUntil
 import io.github.frantica.paneui.PaneSwitch
 import io.github.frantica.paneui.PaneCheckbox
 import io.github.frantica.paneui.PaneRadioButton
@@ -40,6 +44,13 @@ import io.github.frantica.paneui.PaneWheel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import io.github.frantica.paneui.PaneTextField
+import io.github.frantica.paneui.PaneSelectField
+import io.github.frantica.paneui.PaneMenu
+import io.github.frantica.paneui.PaneMenuChoice
+import io.github.frantica.paneui.PaneAnchor
+import io.github.frantica.paneui.rememberPaneAnchor
+import io.github.frantica.paneui.glass.PaneBackdrop
+import androidx.compose.runtime.Stable
 import io.github.frantica.paneui.PaneTheme
 import io.github.frantica.paneui.tokens.PaneSpace
 import kotlin.math.roundToInt
@@ -48,16 +59,39 @@ private enum class Input(val label: String) {
     Toggles("Toggles"), Slider("Slider"), TextField("Text field"), Stepper("Stepper"), Pickers("Pickers"),
 }
 
+/** What the Inputs page shares with its menu, which is drawn over the whole screen. */
+@Stable
+internal class InputsState(val diet: PaneAnchor) {
+    var choosingDiet by mutableStateOf(false)
+    var dietChoice by mutableStateOf<Int?>(null)
+}
+
+@Composable
+internal fun rememberInputsState(): InputsState {
+    val diet = rememberPaneAnchor()
+    return remember { InputsState(diet) }
+}
+
+internal val Diets = listOf("No limits", "Vegetarian", "Vegan", "Pescatarian", "Gluten free", "Dairy free")
+
+/** The diet menu, opened from the select field on the Text field page. */
+@Composable
+internal fun InputsOverlays(backdrop: PaneBackdrop, state: InputsState) {
+    PaneMenu(state.choosingDiet, { state.choosingDiet = false }, state.diet, backdrop = backdrop) {
+        Diets.forEachIndexed { i, diet -> PaneMenuChoice(diet, state.dietChoice == i, { state.dietChoice = i }) }
+    }
+}
+
 /** One page per input, picked with a segmented control. */
 @Composable
-internal fun InputsPage() {
+internal fun InputsPage(state: InputsState) {
     var shown by rememberSaveable { mutableIntStateOf(0) }
     BasicText("Inputs", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
     PaneSegmented(Input.entries.map { PaneOption(it.label) }, shown, { shown = it }, Modifier.fillMaxWidth())
     when (Input.entries[shown]) {
         Input.Toggles -> Toggles()
         Input.Slider -> Sliders()
-        Input.TextField -> TextFields()
+        Input.TextField -> TextFields(state)
         Input.Stepper -> Steppers()
         Input.Pickers -> Pickers()
     }
@@ -124,26 +158,36 @@ private fun Radios() {
 private fun Sliders() {
     var volume by remember { mutableFloatStateOf(0.6f) }
     var size by remember { mutableFloatStateOf(2f) }
+    var price by remember { mutableStateOf(10f..25f) }
+    var time by remember { mutableStateOf(0.2f..0.7f) }
     Section("Slider")
     Note("Volume, ${(volume * 100).roundToInt()}%")
     PaneSlider(volume, { volume = it })
     Note("Text size ${size.roundToInt() + 1} of 5, in steps")
     PaneSlider(size, { size = it }, valueRange = 0f..4f, steps = 3)
+    Section("Range slider")
+    Note("Price per serving, \$${price.start.roundToInt()} to \$${price.endInclusive.roundToInt()}")
+    PaneRangeSlider(price, { price = it }, valueRange = 0f..40f, steps = 7, startDescription = "Lowest price", endDescription = "Highest price")
+    Note("Cooking time, ${(time.start * 120).roundToInt()} to ${(time.endInclusive * 120).roundToInt()} minutes")
+    PaneRangeSlider(time, { time = it }, startDescription = "Shortest time", endDescription = "Longest time")
     Note("Disabled")
     PaneSlider(0.3f, {}, enabled = false)
 }
 
 @Composable
-private fun TextFields() {
+private fun TextFields(state: InputsState) {
     var query by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
     Section("Text field")
     Note("With a label that moves up as you type")
     PaneTextField(
         value = name,
         onValueChange = { name = it },
         label = "Your name",
+        helper = "As it should appear on your recipes",
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
     )
     Note("A label and an example")
@@ -152,6 +196,7 @@ private fun TextFields() {
         onValueChange = { email = it },
         label = "Email",
         placeholder = "name@example.com",
+        error = if (email.isNotEmpty() && "@" !in email) "Add an @ and the rest of the address" else null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
     )
     Note("With an icon, no label")
@@ -161,6 +206,31 @@ private fun TextFields() {
         placeholder = "Search recipes",
         icon = Icons.search,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+    )
+    Note("A password, hidden until you show it")
+    PaneTextField(
+        value = password,
+        onValueChange = { password = it },
+        label = "Password",
+        secure = true,
+        helper = if (password.isNotEmpty() && password.length < 8) "${8 - password.length} more characters" else "At least 8 characters",
+    )
+    Note("Several lines, with a count")
+    PaneTextField(
+        value = notes,
+        onValueChange = { notes = it },
+        label = "Notes for the cook",
+        maxLength = 120,
+        maxLines = 4,
+    )
+    Note("A select field that opens a menu")
+    PaneSelectField(
+        value = state.dietChoice?.let { Diets[it] },
+        onClick = { state.choosingDiet = true },
+        anchor = state.diet,
+        label = "Diet",
+        open = state.choosingDiet,
+        helper = "Recipes are filtered to match",
     )
     Note("Disabled: an outline, no fill")
     PaneTextField("hello@example.com", {}, label = "Account email", enabled = false)
@@ -190,6 +260,8 @@ private fun Pickers() {
     var time by remember { mutableStateOf(LocalTime(18, 30)) }
     var twelveHour by remember { mutableStateOf(false) }
     var day by remember { mutableStateOf<LocalDate?>(null) }
+    var tripStart by remember { mutableStateOf<LocalDate?>(null) }
+    var tripEnd by remember { mutableStateOf<LocalDate?>(null) }
     Section("Wheel")
     Note("Portion: ${Portions[portion]}")
     PaneWheel(Portions, portion, { portion = it }, label = "Portion")
@@ -200,6 +272,17 @@ private fun Pickers() {
     Section("Date")
     Note(day?.let { "Cooking on ${it.day} ${it.month.name.lowercase().replaceFirstChar(Char::uppercase)}" } ?: "Pick a day to cook. Swipe for other months.")
     PaneDatePicker(day, { day = it })
+    Section("Date range")
+    val from = tripStart
+    val to = tripEnd
+    Note(
+        when {
+            from == null -> "Pick the first day of a trip"
+            to == null -> "Now pick the last day"
+            else -> "Trip: ${from.daysUntil(to) + 1} days, ${from.day} ${localMonthName(from.month)} to ${to.day} ${localMonthName(to.month)}"
+        },
+    )
+    PaneDateRangePicker(tripStart, tripEnd, { s, e -> tripStart = s; tripEnd = e })
 }
 
 @Composable

@@ -32,6 +32,7 @@ import io.github.frantica.paneui.PaneButtonStyle
 import io.github.frantica.paneui.PaneIconButton
 import io.github.frantica.paneui.PaneLargeTitle
 import io.github.frantica.paneui.PaneListRow
+import io.github.frantica.paneui.PaneListExpandable
 import io.github.frantica.paneui.PaneListSection
 import io.github.frantica.paneui.PaneListSwitch
 import io.github.frantica.paneui.PaneMenu
@@ -163,6 +164,7 @@ internal fun ScreensPage(bar: PaneTopBarState, toasts: PaneToastState, state: Sc
         PaneStepper(servings, { servings = it }, 1..12, Modifier.fillMaxWidth().padding(horizontal = PaneSpace.l), label = "Servings")
     }
     Offline(toasts, state)
+    Help()
     PaneListSection(title = "Try it") {
         PaneListRow("Sort recipes", detail = "Opens a sheet", onClick = onOpenSheet)
         PaneListRow("Cuisine", detail = "A long list in a sheet", value = state.cuisine, onClick = { state.choosingCuisine = true })
@@ -366,5 +368,24 @@ internal fun SortSheet(visible: Boolean, backdrop: PaneBackdrop, onDismiss: () -
             style = PaneButtonStyle.Prominent,
             size = PaneButtonSize.Large,
         )
+    }
+}
+
+private val Questions = listOf(
+    "How do I scale a recipe?" to "Open the recipe and change the servings. Every amount changes to match, and the cooking times stay the same.",
+    "Can I cook without a connection?" to "Yes. Recipes you open are kept for a week, and anything you save stays until you remove it. Timers and steps work offline.",
+    "Where do my notes go?" to "Notes for the cook stay with the recipe on this phone. They are not shared when you send the recipe to someone.",
+)
+
+/** Questions that open to show their answers, one at a time. */
+@Composable
+private fun Help() {
+    var open by remember { mutableStateOf<Int?>(null) }
+    PaneListSection(title = "Help") {
+        Questions.forEachIndexed { i, (question, answer) ->
+            PaneListExpandable(question, open == i, { open = if (it) i else null }) {
+                BasicText(answer, style = PaneTheme.type.body.copy(color = PaneTheme.colors.inkMuted))
+            }
+        }
     }
 }

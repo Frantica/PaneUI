@@ -1,5 +1,6 @@
 package io.github.frantica.paneui
 
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -119,6 +120,23 @@ public fun PaneListRow(
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    ListRow(label, modifier, detail, value, icon, enabled, onClick, trailing, end = if (onClick != null) { { Chevron() } } else null)
+}
+
+/** The body of a list row, with [end] in place of the chevron and [described] for more semantics. */
+@Composable
+internal fun ListRow(
+    label: String,
+    modifier: Modifier,
+    detail: String?,
+    value: String?,
+    icon: ImageVector?,
+    enabled: Boolean,
+    onClick: (() -> Unit)?,
+    trailing: (@Composable () -> Unit)?,
+    end: (@Composable () -> Unit)?,
+    described: SemanticsPropertyReceiver.() -> Unit = {},
+) {
     val colors = PaneTheme.colors
     val type = PaneTheme.type
     val interactions = remember { MutableInteractionSource() }
@@ -137,6 +155,7 @@ public fun PaneListRow(
             .fillMaxWidth()
             .then(action)
             .then(offered)
+            .semantics(properties = described)
             .drawBehind {
                 if (shade > 0f) drawRect(colors.well, alpha = shade)
                 // Rows sit flush in their group, so the focus ring goes inside the row.
@@ -163,7 +182,7 @@ public fun PaneListRow(
         }
         value?.let { BasicText(it, style = type.body.copy(color = colors.inkMuted), maxLines = 1) }
         trailing?.invoke()
-        if (onClick != null) Chevron()
+        end?.invoke()
     }
 }
 

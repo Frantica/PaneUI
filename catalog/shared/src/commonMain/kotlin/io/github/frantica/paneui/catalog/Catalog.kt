@@ -90,6 +90,7 @@ public fun Catalog() {
         val scope = rememberCoroutineScope()
         var sorting by rememberSaveable { mutableStateOf(false) }
         val screens = rememberScreensState()
+        val inputs = rememberInputsState()
         // The tab bar and toasts stay at the bottom of the screen when the keyboard opens, behind it.
         val bottom = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
         val top = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
@@ -127,11 +128,14 @@ public fun Catalog() {
                             Selectors()
                             Badges()
                             Pages()
+                            Banners()
+                            Avatars()
+                            Placeholders()
                             Progresses()
                             EmptyStates()
                             Springs()
                         }
-                        Page.Inputs -> InputsPage()
+                        Page.Inputs -> InputsPage(inputs)
                         Page.Screens -> ScreensPage(bar, toasts, screens, onOpenSheet = { sorting = true })
                         Page.Glass -> GlassPage(best, tier, onTier = { tier = it })
                     }
@@ -170,6 +174,7 @@ public fun Catalog() {
                     scope.launch { toasts.show("Showing quickest recipes first") }
                 },
             )
+            if (page == Page.Inputs) InputsOverlays(backdrop, inputs)
             if (page == Page.Screens) ScreensOverlays(backdrop, screens, toasts, onSort = { sorting = true })
         }
     }

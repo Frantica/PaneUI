@@ -33,6 +33,16 @@ class PaneTokensTest {
                 "accentInk on background" to (c.accentInk to c.background),
                 "ink on accentSoft, selected text" to (c.ink to c.accentSoft),
                 "onDanger on danger" to (c.onDanger to c.danger),
+                "dangerInk on background, an error message" to (c.dangerInk to c.background),
+                "dangerInk on field, an error label" to (c.dangerInk to c.field),
+                "dangerInk on well, an error label at rest" to (c.dangerInk to c.well),
+                "dangerInk on surface, a banner title" to (c.dangerInk to c.surface),
+                "warningInk on surface, a banner title" to (c.warningInk to c.surface),
+                "warningInk on background" to (c.warningInk to c.background),
+                "successInk on surface, a banner title" to (c.successInk to c.surface),
+                "successInk on background" to (c.successInk to c.background),
+                "accentInk on surface, a banner title" to (c.accentInk to c.surface),
+                "accentInk on accentSoft over surface, a soft button in a banner" to (c.accentInk to c.accentSoft),
             )
             for ((name, pair) in pairs) {
                 val ratio = contrastRatio(pair.first, pair.second)

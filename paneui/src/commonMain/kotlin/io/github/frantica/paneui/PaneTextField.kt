@@ -1,5 +1,18 @@
 package io.github.frantica.paneui
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Path
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Column
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -48,7 +61,7 @@ import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
 
 /**
- * One line of text the user types, such as a name or a search.
+ * Text the user types, such as a name, a password or a note.
  *
  * A [label] names the field and never goes away: it rests where the text goes, then moves up
  * above it once the field is focused or holds text. The [placeholder] is an example of what to
@@ -58,6 +71,13 @@ import io.github.frantica.paneui.tokens.PaneSpace
  * While typed in, the field lifts out of its groove and gets an accent outline. A disabled field
  * is only an outline, with no fill. While the field is focused and holds text, a button at its end
  * clears it.
+ *
+ * Under the field, [helper] says what to type, and [error] replaces it in red, with a red outline,
+ * when what was typed won't do; screen readers announce it. With [maxLength] a count sits at the
+ * end of that line and turns red past the limit, without cutting what was typed.
+ *
+ * A [secure] field hides what is typed behind dots, with a button that shows it. With [maxLines]
+ * above 1 the field grows with its text up to that many lines, then scrolls.
  *
  * It fills the width it is given. With a label it is a bar tall, without one a control tall.
  */
@@ -69,11 +89,17 @@ public fun PaneTextField(
     label: String? = null,
     placeholder: String = "",
     icon: ImageVector? = null,
+    helper: String? = null,
+    error: String? = null,
+    maxLength: Int? = null,
+    secure: Boolean = false,
+    maxLines: Int = 1,
     enabled: Boolean = true,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardOptions: KeyboardOptions = if (secure) SecureKeyboard else KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
+    require(maxLines >= 1) { "maxLines must be at least 1, but it is $maxLines" }
     val colors = PaneTheme.colors
     val type = PaneTheme.type
     val density = LocalDensity.current
@@ -84,12 +110,19 @@ public fun PaneTextField(
     val typing = enabled && focused
     val lift by animateFloatAsState(if (typing) 1f else 0f, PaneMotion.snap.spec())
     val raised by animateFloatAsState(if (focused || value.isNotEmpty()) 1f else 0f, PaneMotion.settle.spec())
+    val tooLong = maxLength != null && value.length > maxLength
+    val wrong = enabled && (error != null || tooLong)
+    // A problem turns the outline and label red, without a bounce.
+    val alarm by animateFloatAsState(if (wrong) 1f else 0f, PaneMotion.snap.spec())
+    var revealed by remember { mutableStateOf(false) }
+    val multiline = maxLines > 1
     val height = if (label != null) PaneSize.bar else PaneSize.control
     val radius = PaneRadius.capsule(height)
     // A control-tall field is centred in a full touch target.
     val slack = ((PaneSize.touch - height) / 2).coerceAtLeast(0.dp)
     val fill = lerp(colors.well, colors.field, lift)
-    val clearable = typing && value.isNotEmpty()
+    val clearable = typing && value.isNotEmpty() && !secure
+    val outline = lerp(colors.accentInk, colors.dangerInk, alarm)
     val selection = remember(colors) { TextSelectionColors(handleColor = colors.accent, backgroundColor = colors.accentSoft) }
     val hint = @Composable {
         BasicText(
@@ -99,84 +132,203 @@ public fun PaneTextField(
             overflow = TextOverflow.Ellipsis,
         )
     }
+    val labelLine = with(density) { type.smallLabel.lineHeight.toDp() }
+    val textLine = with(density) { type.body.lineHeight.toDp() }
 
-    CompositionLocalProvider(LocalTextSelectionColors provides selection) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier
-                .fillMaxWidth()
-                .height(height + slack * 2)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                },
-            enabled = enabled,
-            singleLine = true,
-            textStyle = type.body.copy(color = if (enabled) colors.ink else colors.inkMuted),
-            cursorBrush = SolidColor(colors.accent),
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            interactionSource = interactions,
-            decorationBox = { field ->
-                Box(Modifier.fillMaxSize()) {
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .padding(vertical = slack)
-                            .then(if (enabled) Modifier.paneSurface(fill, colors, radius, tier) else Modifier)
-                            .then(
-                                if (enabled) Modifier.fieldOutline(colors.accentInk, PaneSize.stroke, radius, lift)
-                                else Modifier.fieldOutline(colors.hairline, PaneSize.hairline, radius),
-                            ),
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(start = if (icon != null) PaneSpace.m else PaneSpace.l, end = if (clearable) 0.dp else PaneSpace.l),
-                        horizontalArrangement = Arrangement.spacedBy(PaneSpace.s),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        icon?.let { ControlIcon(it, colors.inkMuted) }
-                        if (label == null) {
-                            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                                if (value.isEmpty()) hint()
-                                field()
+    Column(modifier.fillMaxWidth()) {
+        CompositionLocalProvider(LocalTextSelectionColors provides selection) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (multiline) Modifier.heightIn(min = height + slack * 2) else Modifier.height(height + slack * 2))
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .semantics {
+                        when {
+                            error != null -> error(error)
+                            tooLong -> error("Too long: ${value.length} of $maxLength characters")
+                        }
+                    },
+                enabled = enabled,
+                singleLine = !multiline,
+                maxLines = maxLines,
+                textStyle = type.body.copy(color = if (enabled) colors.ink else colors.inkMuted),
+                cursorBrush = SolidColor(if (wrong) colors.dangerInk else colors.accent),
+                visualTransformation = if (secure && !revealed) PasswordVisualTransformation() else VisualTransformation.None,
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                interactionSource = interactions,
+                decorationBox = { field ->
+                    Box(if (multiline) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .padding(vertical = slack)
+                                .then(if (enabled) Modifier.paneSurface(fill, colors, radius, tier) else Modifier)
+                                .then(
+                                    if (enabled) Modifier.fieldOutline(outline, PaneSize.stroke, radius, maxOf(lift, alarm))
+                                    else Modifier.fieldOutline(colors.hairline, PaneSize.hairline, radius),
+                                ),
+                        )
+                        Row(
+                            modifier = Modifier
+                                .then(if (multiline) Modifier.fillMaxWidth().heightIn(min = height + slack * 2) else Modifier.fillMaxSize())
+                                .padding(start = if (icon != null) PaneSpace.m else PaneSpace.l, end = if (clearable || secure) 0.dp else PaneSpace.l),
+                            horizontalArrangement = Arrangement.spacedBy(PaneSpace.s),
+                            verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
+                        ) {
+                            // On a field of several lines, the icon and buttons stay beside the first line.
+                            val besideFirstLine = if (multiline) Modifier.padding(top = slack + (height - PaneSize.touch) / 2) else Modifier
+                            icon?.let {
+                                Box(
+                                    if (multiline) Modifier.padding(top = slack + (height - PaneSize.icon) / 2) else Modifier,
+                                ) { ControlIcon(it, colors.inkMuted) }
                             }
-                        } else {
-                            val labelLine = with(density) { type.smallLabel.lineHeight.toDp() }
-                            val textLine = with(density) { type.body.lineHeight.toDp() }
-                            // Raised, the label and the text sit together in the middle of the field.
-                            val top = (height - labelLine - textLine) / 2
-                            val rest = (height - textLine) / 2
-                            val shrink = type.smallLabel.fontSize.value / type.body.fontSize.value
-                            Box(Modifier.weight(1f).fillMaxHeight()) {
-                                BasicText(
-                                    text = label,
-                                    style = type.body.copy(color = if (enabled) lerp(colors.inkMuted, colors.accentInk, lift) else colors.inkMuted),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier
-                                        .padding(top = rest)
-                                        .graphicsLayer {
-                                            transformOrigin = TransformOrigin(0f, 0f)
-                                            val s = 1f - (1f - shrink) * raised
-                                            scaleX = s
-                                            scaleY = s
-                                            translationY = -(rest - top).toPx() * raised
-                                        },
-                                )
-                                Box(Modifier.padding(top = top + labelLine)) {
-                                    if (value.isEmpty() && focused) hint()
+                            if (label == null) {
+                                val rest = (height - textLine) / 2
+                                Box(
+                                    Modifier
+                                        .weight(1f)
+                                        .then(if (multiline) Modifier.padding(vertical = slack + rest) else Modifier),
+                                    contentAlignment = Alignment.CenterStart,
+                                ) {
+                                    if (value.isEmpty()) hint()
                                     field()
                                 }
+                            } else {
+                                // Raised, the label and the text sit together in the middle of the field.
+                                val top = (height - labelLine - textLine) / 2
+                                val rest = (height - textLine) / 2
+                                val shrink = type.smallLabel.fontSize.value / type.body.fontSize.value
+                                val resting = if (enabled) lerp(colors.inkMuted, colors.accentInk, lift) else colors.inkMuted
+                                Box(Modifier.weight(1f).then(if (multiline) Modifier.padding(vertical = slack) else Modifier.fillMaxHeight())) {
+                                    BasicText(
+                                        text = label,
+                                        style = type.body.copy(color = lerp(resting, colors.dangerInk, alarm)),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier
+                                            .padding(top = rest)
+                                            .graphicsLayer {
+                                                transformOrigin = TransformOrigin(0f, 0f)
+                                                val s = 1f - (1f - shrink) * raised
+                                                scaleX = s
+                                                scaleY = s
+                                                translationY = -(rest - top).toPx() * raised
+                                            },
+                                    )
+                                    Box(Modifier.padding(top = top + labelLine, bottom = if (multiline) top else 0.dp)) {
+                                        if (value.isEmpty() && focused) hint()
+                                        field()
+                                    }
+                                }
+                            }
+                            when {
+                                secure -> Box(besideFirstLine) { RevealButton(revealed, enabled) { revealed = !revealed } }
+                                clearable -> Box(besideFirstLine) { ClearButton(onClick = { onValueChange("") }, under = fill) }
                             }
                         }
-                        if (clearable) ClearButton(onClick = { onValueChange("") }, under = fill)
                     }
-                }
-            },
+                },
+            )
+        }
+        SupportLine(
+            message = error ?: helper,
+            warn = error != null,
+            count = maxLength?.let { "${value.length}/$it" },
+            over = tooLong,
+            enabled = enabled,
         )
+    }
+}
+
+/** The keyboard a [PaneTextField] that is secure starts with: a password keyboard that doesn't learn or correct. */
+private val SecureKeyboard = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
+
+/**
+ * The line under a field: its helper or error [message] and its character [count]. It grows in
+ * when it gets something to say and keeps its last words while it shrinks away.
+ */
+@Composable
+internal fun SupportLine(message: String?, warn: Boolean, count: String?, over: Boolean, enabled: Boolean) {
+    val colors = PaneTheme.colors
+    val type = PaneTheme.type
+    val speaks = message != null || count != null
+    val shown by animateFloatAsState(if (speaks) 1f else 0f, PaneMotion.snap.spec())
+    val tint by animateFloatAsState(if (warn && enabled) 1f else 0f, PaneMotion.snap.spec())
+    var last by remember { mutableStateOf(message) }
+    if (message != null) last = message
+    if (shown <= 0f && !speaks) return
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val height = (placeable.height * shown).roundToInt()
+                layout(placeable.width, height) { placeable.placeWithLayer(0, 0) { alpha = shown } }
+            }
+            .padding(start = PaneSpace.l, end = PaneSpace.l, top = PaneSpace.xs),
+        horizontalArrangement = Arrangement.spacedBy(PaneSpace.m),
+    ) {
+        BasicText(
+            text = (message ?: last).orEmpty(),
+            style = type.caption.copy(color = lerp(colors.inkMuted, colors.dangerInk, tint)),
+            modifier = Modifier.weight(1f),
+        )
+        if (count != null) {
+            BasicText(
+                text = count,
+                style = type.caption.copy(color = if (over && enabled) colors.dangerInk else colors.inkMuted, fontFeatureSettings = "tnum"),
+                // The field already says how long it is; the count is for the eye.
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+        }
+    }
+}
+
+/** A full touch target at the end of a secure field: an eye that shows the text, crossed out to hide it again. */
+@Composable
+private fun RevealButton(revealed: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val colors = PaneTheme.colors
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectPressAsState()
+    val focused by interactions.collectIsFocusedAsState()
+    // The line across the eye draws away as the text is shown, and back as it is hidden.
+    val crossed by animateFloatAsState(if (revealed) 0f else 1f, PaneMotion.snap.spec())
+    val ink = when {
+        !enabled -> colors.inkMuted
+        pressed -> colors.ink
+        else -> colors.inkMuted
+    }
+    Box(
+        modifier = Modifier
+            .size(PaneSize.touch)
+            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = if (revealed) "Hide password" else "Show password" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(PaneSize.icon).focusRing(focused, colors.accentInk, PaneSize.icon / 2)) {
+            val w = size.width
+            val h = size.height
+            val stroke = Stroke(w / 11, cap = StrokeCap.Round)
+            val eye = Path().apply {
+                moveTo(w * 0.06f, h * 0.5f)
+                quadraticTo(w * 0.5f, h * 0.02f, w * 0.94f, h * 0.5f)
+                quadraticTo(w * 0.5f, h * 0.98f, w * 0.06f, h * 0.5f)
+                close()
+            }
+            drawPath(eye, ink, style = stroke)
+            drawCircle(ink, radius = w * 0.14f, center = center)
+            if (crossed > 0f) {
+                val from = Offset(w * 0.14f, h * 0.1f)
+                val to = Offset(w * 0.86f, h * 0.9f)
+                drawLine(ink, from, from + (to - from) * crossed.coerceIn(0f, 1f), w / 11, StrokeCap.Round)
+            }
+        }
     }
 }
 

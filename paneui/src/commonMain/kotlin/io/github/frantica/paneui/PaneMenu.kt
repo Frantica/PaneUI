@@ -1,5 +1,6 @@
 package io.github.frantica.paneui
 
+import kotlin.math.roundToInt
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -69,6 +70,8 @@ public class PaneAnchor internal constructor() {
     internal var bounds: Rect? by mutableStateOf(null)
     /** Which of several marked places last opened the menu, when they share one anchor. */
     internal var owner: Any? = null
+    /** Set by a select field, whose menu is as wide as the field. */
+    internal var widen: Boolean = false
 }
 
 @Composable
@@ -96,7 +99,7 @@ public fun PaneMenu(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val dismiss by rememberUpdatedState(onDismiss)
-    Floating(visible, onDismiss, anchor, backdrop, tier, PaneSize.menu, PaneSpace.xs, modifier) {
+    Floating(visible, onDismiss, anchor, backdrop, tier, PaneSize.menu, PaneSpace.xs, modifier, widenToAnchor = anchor.widen) {
         CompositionLocalProvider(LocalMenuClose provides { dismiss() }) { content() }
     }
 }
@@ -171,10 +174,10 @@ public fun PanePopover(
     tier: PaneGlassTier = PaneTheme.tier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Floating(visible, onDismiss, anchor, backdrop, tier, 0.dp, PaneSpace.l, modifier, content)
+    Floating(visible, onDismiss, anchor, backdrop, tier, 0.dp, PaneSpace.l, modifier, content = content)
 }
 
-private val LocalMenuClose = staticCompositionLocalOf<() -> Unit> { {} }
+internal val LocalMenuClose = staticCompositionLocalOf<() -> Unit> { {} }
 
 @Composable
 private fun Floating(
@@ -186,6 +189,8 @@ private fun Floating(
     minWidth: Dp,
     padding: Dp,
     modifier: Modifier,
+    // A menu is never narrower than what it opens from, such as a select field.
+    widenToAnchor: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = PaneTheme.colors
@@ -237,10 +242,10 @@ private fun Floating(
                 right = constraints.maxWidth - insets.getRight(this, layoutDirection) - margin,
                 bottom = constraints.maxHeight - insets.getBottom(this) - margin,
             )
-            val widest = minOf(area.width, PaneSize.alert.roundToPx()).coerceAtLeast(0)
+            val widest = (if (widenToAnchor) area.width else minOf(area.width, PaneSize.alert.roundToPx())).coerceAtLeast(0)
             val surface = measurables.first().measure(
                 Constraints(
-                    minWidth = minOf(minWidth.roundToPx(), widest),
+                    minWidth = minOf(maxOf(minWidth.roundToPx(), if (widenToAnchor) bounds.width.roundToInt() else 0), widest),
                     maxWidth = widest,
                     maxHeight = area.height.coerceAtLeast(0),
                 ),

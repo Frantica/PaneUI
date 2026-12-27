@@ -14,7 +14,7 @@ import io.github.frantica.paneui.tokens.PaneType
 import io.github.frantica.paneui.tokens.paneColors
 import io.github.frantica.paneui.tokens.paneType
 
-private val LocalPaneColors = staticCompositionLocalOf<PaneColors> { error("Wrap your app in PaneTheme { }") }
+internal val LocalPaneColors = staticCompositionLocalOf<PaneColors> { error("Wrap your app in PaneTheme { }") }
 private val LocalPaneType = staticCompositionLocalOf<PaneType> { error("Wrap your app in PaneTheme { }") }
 
 private val LocalPaneTier = staticCompositionLocalOf { PaneGlassTier.Matte }
