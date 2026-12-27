@@ -67,6 +67,8 @@ import io.github.frantica.paneui.tokens.paneCorner
 @Stable
 public class PaneAnchor internal constructor() {
     internal var bounds: Rect? by mutableStateOf(null)
+    /** Which of several marked places last opened the menu, when they share one anchor. */
+    internal var owner: Any? = null
 }
 
 @Composable

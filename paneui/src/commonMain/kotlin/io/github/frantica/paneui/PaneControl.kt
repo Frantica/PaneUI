@@ -47,6 +47,9 @@ import io.github.frantica.paneui.tokens.paneCorner
 /** How far a pressed control shrinks under the finger. */
 internal const val PressScale: Float = 0.97f
 
+/** How far a small mark, such as a checkbox, shrinks under the finger, so the press shows on a small part. */
+internal const val MarkPressScale: Float = 0.85f
+
 /** Grows the space around a small control to a full touch target. Put it after the click handler. */
 internal fun Modifier.touchTarget(): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
@@ -127,7 +130,13 @@ internal fun ControlIcon(icon: ImageVector, tint: Color) {
  * both; stretched with `fillMaxWidth()`, the control moves to the end and a long label wraps.
  */
 @Composable
-internal fun LabelRow(label: String, enabled: Boolean, modifier: Modifier, control: @Composable () -> Unit) {
+internal fun LabelRow(
+    label: String,
+    enabled: Boolean,
+    modifier: Modifier,
+    leading: Boolean = false,
+    control: @Composable () -> Unit,
+) {
     val colors = PaneTheme.colors
     Layout(
         contents = listOf(
@@ -144,8 +153,10 @@ internal fun LabelRow(label: String, enabled: Boolean, modifier: Modifier, contr
         val width = natural.coerceIn(constraints.minWidth, max(constraints.minWidth, constraints.maxWidth))
         val height = maxOf(text.height, end.height, PaneSize.touch.roundToPx(), constraints.minHeight)
         layout(width, height) {
-            text.placeRelative(0, (height - text.height) / 2)
-            end.placeRelative(width - end.width, (height - end.height) / 2)
+            // A leading control, such as a checkbox, comes first and its label follows it.
+            val textX = if (leading) end.width + gap else 0
+            text.placeRelative(textX, (height - text.height) / 2)
+            end.placeRelative(if (leading) 0 else width - end.width, (height - end.height) / 2)
         }
     }
 }

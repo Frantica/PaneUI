@@ -41,6 +41,18 @@ public object PaneSize {
     /** The knob of a switch or slider at rest. A switch track is this plus [PaneSpace.xs] on each side. */
     public val thumb: Dp = 24.dp
 
+    /** A checkbox or radio button mark. Its row stays a full touch target tall. */
+    public val check: Dp = 24.dp
+
+    /** The line of a check or dash inside a [check]. */
+    public val checkStroke: Dp = 2.5.dp
+
+    /** One action revealed beside a swiped row, before the row is pulled further. */
+    public val swipeAction: Dp = 72.dp
+
+    /** The current page's dot in a page indicator, stretched into a capsule; the others are [dot]. */
+    public val pageDot: Dp = 20.dp
+
     /** The width of a switch track. */
     public val switchWidth: Dp = 52.dp
 
@@ -81,6 +93,9 @@ public object PaneSize {
 public object PaneRadius {
     public val container: Dp = 32.dp
     public val sheet: Dp = 40.dp
+
+    /** A checkbox: a small square softened like a pane, a third of [PaneSize.check]. */
+    public val mark: Dp = 8.dp
 
     /** A grouped list: rows on one surface. */
     public val group: Dp = 24.dp

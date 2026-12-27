@@ -2,6 +2,10 @@ package io.github.frantica.paneui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -18,16 +22,25 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,14 +66,24 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-/** One choice in a [PaneSegmented] or [PaneTabBar]. */
+/**
+ * One choice in a [PaneSegmented] or [PaneTabBar]. A [badge] count, or a [dot] for something new
+ * without a count, sits on the [icon], such as unread messages on a tab.
+ */
 @Immutable
-public data class PaneOption(val label: String, val icon: ImageVector? = null)
+public data class PaneOption(
+    val label: String,
+    val icon: ImageVector? = null,
+    val badge: Int = 0,
+    val dot: Boolean = false,
+)
 
 /**
- * Picks one of a few short [options], such as list, grid or map. Use two to five.
+ * Picks one of a few short [options], such as list, grid or map. Two to five fit best.
  *
- * It is as wide as its labels. Pass `Modifier.fillMaxWidth()` to stretch it.
+ * It is as wide as its labels. Pass `Modifier.fillMaxWidth()` to stretch it. When more options
+ * than fit are given, their padding shrinks a little, then the row scrolls sideways, fading at
+ * the edge that has more, and keeps the chosen option in view.
  */
 @Composable
 public fun PaneSegmented(
@@ -90,6 +113,7 @@ public fun PaneSegmented(
         cellPadding = PaneSpace.l,
         equal = false,
         stacked = false,
+        scrolls = true,
     )
 }
 
@@ -119,6 +143,7 @@ public fun PaneTabBar(
         cellPadding = PaneSpace.xl,
         equal = true,
         stacked = true,
+        scrolls = false,
     )
 }
 
@@ -178,6 +203,7 @@ private fun Selector(
     cellPadding: Dp,
     equal: Boolean,
     stacked: Boolean,
+    scrolls: Boolean,
 ) {
     require(selected in options.indices) { "selected is $selected but there are ${options.size} options" }
     val colors = PaneTheme.colors
@@ -185,6 +211,23 @@ private fun Selector(
     val slack = (PaneSize.touch - height).coerceAtLeast(0.dp) / 2
     val track = remember { Track(selected) }
     LaunchedEffect(selected) { track.moveTo(selected.toFloat()) }
+
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val fadePx = with(LocalDensity.current) { PaneSpace.xl.toPx() }
+    val scroll = remember { StripScroll() }
+    val scrollable = rememberScrollableState { delta ->
+        val old = scroll.offset
+        scroll.offset = (old - delta).coerceIn(0f, scroll.overflow.toFloat())
+        old - scroll.offset
+    }
+    val bringIntoView: suspend (Int) -> Unit = { index ->
+        val edges = track.edges
+        if (scroll.overflow > 0 && scroll.placed && index + 1 <= edges.lastIndex) {
+            val target = revealOffset(scroll.offset, edges[index], edges[index + 1], scroll.viewport, fadePx, scroll.overflow)
+            scrollable.animateScrollBy(scroll.offset - target, PaneMotion.glide.spec())
+        }
+    }
+    LaunchedEffect(selected) { bringIntoView(selected) }
 
     val interactions = remember(options.size) { List(options.size) { MutableInteractionSource() } }
     val held by interactions[selected].collectPressAsState()
@@ -201,6 +244,8 @@ private fun Selector(
         options.forEachIndexed { index, option ->
             val source = interactions[index]
             val focused by source.collectIsFocusedAsState()
+            // A cell reached with the keyboard scrolls into view.
+            LaunchedEffect(focused) { if (focused) bringIntoView(index) }
             val pressed by source.collectPressAsState()
             val scale by animateFloatAsState(if (pressed && index != selected) 0.94f else 1f, PaneMotion.snap.spec())
             CellContent(
@@ -236,31 +281,105 @@ private fun Selector(
         }
     }
 
-    Layout(
-        contents = listOf({ Box(surface) }, cells, { ThumbPath(track, thumb) }),
-        // Its own layer, so a moving thumb does not redraw the page around it.
-        modifier = modifier.height(height + slack * 2).graphicsLayer().selectableGroup(),
-    ) { (surfaceSlot, cellSlots, thumbSlot), constraints ->
-        val fullHeight = constraints.maxHeight
-        val top = slack.roundToPx()
-        val visible = fullHeight - 2 * top
-        val widths = cellWidths(
-            natural = cellSlots.map { max(it.maxIntrinsicWidth(fullHeight), PaneSize.touch.roundToPx()) },
-            least = constraints.minWidth,
-            most = constraints.maxWidth,
-            equal = equal,
-        )
-        val edges = widths.runningFold(0, Int::plus)
-        if (track.edges != edges) track.edges = edges
-        val placed = cellSlots.mapIndexed { i, cell -> cell.measure(Constraints.fixed(widths[i], fullHeight)) }
-        val base = surfaceSlot.first().measure(Constraints.fixed(edges.last(), visible))
-        val path = thumbSlot.first().measure(Constraints.fixed(edges.last(), visible))
-        layout(edges.last(), fullHeight) {
-            base.placeRelative(0, top)
-            placed.forEachIndexed { i, cell -> cell.placeRelative(edges[i], 0) }
-            path.placeRelative(0, top)
+    // The cells and thumb slide together inside the still track when they need more room than it has.
+    val strip = @Composable {
+        Layout(
+            contents = listOf(cells, { ThumbPath(track, thumb) }),
+            modifier = Modifier
+                .scrollable(scrollable, Orientation.Horizontal, enabled = scrolls, reverseDirection = rtl)
+                .graphicsLayer {
+                    val over = scroll.overflow > 0
+                    clip = over
+                    compositingStrategy = if (over) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+                }
+                .drawWithContent {
+                    drawContent()
+                    val over = scroll.overflow
+                    if (over > 0) {
+                        // Each edge fades as far as there is more to see past it.
+                        val behind = (scroll.offset / fadePx).coerceIn(0f, 1f)
+                        val ahead = ((over - scroll.offset) / fadePx).coerceIn(0f, 1f)
+                        val (left, right) = if (rtl) ahead to behind else behind to ahead
+                        val f = (fadePx / size.width).coerceAtMost(0.5f)
+                        drawRect(
+                            Brush.horizontalGradient(
+                                0f to Color.Black.copy(alpha = 1f - left),
+                                f to Color.Black,
+                                1f - f to Color.Black,
+                                1f to Color.Black.copy(alpha = 1f - right),
+                            ),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                },
+        ) { (cellSlots, thumbSlot), constraints ->
+            val fullHeight = constraints.maxHeight
+            val top = slack.roundToPx()
+            val visible = fullHeight - 2 * top
+            val widths = cellWidths(
+                natural = cellSlots.map { max(it.maxIntrinsicWidth(fullHeight), PaneSize.touch.roundToPx()) },
+                least = constraints.minWidth,
+                most = constraints.maxWidth,
+                equal = equal,
+                give = if (scrolls) ((cellPadding - PaneSpace.s) * 2).roundToPx() else null,
+            )
+            val edges = widths.runningFold(0, Int::plus)
+            if (track.edges != edges) track.edges = edges
+            val content = edges.last()
+            val viewport = content.coerceIn(constraints.minWidth, max(constraints.minWidth, constraints.maxWidth))
+            val over = content - viewport
+            if (scroll.overflow != over) scroll.overflow = over
+            scroll.viewport = viewport
+            if (!scroll.placed) {
+                // The chosen option starts in view, without a scroll on the first frame.
+                scroll.offset = revealOffset(0f, edges[selected], edges[selected + 1], viewport, fadePx, over)
+                scroll.placed = true
+            }
+            val placed = cellSlots.mapIndexed { i, cell -> cell.measure(Constraints.fixed(widths[i], fullHeight)) }
+            val path = thumbSlot.first().measure(Constraints.fixed(content, visible))
+            layout(viewport, fullHeight) {
+                val x = scroll.offset.coerceIn(0f, over.toFloat()).roundToInt()
+                placed.forEachIndexed { i, cell -> cell.placeRelative(edges[i] - x, 0) }
+                path.placeRelative(-x, top)
+            }
         }
     }
+
+    Layout(
+        contents = listOf({ Box(surface) }, strip),
+        // Its own layer, so a moving thumb does not redraw the page around it.
+        modifier = modifier.height(height + slack * 2).graphicsLayer().selectableGroup(),
+    ) { (surfaceSlot, stripSlot), constraints ->
+        val top = slack.roundToPx()
+        val row = stripSlot.first().measure(constraints)
+        val base = surfaceSlot.first().measure(Constraints.fixed(row.width, constraints.maxHeight - 2 * top))
+        layout(row.width, constraints.maxHeight) {
+            base.placeRelative(0, top)
+            row.placeRelative(0, 0)
+        }
+    }
+}
+
+/** How far a crowded row is scrolled, and how much wider its cells are than the track. */
+@Stable
+private class StripScroll {
+    var offset by mutableFloatStateOf(0f)
+    var overflow by mutableIntStateOf(0)
+    var viewport = 0
+    var placed = false
+}
+
+/**
+ * The scroll that shows the cell from [left] to [right] inside a [viewport] at [offset], with
+ * [margin] to spare so it is clear of the fading edge, and no further than [overflow] allows.
+ */
+internal fun revealOffset(offset: Float, left: Int, right: Int, viewport: Int, margin: Float, overflow: Int): Float {
+    val target = when {
+        left - margin < offset -> left - margin
+        right + margin > offset + viewport -> right + margin - viewport
+        else -> offset
+    }
+    return target.coerceIn(0f, overflow.toFloat())
 }
 
 /** Moves the [thumb] along the [track]. Only this is measured while it slides, not the labels below. */
@@ -308,22 +427,33 @@ private fun CellContent(option: PaneOption, color: Color, stacked: Boolean, modi
     }
     if (above) {
         Column(modifier, Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            ControlIcon(icon, color)
+            OptionIcon(option, icon, color)
             label()
         }
     } else {
         Row(modifier, Arrangement.spacedBy(PaneSpace.s, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-            icon?.let { ControlIcon(it, color) }
+            icon?.let { OptionIcon(option, it, color) }
             label()
         }
+    }
+}
+
+/** The option's icon, with its badge on it when it has one. */
+@Composable
+private fun OptionIcon(option: PaneOption, icon: ImageVector, color: Color) {
+    if (option.badge > 0 || option.dot) {
+        PaneBadgeBox(option.badge, dot = option.dot) { ControlIcon(icon, color) }
+    } else {
+        ControlIcon(icon, color)
     }
 }
 
 /**
  * How wide each cell is, for a row between [least] and [most] wide. Cells keep their [natural]
  * width unless [equal] is set, and share spare room so that they are equal when every label fits.
+ * With [give], a crowded cell loses no more than that, and the row grows wider than [most] to scroll.
  */
-internal fun cellWidths(natural: List<Int>, least: Int, most: Int, equal: Boolean): List<Int> {
+internal fun cellWidths(natural: List<Int>, least: Int, most: Int, equal: Boolean, give: Int? = null): List<Int> {
     val total = natural.sum()
     val even = natural.max() * natural.size
     val room = (if (equal) even else total).coerceIn(least, max(least, most))
@@ -332,8 +462,14 @@ internal fun cellWidths(natural: List<Int>, least: Int, most: Int, equal: Boolea
         // Crowded: every cell gives up the same amount of padding, so a long label keeps the same
         // room on its sides as a short one instead of touching the thumb.
         room < total && !equal -> {
-            val cut = natural.zip(share(total - room, natural.size), Int::minus)
-            if (cut.all { it > 0 }) cut else share(room, natural.size)
+            val cuts = share(total - room, natural.size)
+            val cut = natural.zip(cuts, Int::minus)
+            when {
+                // A row that may scroll gives up at most [give] a cell, then runs past the track.
+                give != null && cuts.any { it > give } -> natural.map { it - give }
+                cut.all { it > 0 } -> cut
+                else -> share(room, natural.size)
+            }
         }
         else -> share(room, natural.size)
     }

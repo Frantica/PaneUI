@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.BasicText
@@ -60,7 +60,8 @@ import kotlinx.datetime.LocalTime
  * the middle band is the choice. It is reported through [onSelect] once the wheel comes to rest,
  * and tapping a row turns the wheel to it.
  *
- * It is as wide as its longest item. [label] names it for screen readers, such as "Servings".
+ * It is as wide as its longest item. [label] names it for screen readers, such as "Servings". A [cyclic]
+ * wheel turns round and round, so the first item follows the last.
  */
 @Composable
 public fun PaneWheel(
@@ -70,24 +71,26 @@ public fun PaneWheel(
     modifier: Modifier = Modifier,
     label: String? = null,
     enabled: Boolean = true,
+    cyclic: Boolean = false,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
     WheelFrame(modifier, enabled, tier) {
-        WheelColumn(items, selected, onSelect, enabled, label)
+        WheelColumn(items, selected, onSelect, enabled, label, cyclic)
     }
 }
 
 /**
  * Picks a time of day on wheels: hours and minutes, with a morning and afternoon wheel when
  * [use24Hour] is false. [minuteStep] thins the minutes, such as 5 for 0, 5, 10 and on; a time
- * between steps shows the step before it.
+ * between steps shows the step before it. The clock follows the phone's setting unless [use24Hour] is given.
+ * Hours and minutes turn round, so 59 is followed by 00.
  */
 @Composable
 public fun PaneTimePicker(
     time: LocalTime,
     onTimeChange: (LocalTime) -> Unit,
     modifier: Modifier = Modifier,
-    use24Hour: Boolean = true,
+    use24Hour: Boolean = localUses24HourClock(),
     minuteStep: Int = 1,
     enabled: Boolean = true,
     tier: PaneGlassTier = PaneTheme.tier,
@@ -106,6 +109,7 @@ public fun PaneTimePicker(
                 onSelect = { change(LocalTime(wheelHour(it, now.hour, use24Hour), now.minute)) },
                 enabled = enabled,
                 label = "Hour",
+                cyclic = true,
             )
             BasicText(":", style = PaneTheme.type.headline.copy(color = if (enabled) colors.ink else colors.inkMuted))
             WheelColumn(
@@ -114,6 +118,7 @@ public fun PaneTimePicker(
                 onSelect = { change(LocalTime(now.hour, it * minuteStep)) },
                 enabled = enabled,
                 label = "Minute",
+                cyclic = true,
             )
             if (!use24Hour) {
                 WheelColumn(
@@ -164,15 +169,26 @@ internal fun WheelFrame(modifier: Modifier, enabled: Boolean, tier: PaneGlassTie
 }
 
 @Composable
-internal fun WheelColumn(items: List<String>, selected: Int, onSelect: (Int) -> Unit, enabled: Boolean, label: String?) {
+internal fun WheelColumn(
+    items: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    enabled: Boolean,
+    label: String?,
+    cyclic: Boolean = false,
+) {
     require(items.isNotEmpty()) { "A wheel needs at least one item" }
+    // A cyclic wheel repeats its items many times and starts in the middle, so it turns round and
+    // round: after 23 comes 00 again.
+    val size = items.size
+    val count = if (cyclic) size * WheelLaps else size
     val colors = PaneTheme.colors
     val style = PaneTheme.type.headline
     val density = LocalDensity.current
     val row = PaneSize.touch
     val rowPx = with(density) { row.toPx() }
     val start = selected.coerceIn(items.indices)
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = start)
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = if (cyclic) WheelLaps / 2 * size + start else start)
     val scope = rememberCoroutineScope()
     val pick by rememberUpdatedState(onSelect)
     val current by rememberUpdatedState(start)
@@ -181,7 +197,7 @@ internal fun WheelColumn(items: List<String>, selected: Int, onSelect: (Int) -> 
         val widest = items.maxOf { measurer.measure(it, style).size.width }
         with(density) { widest.toDp() } + PaneSpace.l * 2
     }
-    val centred by remember(state) { derivedStateOf { wheelCentre(state, rowPx, items.size) } }
+    val centred by remember(state) { derivedStateOf { wheelCentre(state, rowPx, count) } }
     val haptics = LocalHapticFeedback.current
 
     // A light tick for every row that passes the middle, like the detents of a real dial.
@@ -194,13 +210,14 @@ internal fun WheelColumn(items: List<String>, selected: Int, onSelect: (Int) -> 
     // Reports the choice once the wheel rests, not on every row it passes.
     LaunchedEffect(state) {
         snapshotFlow { state.isScrollInProgress }.filter { !it }.collect {
-            val at = wheelCentre(state, rowPx, items.size)
+            val at = wheelCentre(state, rowPx, count) % size
             if (at != current) pick(at)
         }
     }
     // A choice made elsewhere turns the wheel to it.
     LaunchedEffect(start) {
-        if (!state.isScrollInProgress && wheelCentre(state, rowPx, items.size) != start) state.animateScrollToItem(start)
+        val at = wheelCentre(state, rowPx, count)
+        if (!state.isScrollInProgress && at % size != start) state.animateScrollToItem(if (cyclic) nearestLap(at, start, size) else start)
     }
 
     LazyColumn(
@@ -216,7 +233,8 @@ internal fun WheelColumn(items: List<String>, selected: Int, onSelect: (Int) -> 
         flingBehavior = rememberSnapFlingBehavior(state, SnapPosition.Center),
         userScrollEnabled = enabled,
     ) {
-        itemsIndexed(items) { index, item ->
+        items(count) { index ->
+            val item = items[index % size]
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -254,6 +272,15 @@ private fun wheelCentre(state: LazyListState, rowPx: Float, count: Int): Int =
 
 internal fun wheelIndex(first: Int, offset: Float, rowPx: Float, count: Int): Int =
     (first + if (rowPx > 0f) (offset / rowPx).roundToInt() else 0).coerceIn(0, count - 1)
+
+/** The row of a cyclic wheel nearest [centre] that shows item [target] of [size]. */
+internal fun nearestLap(centre: Int, target: Int, size: Int): Int {
+    val base = centre - centre.mod(size) + target
+    return listOf(base - size, base, base + size).minBy { kotlin.math.abs(it - centre) }
+}
+
+/** How many times a cyclic wheel repeats its items: enough that nobody turns it to an end. */
+private const val WheelLaps: Int = 1000
 
 /** How many rows [index] sits from the middle band, below it positive. */
 private fun wheelDistance(state: LazyListState, index: Int, rowPx: Float): Float {

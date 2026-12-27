@@ -51,6 +51,11 @@ import io.github.frantica.paneui.PaneTopBar
 import io.github.frantica.paneui.PaneTopBarState
 import io.github.frantica.paneui.glass.PaneBackdrop
 import io.github.frantica.paneui.paneAnchor
+import io.github.frantica.paneui.paneContextMenu
+import io.github.frantica.paneui.PaneSwipeAction
+import io.github.frantica.paneui.PaneSwipeBox
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import io.github.frantica.paneui.rememberPaneAnchor
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
@@ -60,7 +65,10 @@ import kotlin.math.roundToInt
 
 /** What is open on the Screens page: search, the More menu, the delete alert, the offline popover. */
 @Stable
-internal class ScreensState(val more: PaneAnchor, val offline: PaneAnchor) {
+internal class ScreensState(val more: PaneAnchor, val offline: PaneAnchor, val recipe: PaneAnchor) {
+    val saved = mutableStateListOf("Margherita", "Tomato soup", "Lemon tart")
+    var holding by mutableStateOf(false)
+    var held by mutableStateOf("")
     var searching by mutableStateOf(false)
     var query by mutableStateOf("")
     var menu by mutableStateOf(false)
@@ -80,7 +88,8 @@ internal class ScreensState(val more: PaneAnchor, val offline: PaneAnchor) {
 internal fun rememberScreensState(): ScreensState {
     val more = rememberPaneAnchor()
     val offline = rememberPaneAnchor()
-    return remember { ScreensState(more, offline) }
+    val recipe = rememberPaneAnchor()
+    return remember { ScreensState(more, offline, recipe) }
 }
 
 /** Every setting by name, for search. */
@@ -116,6 +125,27 @@ internal fun ScreensPage(bar: PaneTopBarState, toasts: PaneToastState, state: Sc
             }
         }
         return
+    }
+    PaneListSection(title = "Saved recipes", footer = "Swipe a recipe for quick actions, or hold it for more.") {
+        state.saved.forEach { name ->
+            key(name) {
+                PaneSwipeBox(
+                    endActions = listOf(
+                        PaneSwipeAction("Delete", { state.saved.remove(name); scope.launch { toasts.show("$name deleted") } }, Icons.trash, destructive = true),
+                        PaneSwipeAction("Share", { scope.launch { toasts.show("Sharing isn't part of this demo") } }, Icons.share),
+                    ),
+                    startActions = listOf(
+                        PaneSwipeAction("Favourite", { scope.launch { toasts.show("$name is a favourite") } }, Icons.heart),
+                    ),
+                ) {
+                    PaneListRow(
+                        name,
+                        Modifier.paneContextMenu(state.recipe, { state.held = name; state.holding = true }),
+                        onClick = { scope.launch { toasts.show("$name opened") } },
+                    )
+                }
+            }
+        }
     }
     PaneListSection(title = "Account") {
         PaneListRow("Name", value = "Alex Rivera")
@@ -243,6 +273,12 @@ internal fun ScreensOverlays(backdrop: PaneBackdrop, state: ScreensState, toasts
         PaneMenuItem("Share list", { scope.launch { toasts.show("Sharing isn't part of this demo") } }, icon = Icons.share)
         PaneMenuItem("Export as PDF", {}, enabled = false)
         PaneMenuItem("Delete all recipes", { state.deleting = true }, icon = Icons.trash)
+    }
+    PaneMenu(visible = state.holding, onDismiss = { state.holding = false }, anchor = state.recipe, backdrop = backdrop) {
+        val name = state.held
+        PaneMenuItem("Rename", { scope.launch { toasts.show("Renaming isn't part of this demo") } })
+        PaneMenuItem("Share recipe", { scope.launch { toasts.show("Sharing isn't part of this demo") } }, icon = Icons.share)
+        PaneMenuItem("Delete recipe", { state.saved.remove(name); scope.launch { toasts.show("$name deleted") } }, icon = Icons.trash)
     }
     PanePopover(visible = state.explaining, onDismiss = { state.explaining = false }, anchor = state.offline, backdrop = backdrop) {
         BasicText(

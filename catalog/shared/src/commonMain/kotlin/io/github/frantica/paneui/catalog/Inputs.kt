@@ -3,6 +3,12 @@ package io.github.frantica.paneui.catalog
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import io.github.frantica.paneui.PaneChip
+import io.github.frantica.paneui.PaneChipFlow
+import io.github.frantica.paneui.PaneInputChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -25,6 +31,10 @@ import io.github.frantica.paneui.PaneSlider
 import io.github.frantica.paneui.PaneStepper
 import io.github.frantica.paneui.PaneDatePicker
 import io.github.frantica.paneui.PaneSwitch
+import io.github.frantica.paneui.PaneCheckbox
+import io.github.frantica.paneui.PaneRadioButton
+import io.github.frantica.paneui.PaneRadioGroup
+import androidx.compose.ui.state.ToggleableState
 import io.github.frantica.paneui.PaneTimePicker
 import io.github.frantica.paneui.PaneWheel
 import kotlinx.datetime.LocalDate
@@ -35,7 +45,7 @@ import io.github.frantica.paneui.tokens.PaneSpace
 import kotlin.math.roundToInt
 
 private enum class Input(val label: String) {
-    Switch("Switch"), Slider("Slider"), TextField("Text field"), Stepper("Stepper"), Pickers("Pickers"),
+    Toggles("Toggles"), Slider("Slider"), TextField("Text field"), Stepper("Stepper"), Pickers("Pickers"),
 }
 
 /** One page per input, picked with a segmented control. */
@@ -45,7 +55,7 @@ internal fun InputsPage() {
     BasicText("Inputs", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
     PaneSegmented(Input.entries.map { PaneOption(it.label) }, shown, { shown = it }, Modifier.fillMaxWidth())
     when (Input.entries[shown]) {
-        Input.Switch -> Switches()
+        Input.Toggles -> Toggles()
         Input.Slider -> Sliders()
         Input.TextField -> TextFields()
         Input.Stepper -> Steppers()
@@ -54,7 +64,7 @@ internal fun InputsPage() {
 }
 
 @Composable
-private fun Switches() {
+private fun Toggles() {
     var previews by remember { mutableStateOf(true) }
     var mobileData by remember { mutableStateOf(false) }
     var dark by remember { mutableStateOf(false) }
@@ -69,6 +79,45 @@ private fun Switches() {
     Note("Disabled")
     PaneSwitch(true, {}, Modifier.fillMaxWidth(), label = "Backups, managed by your organisation", enabled = false)
     PaneSwitch(false, {}, Modifier.fillMaxWidth(), label = "Location history", enabled = false)
+    Checkboxes()
+    Radios()
+    Chips()
+}
+
+@Composable
+private fun Checkboxes() {
+    val toppings = listOf("Basil", "Chilli flakes", "Parmesan")
+    var chosen by remember { mutableStateOf(setOf("Basil")) }
+    var reminders by remember { mutableStateOf(true) }
+    Section("Checkbox")
+    Note("Choose any number. The first row picks all of them.")
+    val all = when (chosen.size) {
+        0 -> ToggleableState.Off
+        toppings.size -> ToggleableState.On
+        else -> ToggleableState.Indeterminate
+    }
+    PaneCheckbox(all, { chosen = if (all == ToggleableState.On) emptySet() else toppings.toSet() }, Modifier.fillMaxWidth(), label = "All toppings")
+    toppings.forEach { topping ->
+        PaneCheckbox(topping in chosen, { chosen = if (it) chosen + topping else chosen - topping }, Modifier.fillMaxWidth(), label = topping)
+    }
+    Note("Without a label")
+    PaneCheckbox(reminders, { reminders = it }, Modifier.semantics { contentDescription = "Reminders" })
+    Note("Disabled")
+    PaneCheckbox(true, {}, Modifier.fillMaxWidth(), label = "Salt, always added", enabled = false)
+    PaneCheckbox(false, {}, Modifier.fillMaxWidth(), label = "Truffle, out of stock", enabled = false)
+}
+
+@Composable
+private fun Radios() {
+    var crust by remember { mutableIntStateOf(0) }
+    var oven by remember { mutableStateOf(true) }
+    Section("Radio")
+    Note("Choose one. Each row is as wide as the widest.")
+    PaneRadioGroup(listOf("Thin crust", "Deep pan", "Stuffed crust"), crust, { crust = it })
+    Note("On their own, and disabled")
+    PaneRadioButton(oven, { oven = true }, Modifier.fillMaxWidth(), label = "Bake in the oven")
+    PaneRadioButton(!oven, { oven = false }, Modifier.fillMaxWidth(), label = "Cook on the grill")
+    PaneRadioButton(false, {}, Modifier.fillMaxWidth(), label = "Wood fire, coming soon", enabled = false)
 }
 
 @Composable
@@ -151,4 +200,35 @@ private fun Pickers() {
     Section("Date")
     Note(day?.let { "Cooking on ${it.day} ${it.month.name.lowercase().replaceFirstChar(Char::uppercase)}" } ?: "Pick a day to cook. Swipe for other months.")
     PaneDatePicker(day, { day = it })
+}
+
+@Composable
+private fun Chips() {
+    val filters = listOf("Vegetarian", "Gluten free", "Under 30 minutes", "Spicy", "Kid friendly")
+    var on by remember { mutableStateOf(setOf("Vegetarian")) }
+    val ingredients = remember { mutableStateListOf("Tomato", "Garlic", "Basil") }
+    var typed by remember { mutableStateOf("") }
+    val add = {
+        val item = typed.trim().replaceFirstChar { it.uppercase() }
+        if (item.isNotEmpty() && item !in ingredients) ingredients += item
+        typed = ""
+    }
+    Section("Chips")
+    Note(if (on.isEmpty()) "Filters: none, showing every recipe" else "Filters: ${on.joinToString()}")
+    PaneChipFlow(Modifier.fillMaxWidth()) {
+        filters.forEach { filter -> PaneChip(filter, filter in on, { on = if (it) on + filter else on - filter }) }
+        PaneChip("Dairy free", false, {}, enabled = false)
+    }
+    Note("Ingredients. Add one below, or tap a cross to remove it.")
+    PaneChipFlow(Modifier.fillMaxWidth()) {
+        ingredients.forEach { item -> key(item) { PaneInputChip(item, { ingredients.remove(item) }) } }
+    }
+    PaneTextField(
+        typed,
+        { typed = it },
+        Modifier.fillMaxWidth(),
+        label = "Add an ingredient",
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { add() }),
+    )
 }

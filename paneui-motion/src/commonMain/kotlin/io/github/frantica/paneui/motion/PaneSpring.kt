@@ -50,6 +50,9 @@ public object PaneMotion {
      */
     public const val pressHoldMillis: Long = 150L
 
+    /** A finger rests this long before a hold starts to show, so a tap or the start of a scroll does not. */
+    public const val holdStartMillis: Long = 100L
+
     /** How long a toast stays when nobody touches it. */
     public const val toastMillis: Long = 4000L
 

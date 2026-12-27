@@ -12,6 +12,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.github.frantica.paneui.PaneBadge
+import io.github.frantica.paneui.PanePageIndicator
+import io.github.frantica.paneui.glass.PaneGlassTier
+import io.github.frantica.paneui.glass.paneSurface
+import io.github.frantica.paneui.tokens.PaneRadius
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import io.github.frantica.paneui.PaneBadgeBox
 import io.github.frantica.paneui.PaneButton
 import io.github.frantica.paneui.PaneButtonSize
@@ -81,5 +91,41 @@ internal fun EmptyStates() {
     } else {
         Note("$saved saved")
         PaneButton("Clear saved recipes", { saved = 0 }, size = PaneButtonSize.Small)
+    }
+}
+
+private val Tips = listOf(
+    "Swipe a recipe" to "Delete or share it without opening it.",
+    "Hold a recipe" to "Rename, share or delete it from a menu.",
+    "Pull to refresh" to "Settings check for updates when you pull the page down.",
+    "Pick a day" to "Tap the month to jump to any month and year.",
+)
+
+@Composable
+internal fun ColumnScope.Pages() {
+    val colors = PaneTheme.colors
+    val pager = rememberPagerState { Tips.size }
+    var step by remember { mutableIntStateOf(0) }
+    Section("Page indicator")
+    Note("Swipe the tips, or tap either side of the dots")
+    HorizontalPager(pager, Modifier.fillMaxWidth(), pageSpacing = PaneSpace.m) { page ->
+        val (title, body) = Tips[page]
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .paneSurface(colors.raised, colors, PaneRadius.container, PaneGlassTier.Matte)
+                .padding(PaneSpace.xl),
+            verticalArrangement = Arrangement.spacedBy(PaneSpace.xs),
+        ) {
+            BasicText(title, style = PaneTheme.type.headline.copy(color = colors.ink))
+            BasicText(body, style = PaneTheme.type.body.copy(color = colors.inkMuted), minLines = 2)
+        }
+    }
+    PanePageIndicator(pager, Modifier.align(Alignment.CenterHorizontally))
+    Note("Steps you move yourself: step ${step + 1} of 5")
+    Row(horizontalArrangement = Arrangement.spacedBy(PaneSpace.s), verticalAlignment = Alignment.CenterVertically) {
+        PaneButton("Back", { step-- }, size = PaneButtonSize.Small, enabled = step > 0)
+        PanePageIndicator(5, step, onPageChange = { step = it })
+        PaneButton("Next", { step++ }, size = PaneButtonSize.Small, enabled = step < 4)
     }
 }

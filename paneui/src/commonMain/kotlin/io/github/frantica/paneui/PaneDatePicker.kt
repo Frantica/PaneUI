@@ -71,7 +71,8 @@ import kotlinx.datetime.todayIn
  *
  * Today sits on a soft accent disc, and the chosen day on the accent's glass. Days before [min] or
  * after [max] can't be picked; without them the calendar reaches a hundred years either way of
- * today. Weeks start on [firstDayOfWeek]. [monthName] and [dayName] give the words, in English
+ * today. Weeks start on [firstDayOfWeek], as the phone's region has it. [monthName] and [dayName] give
+ * the words, in the phone's language
  * unless you pass your own.
  *
  * It fills the width it is given, a seventh of it for each day.
@@ -84,9 +85,9 @@ public fun PaneDatePicker(
     modifier: Modifier = Modifier,
     min: LocalDate? = null,
     max: LocalDate? = null,
-    firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
-    monthName: (Month) -> String = ::englishMonth,
-    dayName: (DayOfWeek) -> String = ::englishDay,
+    firstDayOfWeek: DayOfWeek = localFirstDayOfWeek(),
+    monthName: (Month) -> String = ::localMonthName,
+    dayName: (DayOfWeek) -> String = ::localDayName,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
     val colors = PaneTheme.colors
@@ -207,7 +208,7 @@ private fun MonthAndYear(
     Box(modifier, contentAlignment = Alignment.Center) {
         WheelFrame(Modifier, enabled = true, tier = tier) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                WheelColumn(months, shown.month.number - 1, { onPick(shown.year * 12 + it) }, enabled = true, label = "Month")
+                WheelColumn(months, shown.month.number - 1, { onPick(shown.year * 12 + it) }, enabled = true, label = "Month", cyclic = true)
                 WheelColumn(years, shown.year - firstYear, { onPick((firstYear + it) * 12 + shown.month.number - 1) }, enabled = true, label = "Year")
             }
         }

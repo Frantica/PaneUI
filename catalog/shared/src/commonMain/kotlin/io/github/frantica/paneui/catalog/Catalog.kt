@@ -72,7 +72,7 @@ private val springs = listOf(
 private enum class Page(val option: PaneOption) {
     Components(PaneOption("Components", Icons.components)),
     Inputs(PaneOption("Inputs", Icons.inputs)),
-    Screens(PaneOption("Screens", Icons.screens)),
+    Screens(PaneOption("Screens", Icons.screens, badge = 3)),
     Glass(PaneOption("Glass", Icons.glass)),
 }
 
@@ -126,6 +126,7 @@ public fun Catalog() {
                             Buttons()
                             Selectors()
                             Badges()
+                            Pages()
                             Progresses()
                             EmptyStates()
                             Springs()
@@ -208,6 +209,7 @@ private fun Buttons() {
 private fun Selectors() {
     var view by remember { mutableIntStateOf(0) }
     var range by remember { mutableIntStateOf(1) }
+    var cuisine by remember { mutableIntStateOf(5) }
     Section("Segmented control")
     Note("As wide as its labels")
     PaneSegmented(
@@ -217,6 +219,13 @@ private fun Selectors() {
     )
     Note("Stretched to fill")
     PaneSegmented(listOf("Day", "Week", "Month").map { PaneOption(it) }, range, { range = it }, Modifier.fillMaxWidth())
+    Note("Too many to fit: it scrolls and keeps the choice in view")
+    PaneSegmented(
+        listOf("Italian", "Mexican", "Japanese", "Indian", "Thai", "French", "Greek", "Korean").map { PaneOption(it) },
+        cuisine,
+        { cuisine = it },
+        Modifier.fillMaxWidth(),
+    )
     Note("Disabled")
     PaneSegmented(listOf(PaneOption("Public"), PaneOption("Private")), 0, {}, enabled = false)
 }

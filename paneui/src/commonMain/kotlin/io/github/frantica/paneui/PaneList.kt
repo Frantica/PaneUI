@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -129,10 +130,13 @@ public fun PaneListRow(
     } else {
         Modifier.semantics(mergeDescendants = true) {}
     }
+    val swipeActions = LocalSwipeActions.current
+    val offered = if (swipeActions.isEmpty()) Modifier else Modifier.semantics { customActions = swipeActions }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .then(action)
+            .then(offered)
             .drawBehind {
                 if (shade > 0f) drawRect(colors.well, alpha = shade)
                 // Rows sit flush in their group, so the focus ring goes inside the row.

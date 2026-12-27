@@ -40,4 +40,23 @@ class CellWidthsTest {
     fun crowdedEqualCellsStayEqual() {
         assertEquals(listOf(50, 50, 50), cellWidths(labels, least = 0, most = 150, equal = true))
     }
+
+    @Test
+    fun aRowThatMayScrollGivesUpOnlySomePaddingThenRunsPast() {
+        val widths = cellWidths(List(8) { 100 }, 600, 600, equal = false, give = 20)
+        assertEquals(List(8) { 80 }, widths)
+    }
+
+    @Test
+    fun aRowThatMayScrollStillSqueezesWhenALittleIsEnough() {
+        assertEquals(List(4) { 95 }, cellWidths(List(4) { 100 }, 380, 380, equal = false, give = 20))
+    }
+
+    @Test
+    fun revealingACellPastTheEndScrollsJustEnough() {
+        assertEquals(330f, revealOffset(0f, left = 500, right = 600, viewport = 300, margin = 30f, overflow = 500))
+        assertEquals(70f, revealOffset(330f, left = 100, right = 200, viewport = 300, margin = 30f, overflow = 500))
+        assertEquals(330f, revealOffset(330f, left = 400, right = 500, viewport = 300, margin = 30f, overflow = 500))
+        assertEquals(0f, revealOffset(100f, left = 0, right = 100, viewport = 300, margin = 30f, overflow = 500))
+    }
 }
