@@ -57,7 +57,7 @@ commonMain.dependencies {
 }
 ```
 
-It needs Compose Multiplatform 1.12 and Android 7 (API 24) or newer. It depends on Compose Foundation only, not Material.
+It needs Compose Multiplatform 1.12 and Android 7 (API 24) or newer. It is tested on Android 10, 12, 13 and 16; Android 7 to 9 are supported and checked by lint, but not yet tested on a device. It depends on Compose Foundation only, not Material.
 
 ## Example
 

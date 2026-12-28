@@ -36,3 +36,4 @@ The first release, for Android. iOS compiles and runs, with glass drawn as a pla
 
 - Large text, right-to-left layouts, screen readers and keyboard on every component.
 - The public API is recorded and checked; `@PaneInternalApi` marks what may change.
+- Supports Android 7 (API 24) and up; tested on Android 10, 12, 13 and 16. Android 7 to 9 are not yet tested on a device.
