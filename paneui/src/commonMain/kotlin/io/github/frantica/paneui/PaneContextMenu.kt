@@ -149,7 +149,7 @@ private class ContextMenuNode(
         currentValueOf(LocalHapticFeedback).performHapticFeedback(HapticFeedbackType.LongPress)
         onOpen()
         // The item comes back up as its menu grows out of it.
-        coroutineScope.launch { sink.animateTo(1f, PaneMotion.emerge.spec()) }
+        coroutineScope.launch { sink.animateTo(1f, PaneMotion.emerge.paced(currentValueOf(LocalPaneReducedMotion)).spec()) }
     }
 
     override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {

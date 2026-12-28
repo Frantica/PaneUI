@@ -465,6 +465,8 @@ private fun OptionIcon(option: PaneOption, icon: ImageVector, color: Color) {
 /**
  * How wide each cell is, for a row between [least] and [most] wide. Cells keep their [natural]
  * width unless [equal] is set, and share spare room so that they are equal when every label fits.
+ * Crowded, equal or not, every cell gives up the same padding, so each label keeps the same room
+ * on its sides: four tabs with one long label don't squeeze that one against the thumb.
  * With [give], a crowded cell loses no more than that, and the row grows wider than [most] to scroll.
  */
 internal fun cellWidths(natural: List<Int>, least: Int, most: Int, equal: Boolean, give: Int? = null): List<Int> {
@@ -475,7 +477,7 @@ internal fun cellWidths(natural: List<Int>, least: Int, most: Int, equal: Boolea
         room in total until even -> natural.zip(share(room - total, natural.size), Int::plus)
         // Crowded: every cell gives up the same amount of padding, so a long label keeps the same
         // room on its sides as a short one instead of touching the thumb.
-        room < total && !equal -> {
+        room < total -> {
             val cuts = share(total - room, natural.size)
             val cut = natural.zip(cuts, Int::minus)
             when {

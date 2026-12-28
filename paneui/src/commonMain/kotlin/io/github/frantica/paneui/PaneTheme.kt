@@ -5,10 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import io.github.frantica.paneui.glass.PaneGlassTier
 import io.github.frantica.paneui.glass.rememberPaneGlassTier
+import io.github.frantica.paneui.motion.PaneSpring
 import io.github.frantica.paneui.tokens.PaneAccent
 import io.github.frantica.paneui.tokens.PaneColors
 import io.github.frantica.paneui.tokens.PaneType
@@ -20,10 +22,18 @@ private val LocalPaneType = staticCompositionLocalOf<PaneType> { error("Wrap you
 
 private val LocalPaneTier = staticCompositionLocalOf { PaneGlassTier.Matte }
 
+internal val LocalPaneReducedMotion = staticCompositionLocalOf { false }
+
+/** [this] spring, or the same without overshoot when the person asked for less motion. */
+internal fun PaneSpring.paced(reduced: Boolean): PaneSpring = if (reduced) calm() else this
+
 /**
  * Gives every PaneUI component its colours, type and material. [accent] is your brand colour and
  * has no default. Components use the best glass the device can draw. Pass [PaneGlassTier.Matte]
  * as the [tier] for an app without glass.
+ *
+ * [reducedMotion] follows the system's setting for less motion: nothing bounces, and a waiting
+ * placeholder stays still.
  */
 @Composable
 public fun PaneTheme(
@@ -31,6 +41,7 @@ public fun PaneTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     type: PaneType = remember { paneType() },
     tier: PaneGlassTier = rememberPaneGlassTier(),
+    reducedMotion: Boolean = rememberPaneReducedMotion(),
     content: @Composable () -> Unit,
 ) {
     val colors = remember(accent, darkTheme) { paneColors(accent, darkTheme) }
@@ -38,6 +49,7 @@ public fun PaneTheme(
         LocalPaneColors provides colors,
         LocalPaneType provides type,
         LocalPaneTier provides tier,
+        LocalPaneReducedMotion provides reducedMotion,
         content = content,
     )
 }
@@ -52,13 +64,18 @@ public fun PaneTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     type: PaneType = remember { paneType() },
     tier: PaneGlassTier = rememberPaneGlassTier(),
+    reducedMotion: Boolean = rememberPaneReducedMotion(),
     content: @Composable () -> Unit,
 ) {
-    PaneTheme(accent.color(darkTheme), darkTheme, type, tier, content)
+    PaneTheme(accent.color(darkTheme), darkTheme, type, tier, reducedMotion, content)
 }
 
 /** The current theme values. */
 public object PaneTheme {
+    /** True when the person asked for less motion; see [PaneTheme]'s reducedMotion. */
+    public val reducedMotion: Boolean
+        @Composable @ReadOnlyComposable get() = LocalPaneReducedMotion.current
+
     public val colors: PaneColors
         @Composable @ReadOnlyComposable get() = LocalPaneColors.current
 

@@ -85,13 +85,14 @@ public fun PaneSheet(
     val shown = { dragAt ?: progress.value }
     val dismiss by rememberUpdatedState(onDismiss)
 
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     LaunchedEffect(visible, releases) {
         val target = if (visible) 1f else 0f
         // Opening and a let-go drag overshoot; closing settles.
         val spring = when {
             !visible -> PaneMotion.glide
-            releases > 0 -> PaneMotion.liquid
-            else -> PaneMotion.emerge
+            releases > 0 -> PaneMotion.liquid.paced(reduced)
+            else -> PaneMotion.emerge.paced(reduced)
         }
         if (progress.value != target) progress.animateTo(target, spring.spec())
     }

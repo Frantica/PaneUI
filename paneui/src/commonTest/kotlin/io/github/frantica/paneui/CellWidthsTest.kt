@@ -37,8 +37,14 @@ class CellWidthsTest {
     }
 
     @Test
-    fun crowdedEqualCellsStayEqual() {
-        assertEquals(listOf(50, 50, 50), cellWidths(labels, least = 0, most = 150, equal = true))
+    fun crowdedEqualCellsGiveUpTheSamePadding() {
+        // Equal widths would leave the long label 50 of its 100; each cell gives up 30 instead.
+        assertEquals(listOf(30, 70, 50), cellWidths(labels, least = 0, most = 150, equal = true))
+    }
+
+    @Test
+    fun equalCellsTooCrowdedForAnyPaddingShareTheRow() {
+        assertEquals(listOf(20, 20, 20), cellWidths(labels, least = 0, most = 60, equal = true))
     }
 
     @Test

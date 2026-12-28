@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -79,6 +80,7 @@ public fun PaneToastHost(
     modifier: Modifier = Modifier,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     val colors = PaneTheme.colors
     val scope = rememberCoroutineScope()
     // The toast on screen, kept while it leaves.
@@ -125,7 +127,7 @@ public fun PaneToastHost(
                         toast.result.complete(false)
                     } else {
                         // Let go after a drag, so it springs back with a little give.
-                        pull.animateTo(0f, PaneMotion.liquid.spec())
+                        pull.animateTo(0f, PaneMotion.liquid.paced(reduced).spec())
                     }
                 },
             )

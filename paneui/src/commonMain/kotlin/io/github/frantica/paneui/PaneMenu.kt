@@ -207,10 +207,11 @@ private fun Floating(
     val colors = PaneTheme.colors
     val progress = remember { Animatable(if (visible) 1f else 0f) }
     val dismiss by rememberUpdatedState(onDismiss)
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     LaunchedEffect(visible) {
         val target = if (visible) 1f else 0f
         // It grows out of its anchor with a little overshoot, and goes without one.
-        val spring = if (visible) PaneMotion.emerge else PaneMotion.snap
+        val spring = if (visible) PaneMotion.emerge.paced(reduced) else PaneMotion.snap
         if (progress.value != target) progress.animateTo(target, spring.spec())
     }
     val present by remember { derivedStateOf { progress.value > 0f } }

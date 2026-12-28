@@ -23,6 +23,12 @@ public data class PaneSpring(val response: Float, val damping: Float) {
             return omega * omega
         }
 
+    /**
+     * The same spring without overshoot, for people who ask their system for less motion: it
+     * still moves, so they can follow where things go, but nothing bounces.
+     */
+    public fun calm(): PaneSpring = if (damping >= 1f) this else copy(damping = 1f)
+
     public fun <T> spec(visibilityThreshold: T? = null): SpringSpec<T> =
         spring(dampingRatio = damping, stiffness = stiffness, visibilityThreshold = visibilityThreshold)
 }
@@ -58,6 +64,10 @@ public object PaneMotion {
 
     /** One turn of a spinner, and one sweep of a progress bar that can't tell how far it is. */
     public const val spinMillis: Int = 1000
+
+    /** How long a glint takes to cross the screen, and how long it rests before the next. */
+    public const val glintMillis: Long = 1400L
+    public const val glintRestMillis: Long = 1600L
 
     /** Holding a stepper button waits this long before it starts to repeat. */
     public const val repeatDelayMillis: Long = 400L

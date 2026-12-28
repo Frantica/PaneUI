@@ -73,8 +73,9 @@ public fun PanePullRefresh(
     val settled = remember { Animatable(if (refreshing) hold else 0f) }
     val shown = { if (pulling) pullDistance(raw, threshold) else settled.value }
 
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     LaunchedEffect(refreshing) {
-        if (!pulling) settled.animateTo(if (refreshing) hold else 0f, (if (refreshing) PaneMotion.liquid else PaneMotion.snap).spec())
+        if (!pulling) settled.animateTo(if (refreshing) hold else 0f, (if (refreshing) PaneMotion.liquid.paced(reduced) else PaneMotion.snap).spec())
     }
 
     val connection = remember(threshold, hold) {
@@ -107,7 +108,7 @@ public fun PanePullRefresh(
                 raw = 0f
                 if (fire) refresh()
                 // A let-go pull springs to its rest with a little overshoot, since the user dragged it.
-                scope.launch { settled.animateTo(if (fire || busy) hold else 0f, PaneMotion.liquid.spec()) }
+                scope.launch { settled.animateTo(if (fire || busy) hold else 0f, PaneMotion.liquid.paced(reduced).spec()) }
                 return available
             }
         }

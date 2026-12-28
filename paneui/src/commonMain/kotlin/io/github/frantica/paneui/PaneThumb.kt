@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -42,7 +44,8 @@ private const val LensClear = 0.85f
  * The spring a thumb settles with. Only a thumb the finger has [thrown] overshoots; everything
  * else settles without bounce.
  */
-internal fun settleSpring(thrown: Boolean): PaneSpring = if (thrown) PaneMotion.liquid else PaneMotion.snap
+internal fun settleSpring(thrown: Boolean, reduced: Boolean = false): PaneSpring =
+    if (thrown) PaneMotion.liquid.paced(reduced) else PaneMotion.snap
 
 /** True from the start of a drag until the next press, so a released thumb knows it was thrown. */
 @Composable
@@ -63,7 +66,8 @@ internal fun InteractionSource.collectThrownAsState(): State<Boolean> {
 @Composable
 internal fun rememberGrow(held: Boolean, thrown: State<Boolean>): Animatable<Float, AnimationVector1D> {
     val grow = remember { Animatable(0f) }
-    LaunchedEffect(held) { grow.animateTo(if (held) 1f else 0f, settleSpring(thrown.value && !held).spec()) }
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
+    LaunchedEffect(held) { grow.animateTo(if (held) 1f else 0f, settleSpring(thrown.value && !held, reduced).spec()) }
     return grow
 }
 

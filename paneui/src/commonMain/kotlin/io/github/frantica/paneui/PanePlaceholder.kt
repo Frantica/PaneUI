@@ -8,12 +8,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlin.math.hypot
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.SemanticsModifierNode
 import androidx.compose.ui.node.currentValueOf
@@ -25,18 +40,26 @@ import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import io.github.frantica.paneui.motion.PaneMotion
+import io.github.frantica.paneui.tokens.PaneGlint
 import io.github.frantica.paneui.tokens.PaneRadius
+import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.paneCorner
 import kotlinx.coroutines.launch
 
 /**
  * Stands in for content that is still loading, such as a recipe's title or picture: while
- * [visible], the element is drawn as a still shape in the groove's colour, the size and place of
- * what will come, with [radius] corners. When it turns false the shape fades into the content.
+ * [visible], the element is drawn as a pane of frosted glass the size and place of what will come,
+ * with [radius] corners and a lit top edge.
  *
- * Nothing moves while it waits; a spinner or progress bar elsewhere can say that something is
- * happening. While shown, what is under it is hidden from screen readers; give a [description] such
- * as "Loading recipe" to one placeholder of a group, so it is said once.
+ * While it waits, a glint of light crosses it now and then, two streaks like a reflection on glass, measured on the screen rather than on
+ * each shape, so a group of placeholders lights up together like one sheet of glass. The first
+ * glint waits [PaneMotion.glintRestMillis], so nothing moves on first render. When [visible] turns
+ * false, the frost clears from the middle outward and the content shows through.
+ *
+ * With reduced motion ([PaneTheme.reducedMotion]) there is no glint, and the content fades in.
+ *
+ * While shown, what is under it is hidden from screen readers; give a [description] such as
+ * "Loading recipe" to one placeholder of a group, so it is said once.
  */
 public fun Modifier.panePlaceholder(
     visible: Boolean,
@@ -103,21 +126,67 @@ private class PlaceholderNode(
     private var visible: Boolean,
     private var radius: Dp,
     private var description: String?,
-) : Modifier.Node(), DrawModifierNode, SemanticsModifierNode, CompositionLocalConsumerModifierNode {
+) : Modifier.Node(), DrawModifierNode, SemanticsModifierNode, CompositionLocalConsumerModifierNode,
+    GlobalPositionAwareModifierNode {
     // It starts as it is asked to: nothing fades on first render.
     private val cover = Animatable(if (visible) 1f else 0f)
     private val paint = Paint()
 
+    // Where this shape sits on the screen, so every placeholder's glint is one band of light.
+    private var origin = Offset.Zero
+    private var screen = Offset.Zero
+    private var glintJob: Job? = null
+    private var now = 0L
+    private var since = -1L
+
+    override fun onAttach() {
+        startGlint()
+    }
+
+    override fun onDetach() {
+        glintJob = null
+    }
+
     fun update(visible: Boolean, radius: Dp, description: String?) {
         if (visible != this.visible) {
             this.visible = visible
-            // The content takes the shape's place without a bounce.
-            coroutineScope.launch { cover.animateTo(if (visible) 1f else 0f, PaneMotion.snap.spec()) }
+            // Clearing settles without a bounce: the content takes the shape's place.
+            coroutineScope.launch { cover.animateTo(if (visible) 1f else 0f, PaneMotion.settle.spec()) }
+            if (visible) startGlint()
         }
         this.radius = radius
         this.description = description
         invalidateSemantics()
         invalidateDraw()
+    }
+
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        origin = coordinates.positionInRoot()
+        val root = coordinates.findRootCoordinates().size
+        screen = Offset(root.width.toFloat(), root.height.toFloat())
+    }
+
+    /** Redraws while a glint crosses and sleeps through the rest between glints. */
+    private fun startGlint() {
+        if (!isAttached || glintJob?.isActive == true) return
+        since = -1L
+        glintJob = coroutineScope.launch {
+            val period = PaneMotion.glintMillis + PaneMotion.glintRestMillis
+            while (isActive && visible) {
+                if (currentValueOf(LocalPaneReducedMotion)) {
+                    delay(period)
+                    continue
+                }
+                withInfiniteAnimationFrameMillis { t ->
+                    if (since < 0) since = t
+                    now = t
+                }
+                invalidateDraw()
+                // Every placeholder shares the frame clock, so they cross in step.
+                val phase = now % period
+                if (phase >= PaneMotion.glintMillis) delay(period - phase)
+            }
+        }
     }
 
     override val shouldClearDescendantSemantics: Boolean get() = visible
@@ -128,8 +197,11 @@ private class PlaceholderNode(
 
     override fun ContentDrawScope.draw() {
         val shape = cover.value.coerceIn(0f, 1f)
+        val reduced = currentValueOf(LocalPaneReducedMotion)
+        val colors = currentValueOf(LocalPaneColors)
         if (shape < 1f) {
-            if (shape <= 0f) {
+            if (!reduced || shape <= 0f) {
+                // The frost clears over content that is already there.
                 drawContent()
             } else {
                 paint.alpha = 1f - shape
@@ -140,9 +212,71 @@ private class PlaceholderNode(
                 }
             }
         }
-        if (shape > 0f) {
-            val colors = currentValueOf(LocalPaneColors)
-            drawPath(paneCorner(radius.toPx(), size).path(size), colors.well, alpha = shape)
+        if (shape <= 0f) return
+        val outline = paneCorner(radius.toPx(), size).path(size)
+        if (reduced || shape >= 1f) {
+            drawPath(outline, colors.well, alpha = if (reduced) shape else 1f)
+        } else {
+            drawPath(outline, frostClearing(shape, colors.well))
         }
+        clipPath(outline) {
+            // A lit top edge, as on PaneUI's glass.
+            val lit = Brush.verticalGradient(0f to colors.glint, 0.5f to Color.Transparent, endY = size.height)
+            drawPath(outline, lit, alpha = shape, style = Stroke(PaneSize.hairline.toPx() * 2))
+            if (!reduced) drawGlint(colors.glint, shape)
+        }
+    }
+
+    /** The well, with a clear hole that grows from the middle as [shape] falls to 0. */
+    private fun DrawScope.frostClearing(shape: Float, well: Color): Brush {
+        val soft = PaneGlint.clearEdge.toPx()
+        val reach = hypot(size.width, size.height) / 2 + soft
+        val hole = (1f - shape) * reach
+        val inner = ((hole - soft) / reach).coerceIn(0f, 1f)
+        val outer = (hole / reach).coerceIn(inner, 1f)
+        return Brush.radialGradient(
+            0f to Color.Transparent,
+            inner to Color.Transparent,
+            outer to well,
+            1f to well,
+            center = Offset(size.width / 2, size.height / 2),
+            radius = reach,
+        )
+    }
+
+    /** The band of light where it crosses this shape, if it is crossing now. */
+    private fun DrawScope.drawGlint(glint: Color, shape: Float) {
+        if (since < 0 || now - since < PaneMotion.glintRestMillis) return
+        val period = PaneMotion.glintMillis + PaneMotion.glintRestMillis
+        val phase = now % period
+        if (phase >= PaneMotion.glintMillis) return
+        val t = phase / PaneMotion.glintMillis.toFloat()
+        val eased = t * t * (3f - 2f * t)
+        val k = PaneGlint.slope
+        val band = PaneGlint.band.toPx()
+        // Along the band's direction (1, k), measured on the screen.
+        val centre = -band + eased * (screen.x + k * screen.y + band * 2)
+        val here = origin.x + k * origin.y
+        val unit = 1f + k * k
+        val from = (centre - band - here) / unit
+        val to = (centre + band - here) / unit
+        // Light on glass shows as two streaks, a wide one and a thin one, in a faint halo: the
+        // mark of a reflection, not the soft band of a shimmer.
+        val halo = glint.copy(alpha = glint.alpha * 0.18f)
+        val brush = Brush.linearGradient(
+            0f to Color.Transparent,
+            0.30f to halo,
+            0.36f to glint,
+            0.44f to glint,
+            0.50f to halo,
+            0.56f to halo,
+            0.585f to glint,
+            0.615f to halo,
+            0.70f to halo,
+            1f to Color.Transparent,
+            start = Offset(from, from * k),
+            end = Offset(to, to * k),
+        )
+        drawRect(brush, alpha = shape)
     }
 }

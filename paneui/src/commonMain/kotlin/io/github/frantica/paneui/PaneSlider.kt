@@ -84,9 +84,10 @@ public fun PaneSlider(
     var dragAt by remember { mutableStateOf<Float?>(null) }
     var flung by remember { mutableStateOf(false) }
     var releases by remember { mutableIntStateOf(0) }
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     LaunchedEffect(fraction, releases) {
         if (dragAt != null) return@LaunchedEffect
-        val spring = settleSpring(flung)
+        val spring = settleSpring(flung, reduced)
         flung = false
         if (position.value != fraction || position.isRunning) position.animateTo(fraction, spring.spec())
     }

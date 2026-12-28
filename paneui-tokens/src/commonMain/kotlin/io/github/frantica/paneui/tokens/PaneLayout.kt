@@ -150,6 +150,19 @@ public object PaneScrollEdge {
     public val reach: Dp = 24.dp
 }
 
+/**
+ * The glint that crosses waiting placeholders, as light crosses a sheet of glass you tilt. It is
+ * measured on the screen, not on each shape, so a group of placeholders lights up as one pane.
+ */
+public object PaneGlint {
+    /** How wide the band of light is. */
+    public val band: Dp = 96.dp
+    /** How far the band leans: it moves this much down for every step across. */
+    public const val slope: Float = 0.35f
+    /** How soft the edge of the frost is as it clears from the middle of a placeholder. */
+    public val clearEdge: Dp = 24.dp
+}
+
 /** The shadow under a small raised part, such as the thumb of a selector. */
 public object PaneLift {
     public val blur: Dp = 10.dp

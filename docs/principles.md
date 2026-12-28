@@ -112,7 +112,9 @@ A rule here is binding for every component. A component that can't keep one says
 
 - All motion is a spring from `PaneMotion`, so it can be interrupted and keeps its speed.
 - Overshoot only for things the user drags or opens. A change of state settles without bounce.
-- Nothing animates on first render. Nothing loops forever except an indeterminate spinner.
+- Nothing animates on first render. Only waiting loops: an indeterminate spinner, and the glint that crosses a placeholder and rests between crossings.
+- When the system asks for less motion, nothing bounces and placeholders stay still. `PaneTheme` reads the setting, and `reducedMotion` can turn it on for one app.
+- Something arriving takes the place of what stood in for it: a placeholder's frost clears from the middle outward, over the content already there.
 
 **Checked by:** frame timing on a 120 Hz phone, and review on a phone.
 

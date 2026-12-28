@@ -69,9 +69,10 @@ public fun PaneSwitch(
     var flung by remember { mutableStateOf(false) }
     var releases by remember { mutableIntStateOf(0) }
     // A release restarts this too, so a thumb let go halfway returns even if the value is unchanged.
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     LaunchedEffect(checked, releases) {
         val target = if (checked) 1f else 0f
-        val spring = settleSpring(flung)
+        val spring = settleSpring(flung, reduced)
         flung = false
         if (position.value != target || position.isRunning) position.animateTo(target, spring.spec())
     }

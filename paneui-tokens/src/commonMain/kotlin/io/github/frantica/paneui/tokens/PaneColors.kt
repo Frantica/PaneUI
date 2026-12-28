@@ -24,6 +24,11 @@ public data class PaneColors(
     val field: Color,
     /** The knob of a switch or slider. Light in both themes, so it reads on the accent and on a [well]. */
     val knob: Color,
+    /**
+     * Light caught by a pane, such as the lit top edge of a placeholder and the glint that crosses
+     * it while it waits. Bright on light pages, a faint sheen on dark ones.
+     */
+    val glint: Color,
     /** Dims the page behind a sheet. */
     val scrim: Color,
     val ink: Color,
@@ -78,6 +83,7 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
         well = well,
         raised = raised,
         field = field,
+        glint = if (isDark) ink.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.75f),
         knob = if (isDark) Color(0xFFE8E9EA) else Color.White,
         scrim = Color.Black.copy(alpha = if (isDark) 0.48f else 0.28f),
         ink = ink,

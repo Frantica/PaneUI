@@ -50,6 +50,8 @@ import io.github.frantica.paneui.PanePullRefresh
 import io.github.frantica.paneui.PaneSegmented
 import io.github.frantica.paneui.PaneTabBar
 import io.github.frantica.paneui.PaneTheme
+import io.github.frantica.paneui.PaneSwitch
+import io.github.frantica.paneui.rememberPaneReducedMotion
 import io.github.frantica.paneui.PaneToastHost
 import io.github.frantica.paneui.rememberPaneToastState
 import io.github.frantica.paneui.rememberPaneTopBarState
@@ -93,7 +95,10 @@ public fun Catalog() {
     // 0 follows the system, 1 is light, 2 is dark.
     var look by rememberSaveable { mutableIntStateOf(0) }
     val dark = when (look) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
-    PaneTheme(accent = PaneAccents.all[accent], darkTheme = dark, tier = tier ?: best) {
+    // On when the demo asks for it, or when the system does.
+    var calm by rememberSaveable { mutableStateOf(false) }
+    val reduced = calm || rememberPaneReducedMotion()
+    PaneTheme(accent = PaneAccents.all[accent], darkTheme = dark, tier = tier ?: best, reducedMotion = reduced) {
         var page by rememberSaveable { mutableStateOf(Page.Components) }
         val backdrop = rememberPaneBackdrop()
         val scrolls = Page.entries.map { rememberScrollState() }
@@ -148,7 +153,7 @@ public fun Catalog() {
                     when (page) {
                         Page.Components -> {
                             BasicText("PaneUI", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
-                            Look(PaneAccents.all[accent], { accent = PaneAccents.all.indexOf(it) }, look, { look = it })
+                            Look(PaneAccents.all[accent], { accent = PaneAccents.all.indexOf(it) }, look, { look = it }, calm, { calm = it })
                             Buttons()
                             Selectors()
                             Badges()
@@ -206,7 +211,14 @@ public fun Catalog() {
 }
 
 @Composable
-private fun Look(accent: PaneAccent, onAccent: (PaneAccent) -> Unit, look: Int, onLook: (Int) -> Unit) {
+private fun Look(
+    accent: PaneAccent,
+    onAccent: (PaneAccent) -> Unit,
+    look: Int,
+    onLook: (Int) -> Unit,
+    calm: Boolean,
+    onCalm: (Boolean) -> Unit,
+) {
     Section("Look")
     Note("Accent: ${accent.name}")
     PaneAccentPicker(accent, onAccent)
@@ -216,6 +228,7 @@ private fun Look(accent: PaneAccent, onAccent: (PaneAccent) -> Unit, look: Int, 
         onSelect = onLook,
         modifier = Modifier.fillMaxWidth(),
     )
+    PaneSwitch(calm, onCalm, label = "Reduce motion")
 }
 
 @Composable

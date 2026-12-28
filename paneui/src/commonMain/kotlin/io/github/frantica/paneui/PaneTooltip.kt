@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
@@ -91,9 +92,10 @@ public fun PaneTooltipBox(text: String, modifier: Modifier = Modifier, content: 
 private fun Tooltip(text: String, shown: Boolean) {
     val colors = PaneTheme.colors
     val progress = remember { Animatable(0f) }
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     LaunchedEffect(shown) {
         // It grows out of what it names, and goes without overshoot.
-        progress.animateTo(if (shown) 1f else 0f, (if (shown) PaneMotion.emerge else PaneMotion.snap).spec())
+        progress.animateTo(if (shown) 1f else 0f, (if (shown) PaneMotion.emerge.paced(reduced) else PaneMotion.snap).spec())
     }
     val present by remember { derivedStateOf { progress.value > 0f } }
     if (!shown && !present) return

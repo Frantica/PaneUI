@@ -83,6 +83,7 @@ public fun PaneSwipeBox(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     val haptics = LocalHapticFeedback.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
@@ -179,9 +180,9 @@ public fun PaneSwipeBox(
                         SwipeRest.FullEnd -> run(ends.first(), towardStart = true)
                         SwipeRest.FullStart -> run(starts.first(), towardStart = false)
                         // Dragged, so it may overshoot a little as it lands.
-                        SwipeRest.OpenEnd -> offset.animateTo(-open(ends.size), PaneMotion.liquid.spec(), velocity)
-                        SwipeRest.OpenStart -> offset.animateTo(open(starts.size), PaneMotion.liquid.spec(), velocity)
-                        SwipeRest.Closed -> offset.animateTo(0f, PaneMotion.liquid.spec(), velocity)
+                        SwipeRest.OpenEnd -> offset.animateTo(-open(ends.size), PaneMotion.liquid.paced(reduced).spec(), velocity)
+                        SwipeRest.OpenStart -> offset.animateTo(open(starts.size), PaneMotion.liquid.paced(reduced).spec(), velocity)
+                        SwipeRest.Closed -> offset.animateTo(0f, PaneMotion.liquid.paced(reduced).spec(), velocity)
                     }
                 },
             ),

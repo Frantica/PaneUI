@@ -99,10 +99,11 @@ public fun PaneRangeSlider(
     var undecided by remember { mutableStateOf(false) }
     var flung by remember { mutableStateOf(false) }
     var releases by remember { mutableIntStateOf(0) }
+    val reduced by rememberUpdatedState(PaneTheme.reducedMotion)
     for (i in 0..1) {
         LaunchedEffect(fractions[i], releases) {
             if (dragAt != null && active == i) return@LaunchedEffect
-            val spring = settleSpring(flung && active == i)
+            val spring = settleSpring(flung && active == i, reduced)
             if (positions[i].value != fractions[i] || positions[i].isRunning) positions[i].animateTo(fractions[i], spring.spec())
             if (active == i) flung = false
         }
