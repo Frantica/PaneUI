@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -16,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
@@ -94,6 +97,35 @@ public fun PanePlaceholderLines(
                         .panePlaceholder(true, PaneRadius.capsule(line * PlaceholderLineShare), if (i == 0) description else null),
                 )
             }
+        }
+    }
+}
+
+/**
+ * A few lines of text that may not have loaded yet: while [visible], [lines] bars stand where the
+ * text will be; once it turns false, [content] takes their place and fades in, the way every
+ * other placeholder clears. Nothing fades on first render.
+ *
+ * It fills the width it is given.
+ */
+@Composable
+public fun PanePlaceholderLines(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    lines: Int = 3,
+    description: String? = null,
+    content: @Composable () -> Unit,
+) {
+    // It starts as it is asked to; only a later change fades.
+    val shown = remember { Animatable(if (visible) 0f else 1f) }
+    LaunchedEffect(visible) {
+        if (visible) shown.snapTo(0f) else shown.animateTo(1f, PaneMotion.settle.spec())
+    }
+    Box(modifier.fillMaxWidth()) {
+        if (visible) {
+            PanePlaceholderLines(lines = lines, description = description)
+        } else {
+            Box(Modifier.graphicsLayer { alpha = shown.value }) { content() }
         }
     }
 }

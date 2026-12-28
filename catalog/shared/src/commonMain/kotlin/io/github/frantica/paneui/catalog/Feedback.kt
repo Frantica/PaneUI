@@ -225,9 +225,7 @@ internal fun Placeholders() {
             BasicText("By Ana Ruiz, 25 minutes", Modifier.panePlaceholder(loading), style = PaneTheme.type.caption.copy(color = PaneTheme.colors.inkMuted))
         }
     }
-    if (loading) {
-        PanePlaceholderLines(lines = 3)
-    } else {
+    PanePlaceholderLines(visible = loading) {
         BasicText(
             "Roast the tomatoes with garlic until they collapse, then blend with stock and a little cream. Finish with basil.",
             style = PaneTheme.type.body.copy(color = PaneTheme.colors.ink),

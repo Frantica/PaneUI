@@ -168,6 +168,7 @@ public final class io/github/frantica/paneui/PanePageIndicatorKt {
 
 public final class io/github/frantica/paneui/PanePlaceholderKt {
 	public static final fun PanePlaceholderLines (Landroidx/compose/ui/Modifier;IZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PanePlaceholderLines (ZLandroidx/compose/ui/Modifier;ILjava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun panePlaceholder-d8LSEHM (Landroidx/compose/ui/Modifier;ZFLjava/lang/String;)Landroidx/compose/ui/Modifier;
 	public static synthetic fun panePlaceholder-d8LSEHM$default (Landroidx/compose/ui/Modifier;ZFLjava/lang/String;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 }
