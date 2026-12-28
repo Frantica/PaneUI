@@ -11,7 +11,7 @@ a quiet **Matte** and a refractive **Glass**.
 <img src="docs/images/glass-light.png" width="180" alt="Lens glass bending stripes behind a card and the tab bar">
 </p>
 
-**Status:** Android is feature-complete and tested; the public API is frozen for 0.1.0. On iOS everything compiles and glass is a plain tint for now. Nothing is published yet.
+**Status:** Android is feature-complete and tested; the public API is frozen for 0.1.0. iOS is experimental: everything compiles, but it has not yet run on a device, and glass is a plain tint there for now. 0.1.0 is on Maven Central.
 
 ## Components
 
@@ -49,7 +49,7 @@ Run the tests with `./gradlew testAndroidHostTest`.
 
 ## Install
 
-PaneUI is not on Maven Central yet. Once it is, add the components to your shared module:
+PaneUI is on Maven Central. Add the components to your shared module:
 
 ```kotlin
 commonMain.dependencies {

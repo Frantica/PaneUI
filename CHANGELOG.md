@@ -2,9 +2,9 @@
 
 PaneUI follows [semantic versioning](https://semver.org). Until 1.0, a minor release may change the API; every such change is listed here.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-28)
 
-The first release, for Android. iOS compiles and runs, with glass drawn as a plain tint.
+The first release, for Android. iOS is experimental: it compiles, but has not yet run on a device, and glass is drawn as a plain tint.
 
 ### Foundations
 

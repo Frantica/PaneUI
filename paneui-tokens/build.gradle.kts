@@ -1,4 +1,7 @@
-plugins { id("paneui.library") }
+plugins {
+    id("paneui.library")
+    id("paneui.publish")
+}
 
 kotlin {
     sourceSets {
