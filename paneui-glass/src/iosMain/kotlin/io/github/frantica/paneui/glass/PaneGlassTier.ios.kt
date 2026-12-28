@@ -1,6 +1,7 @@
 package io.github.frantica.paneui.glass
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.graphics.RenderEffect
 import platform.UIKit.UIAccessibilityIsReduceTransparencyEnabled
 
@@ -12,3 +13,5 @@ public actual fun rememberPaneGlassTier(): PaneGlassTier =
     if (UIAccessibilityIsReduceTransparencyEnabled()) PaneGlassTier.Matte else bestGlassTier
 
 internal actual fun glassEffect(spec: GlassSpec): RenderEffect = error("iOS has no ${spec.tier} glass yet")
+
+internal actual fun DelegatableNode.beforeEachFrame(onFrame: () -> Unit): (() -> Unit)? = null

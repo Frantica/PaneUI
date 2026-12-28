@@ -280,8 +280,9 @@ private fun Floating(
             )
             layout(constraints.maxWidth, constraints.maxHeight) {
                 surface.placeWithLayer(place.offset) {
-                    // Drawn once into its own layer, so growing and fading don't redraw its corners each frame.
-                    compositingStrategy = CompositingStrategy.Offscreen
+                    // Fading reaches each part on its own, so growing and fading redraw nothing. An offscreen
+                    // layer would clip the shadow to a rectangle, square past the rounded corners.
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
                     val p = progress.value
                     alpha = p.coerceIn(0f, 1f)
                     scaleX = FloatingFrom + (1f - FloatingFrom) * p

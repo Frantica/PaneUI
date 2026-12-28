@@ -122,8 +122,23 @@ private class GlassNode(var element: GlassElement) :
     private var outlineSize = Size.Unspecified
 
     private var following: PaneBackdrop? = null
+    private var stopNudging: (() -> Unit)? = null
 
-    override fun onAttach() = follow(element.readBackdrop)
+    override fun onAttach() {
+        follow(element.readBackdrop)
+        stopNudging = beforeEachFrame(::nudge)
+    }
+
+    /**
+     * Gives the layer a new effect, the same as the old one. A platform that keeps an effect's
+     * result until the effect itself changes then shows what is behind the glass now.
+     */
+    private fun nudge() {
+        val layer = layer ?: return
+        val spec = spec ?: return
+        effect = glassEffect(spec)
+        layer.renderEffect = effect
+    }
 
     /** Tells the backdrop that this glass shows it, so it can keep one image for everyone. */
     fun follow(backdrop: PaneBackdrop?) {
@@ -135,6 +150,8 @@ private class GlassNode(var element: GlassElement) :
 
     override fun onDetach() {
         follow(null)
+        stopNudging?.invoke()
+        stopNudging = null
         layer?.let { requireGraphicsContext().releaseGraphicsLayer(it) }
         layer = null
         spec = null

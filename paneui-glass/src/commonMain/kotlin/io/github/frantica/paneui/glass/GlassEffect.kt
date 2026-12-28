@@ -1,5 +1,7 @@
 package io.github.frantica.paneui.glass
 
+import androidx.compose.ui.node.DelegatableNode
+
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.RenderEffect
 import io.github.frantica.paneui.tokens.PaneCorner
@@ -23,3 +25,9 @@ internal data class GlassSpec(
 
 /** Builds the platform effect for the Frost and Lens tiers. Never called for lower ones. */
 internal expect fun glassEffect(spec: GlassSpec): RenderEffect
+
+/**
+ * Runs [onFrame] just before each frame the window draws, where glass has to be nudged to show
+ * what is behind it now. Returns how to stop, or null where the platform needs no nudge.
+ */
+internal expect fun DelegatableNode.beforeEachFrame(onFrame: () -> Unit): (() -> Unit)?

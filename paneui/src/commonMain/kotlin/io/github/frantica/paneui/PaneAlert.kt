@@ -100,8 +100,9 @@ public fun PaneAlert(
                 .widthIn(max = PaneSize.alert)
                 .fillMaxWidth()
                 .graphicsLayer {
-                    // Drawn once into its own layer, so growing and fading don't redraw it each frame.
-                    compositingStrategy = CompositingStrategy.Offscreen
+                    // Fading reaches each part on its own, so growing and fading redraw nothing. An offscreen
+                    // layer would clip the shadow to a rectangle, square past the rounded corners.
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
                     val p = progress.value
                     alpha = p.coerceIn(0f, 1f)
                     scaleX = AlertFrom + (1f - AlertFrom) * p

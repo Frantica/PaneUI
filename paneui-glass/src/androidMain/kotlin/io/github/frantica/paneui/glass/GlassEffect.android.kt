@@ -5,15 +5,30 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect as PlatformEffect
 import android.graphics.RuntimeShader
 import android.graphics.Shader
+import android.os.Build
+import android.view.ViewTreeObserver
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.requireView
 import io.github.frantica.paneui.tokens.PaneOptics
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+
+// Android 12 keeps the result of an effect until the effect itself changes, so glass kept showing
+// the page as it was when the glass was drawn, even after it scrolled or changed. Android 13 draws
+// it again. A new, equal effect before each frame the window draws costs no extra frames.
+internal actual fun DelegatableNode.beforeEachFrame(onFrame: () -> Unit): (() -> Unit)? {
+    if (Build.VERSION.SDK_INT >= 33) return null
+    val observer = requireView().viewTreeObserver
+    val listener = ViewTreeObserver.OnPreDrawListener { onFrame(); true }
+    observer.addOnPreDrawListener(listener)
+    return { if (observer.isAlive) observer.removeOnPreDrawListener(listener) }
+}
 
 @Suppress("NewApi") // Tiers are clamped to bestGlassTier, so each branch only runs where it exists.
 internal actual fun glassEffect(spec: GlassSpec): RenderEffect =
