@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The demo's accent, as in Catalog.kt. -->
-    <color name="ic_launcher_background">#FFFF5A1F</color>
+    <!-- The demo's first accent, Indigo in PaneAccents. -->
+    <color name="ic_launcher_background">#FF656ACD</color>
 </resources>

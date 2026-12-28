@@ -39,7 +39,14 @@ public object PaneOptics {
     /** Width of the lit rim. */
     public val rim: Dp = 1.25.dp
 
-    /** Softness of the shadow under floating glass, and how far it falls. */
+    /**
+     * Floating glass casts two shadows, as things do in daylight: a tight one where it nearly
+     * touches the page, which draws its outline, and a soft one that says how high it floats.
+     */
+    public val contactBlur: Dp = 3.dp
+    public val contactDrop: Dp = 1.dp
+
+    /** Softness of the soft shadow under floating glass, and how far it falls. */
     public val shadowBlur: Dp = 24.dp
     public val shadowDrop: Dp = 8.dp
 
@@ -70,6 +77,13 @@ public data class PaneGlassColors(
     val veil: Color,
     val rim: Color,
     val shadow: Color,
+    /** The tight shadow under floating glass; see [PaneOptics.contactBlur]. */
+    val contact: Color,
+    /**
+     * A hairline round the edge, for light themes, where a white rim vanishes on a white page.
+     * Clear in dark themes, where the rim already shows.
+     */
+    val edge: Color,
 )
 
 // Aim a little past the minimum to cover rounding to 8-bit colour.
@@ -83,14 +97,16 @@ private const val VeilOpacity = 0.96f
 /** Neutral glass, for text in `ink`. */
 public fun paneGlassColors(colors: PaneColors): PaneGlassColors {
     return PaneGlassColors(
-        wash = colors.surface.copy(alpha = if (colors.isDark) 0.58f else 0.52f),
+        wash = colors.floating.copy(alpha = if (colors.isDark) 0.58f else 0.52f),
         filters = false,
         luminanceLimit = luminanceLimit(colors.ink, colors.isDark),
         dims = colors.isDark,
-        frost = colors.surface.untilReadable(colors.ink, colors.isDark, from = 0.45f),
-        veil = colors.surface.untilReadable(colors.ink, colors.isDark, from = VeilOpacity),
+        frost = colors.floating.untilReadable(colors.ink, colors.isDark, from = 0.45f),
+        veil = colors.floating.untilReadable(colors.ink, colors.isDark, from = VeilOpacity),
         rim = Color.White.copy(alpha = if (colors.isDark) 0.45f else 0.85f),
-        shadow = Color.Black.copy(alpha = if (colors.isDark) 0.40f else 0.16f),
+        shadow = Color.Black.copy(alpha = if (colors.isDark) 0.48f else 0.14f),
+        contact = Color.Black.copy(alpha = if (colors.isDark) 0.60f else 0.10f),
+        edge = if (colors.isDark) Color.Transparent else colors.ink.copy(alpha = 0.10f),
     )
 }
 
@@ -106,6 +122,8 @@ public fun paneActiveGlassColors(colors: PaneColors): PaneGlassColors {
         veil = colors.accent.untilReadable(colors.onAccent, dims, from = VeilOpacity),
         rim = Color.White.copy(alpha = if (colors.isDark) 0.65f else 0.90f),
         shadow = PaneLift.color,
+        contact = Color.Transparent,
+        edge = Color.Transparent,
     )
 }
 

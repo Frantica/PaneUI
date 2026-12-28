@@ -160,7 +160,7 @@ internal fun ListRow(
                 if (shade > 0f) drawRect(colors.well, alpha = shade)
                 // Rows sit flush in their group, so the focus ring goes inside the row.
                 if (focused) {
-                    val ring = 2.dp.toPx()
+                    val ring = PaneSize.focusRing.toPx()
                     drawRect(
                         colors.accentInk,
                         topLeft = Offset(ring / 2, ring / 2),

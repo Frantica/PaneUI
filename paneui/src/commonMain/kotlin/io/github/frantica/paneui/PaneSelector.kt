@@ -137,7 +137,7 @@ public fun PaneTabBar(
     val capped = remember(density) { Density(density.density, minOf(density.fontScale, TabBarTextScale)) }
     CompositionLocalProvider(LocalDensity provides capped) {
         val colors = PaneTheme.colors
-        val height = textHeight(PaneSize.bar, PaneTheme.type.smallLabel, plus = PaneSize.icon + 2.dp)
+        val height = textHeight(PaneSize.bar, PaneTheme.type.smallLabel, plus = PaneSize.icon + PaneSpace.xxs)
         val radius = PaneRadius.capsule(height)
         Selector(
             options = tabs,
@@ -440,7 +440,7 @@ private fun CellContent(option: PaneOption, color: Color, stacked: Boolean, modi
         )
     }
     if (above) {
-        Column(modifier, Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        Column(modifier, Arrangement.spacedBy(PaneSpace.xxs, Alignment.CenterVertically), Alignment.CenterHorizontally) {
             OptionIcon(option, icon, color)
             label()
         }

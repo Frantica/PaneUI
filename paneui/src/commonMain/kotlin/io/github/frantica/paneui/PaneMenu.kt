@@ -65,6 +65,7 @@ import io.github.frantica.paneui.glass.PaneGlassTier
 import io.github.frantica.paneui.glass.paneGlass
 import io.github.frantica.paneui.glass.paneSurface
 import io.github.frantica.paneui.motion.PaneMotion
+import io.github.frantica.paneui.tokens.PaneGap
 import io.github.frantica.paneui.tokens.PaneRadius
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
@@ -145,7 +146,7 @@ public fun PaneMenuItem(
                 val outline = paneCorner(radius.toPx(), size).path(size)
                 if (shade > 0f) drawPath(outline, colors.well, alpha = shade)
                 if (focused) {
-                    val ring = 2.dp.toPx()
+                    val ring = PaneSize.focusRing.toPx()
                     val inner = size.copy(width = size.width - ring, height = size.height - ring)
                     translate(ring / 2, ring / 2) {
                         drawPath(paneCorner(radius.toPx() - ring / 2, inner).path(inner), colors.accentInk, style = Stroke(ring))
@@ -153,8 +154,9 @@ public fun PaneMenuItem(
                 }
             }
             .defaultMinSize(minHeight = PaneSize.touch)
-            .padding(horizontal = PaneSpace.m),
-        horizontalArrangement = Arrangement.spacedBy(PaneSpace.m),
+            // Text sits as far in as it does in a list or a field.
+            .padding(horizontal = PaneGap.inset),
+        horizontalArrangement = Arrangement.spacedBy(PaneGap.item),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(

@@ -11,6 +11,11 @@ import androidx.compose.ui.graphics.luminance
 public data class PaneColors(
     val background: Color,
     val surface: Color,
+    /**
+     * Bars, menus and sheets that float above the page. Lighter than the page in both themes: white
+     * on a light page, and a lifted grey on a dark one, where a shadow can't show.
+     */
+    val floating: Color,
     /** A groove that something slides in, such as the track of a selector. */
     val well: Color,
     /** Something lifted off a [surface] or out of a [well], such as the selected tab. */
@@ -58,14 +63,18 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
     val well = ink.copy(alpha = if (isDark) 0.10f else 0.07f).compositeOver(background)
     val raised = lerp(if (isDark) Color(0xFF3A3D40) else Color(0xFFFFFFFF), accent, if (isDark) 0.05f else 0f)
     val field = if (isDark) ink.copy(alpha = 0.16f).compositeOver(background) else raised
+    // Dark: 12% toward ink, so a bar still parts from a grouped list it crosses, not only from the page.
+    val floating = if (isDark) lerp(surface, ink, 0.12f) else raised
     val inkMuted = lerp(ink, background, 0.35f)
         .towards(pole, background)
         .towards(pole, surface)
         .towards(pole, well)
         .towards(pole, field)
+        .towards(pole, floating)
     return PaneColors(
         background = background,
         surface = surface,
+        floating = floating,
         well = well,
         raised = raised,
         field = field,
@@ -76,11 +85,11 @@ public fun paneColors(accent: Color, isDark: Boolean): PaneColors {
         hairline = ink.copy(alpha = 0.12f),
         accent = accent,
         onAccent = if (contrastRatio(Color.White, accent) >= MinTextContrast) Color.White else Color.Black,
-        accentInk = accent.towards(pole, accentSoft).towards(pole, surface).towards(pole, background).towards(pole, raised).towards(pole, field),
+        accentInk = accent.towards(pole, accentSoft).towards(pole, surface).towards(pole, background).towards(pole, raised).towards(pole, field).towards(pole, floating),
         accentSoft = accentSoft,
         danger = Danger,
         onDanger = if (contrastRatio(Color.White, Danger) >= MinTextContrast) Color.White else Color.Black,
-        dangerInk = Danger.towards(pole, surface).towards(pole, background).towards(pole, raised).towards(pole, field).towards(pole, well),
+        dangerInk = Danger.towards(pole, surface).towards(pole, background).towards(pole, raised).towards(pole, field).towards(pole, well).towards(pole, floating),
         warningInk = Warning.towards(pole, surface).towards(pole, background).towards(pole, raised),
         successInk = Success.towards(pole, surface).towards(pole, background).towards(pole, raised),
         isDark = isDark,
@@ -93,6 +102,12 @@ private val Danger = Color(0xFFD7372B)
 /** One amber and one green for both themes, before they are made readable. */
 private val Warning = Color(0xFFB86E00)
 private val Success = Color(0xFF1F8A4C)
+
+/**
+ * How much of its own colour a control that can't be used keeps, when that colour is the point of
+ * it, such as a swatch. Controls with a label dim to [PaneColors.inkMuted] instead.
+ */
+public const val PaneDisabledAlpha: Float = 0.38f
 
 /** WCAG AA contrast for body text. */
 public const val MinTextContrast: Float = 4.5f

@@ -114,10 +114,10 @@ internal fun Modifier.focusRing(focused: Boolean, color: Color, radius: Dp): Mod
 /** The same ring around a corner that changes, read while drawing. */
 internal fun Modifier.focusRing(focused: Boolean, color: Color, radius: () -> Dp): Modifier =
     if (!focused) this else drawBehind {
-        val gap = 3.dp.toPx()
+        val gap = PaneSize.focusGap.toPx()
         val ring = Size(size.width + 2 * gap, size.height + 2 * gap)
         translate(-gap, -gap) {
-            drawPath(paneCorner(radius().toPx() + gap, ring).path(ring), color, style = Stroke(2.dp.toPx()))
+            drawPath(paneCorner(radius().toPx() + gap, ring).path(ring), color, style = Stroke(PaneSize.focusRing.toPx()))
         }
     }
 

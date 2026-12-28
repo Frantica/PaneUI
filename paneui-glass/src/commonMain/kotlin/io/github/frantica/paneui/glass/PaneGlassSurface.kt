@@ -40,6 +40,7 @@ import io.github.frantica.paneui.tokens.PaneGlassColors
 import io.github.frantica.paneui.tokens.PaneOptic
 import io.github.frantica.paneui.tokens.PaneOptics
 import io.github.frantica.paneui.tokens.PaneShape
+import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.paneActiveGlassColors
 import io.github.frantica.paneui.tokens.paneCorner
 import io.github.frantica.paneui.tokens.paneGlassColors
@@ -58,10 +59,12 @@ public fun Modifier.paneGlass(
     tier: PaneGlassTier,
 ): Modifier {
     val glass = paneGlassColors(colors)
-    val shadow = Shadow(radius = PaneOptics.shadowBlur, color = glass.shadow, offset = DpOffset(0.dp, PaneOptics.shadowDrop))
+    val soft = Shadow(radius = PaneOptics.shadowBlur, color = glass.shadow, offset = DpOffset(0.dp, PaneOptics.shadowDrop))
+    val contact = Shadow(radius = PaneOptics.contactBlur, color = glass.contact, offset = DpOffset(0.dp, PaneOptics.contactDrop))
     return this
-        .dropShadow(PaneShape(radius), shadow)
-        .then(GlassElement(backdrop, glass, PaneOptics.pane, colors.surface, colors.hairline, radius, minOf(tier, bestGlassTier)))
+        .dropShadow(PaneShape(radius), soft)
+        .dropShadow(PaneShape(radius), contact)
+        .then(GlassElement(backdrop, glass, PaneOptics.pane, colors.floating, colors.hairline, radius, minOf(tier, bestGlassTier)))
 }
 
 /**
@@ -150,6 +153,7 @@ private class GlassNode(var element: GlassElement) :
         if (backdrop == null) {
             // Nothing to see through, so an effect would cost time and show nothing.
             drawSurface(outline(), element.solid, element.glass.rim, element.tier)
+            drawHairline(outline(), element.glass.edge)
             drawContent()
             return
         }
@@ -159,6 +163,7 @@ private class GlassNode(var element: GlassElement) :
                 val outline = outline()
                 clipPath(outline) { drawBackdrop(backdrop, corner) }
                 drawRim(outline, element.glass.rim)
+                drawHairline(outline, element.glass.edge)
             }
             PaneGlassTier.Frost -> {
                 val outline = outline()
@@ -168,11 +173,13 @@ private class GlassNode(var element: GlassElement) :
                     drawRect(element.glass.frost)
                 }
                 drawRim(outline, element.glass.rim)
+                drawHairline(outline, element.glass.edge)
             }
             PaneGlassTier.Veil -> {
                 val outline = outline()
                 drawPath(outline, element.glass.veil)
                 drawRim(outline, element.glass.rim)
+                drawHairline(outline, element.glass.edge)
             }
             PaneGlassTier.Matte -> {
                 val outline = outline()
@@ -235,6 +242,12 @@ internal fun DrawScope.drawRim(outline: Path, rim: Color) {
         1f to rim.copy(alpha = rim.alpha * 0.6f),
     )
     drawEdge(outline, brush)
+}
+
+/** A [PaneSize.hairline] line just inside the edge, in light themes only (see [PaneGlassColors.edge]). */
+private fun DrawScope.drawHairline(outline: Path, color: Color) {
+    if (color.alpha <= 0f) return
+    clipPath(outline) { drawPath(outline, color, style = Stroke(PaneSize.hairline.toPx() * 2)) }
 }
 
 private fun DrawScope.drawEdge(outline: Path, brush: Brush) {

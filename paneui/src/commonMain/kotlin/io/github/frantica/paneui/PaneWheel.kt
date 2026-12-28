@@ -260,7 +260,7 @@ internal fun WheelColumn(
                 if (focused) {
                     val band = Size(this.size.width, (row - (PaneSize.touch - PaneSize.control)).toPx())
                     translate(0f, (this.size.height - band.height) / 2) {
-                        drawPath(paneCorner(band.height / 2, band).path(band), colors.accentInk, style = Stroke(2.dp.toPx()))
+                        drawPath(paneCorner(band.height / 2, band).path(band), colors.accentInk, style = Stroke(PaneSize.focusRing.toPx()))
                     }
                 }
             }

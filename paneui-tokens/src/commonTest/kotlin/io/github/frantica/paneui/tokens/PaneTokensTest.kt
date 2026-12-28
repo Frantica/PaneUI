@@ -28,6 +28,10 @@ class PaneTokensTest {
                 "inkMuted on field, a hint while typing" to (c.inkMuted to c.field),
                 "accentInk on field, its label" to (c.accentInk to c.field),
                 "accentInk on raised" to (c.accentInk to c.raised),
+                "ink on floating, a bar or menu" to (c.ink to c.floating),
+                "inkMuted on floating, a search hint" to (c.inkMuted to c.floating),
+                "accentInk on floating" to (c.accentInk to c.floating),
+                "dangerInk on floating, a destructive menu item" to (c.dangerInk to c.floating),
                 "onAccent on accent" to (c.onAccent to c.accent),
                 "accentInk on accentSoft" to (c.accentInk to c.accentSoft),
                 "accentInk on background" to (c.accentInk to c.background),
@@ -82,6 +86,23 @@ class PaneTokensTest {
                 assertTrue(ratio >= MinTextContrast, "$tint is $ratio for accent ($r, $g, $b), dark=$dark")
             }
         }
+    }
+
+    @Test
+    fun everyCuratedAccentCarriesWhiteTextAndStandsOutFromThePage() {
+        for (accent in PaneAccents.all) for (dark in listOf(false, true)) {
+            val c = paneColors(accent.color(dark), dark)
+            // Graphite turns light on dark pages, so it carries dark text there.
+            if (accent != PaneAccents.Graphite || !dark) assertEquals(Color.White, c.onAccent, "${accent.name}, dark=$dark")
+            // A control has to stand 3:1 apart from what it sits on (WCAG 1.4.11).
+            val apart = contrastRatio(c.accent, c.background)
+            assertTrue(apart >= 3f, "${accent.name} is $apart from the page, dark=$dark")
+        }
+    }
+
+    @Test
+    fun accentNamesAreUnique() {
+        assertEquals(PaneAccents.all.size, PaneAccents.all.map { it.name }.toSet().size)
     }
 
     @Test

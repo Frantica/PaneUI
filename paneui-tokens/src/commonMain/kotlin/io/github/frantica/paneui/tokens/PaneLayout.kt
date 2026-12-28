@@ -7,6 +7,8 @@ import androidx.compose.ui.unit.dp
 
 /** The 4-point spacing scale. Spacing that is not on this scale is a bug. */
 public object PaneSpace {
+    /** Only between an icon and the label stacked under it, as in a tab bar. */
+    public val xxs: Dp = 2.dp
     public val xs: Dp = 4.dp
     public val s: Dp = 8.dp
     public val m: Dp = 12.dp
@@ -14,6 +16,27 @@ public object PaneSpace {
     public val xl: Dp = 24.dp
     public val xxl: Dp = 32.dp
     public val xxxl: Dp = 48.dp
+}
+
+/**
+ * Spacing by the job it does. Each role is one step of [PaneSpace], and each role out is at least
+ * half again as wide as the one inside it, so things that belong together always sit closer than
+ * things that don't: a title hugs its own line, items in a group sit nearer each other than the
+ * next group does.
+ */
+public object PaneGap {
+    /** A title and the line under it. */
+    public val text: Dp = PaneSpace.xs
+    /** Controls side by side, and an icon beside a label inside a control. */
+    public val inline: Dp = PaneSpace.s
+    /** Items stacked in a group, and an icon beside the text of a row. */
+    public val item: Dp = PaneSpace.m
+    /** A container's edge and the text inside it, so text in lists, menus and fields lines up. */
+    public val inset: Dp = PaneSpace.l
+    /** The screen's edge and the content on it. */
+    public val page: Dp = PaneSpace.xl
+    /** One group of content and the next, measured to the next group's title. */
+    public val section: Dp = PaneSpace.xxl
 }
 
 /** Heights shared by controls. */
@@ -62,6 +85,10 @@ public object PaneSize {
     /** The outline of a field being typed in. */
     public val stroke: Dp = 2.dp
 
+    /** The ring round whatever has keyboard focus, as wide as a field's [stroke]. */
+    public val focusRing: Dp = 2.dp
+    /** The space between a control and its focus ring, so the ring shows on any fill. */
+    public val focusGap: Dp = 3.dp
     /** The outline of a field that can't be used. */
     public val hairline: Dp = 1.dp
 
@@ -74,6 +101,8 @@ public object PaneSize {
     public val badge: Dp = 18.dp
 
     public val dot: Dp = 8.dp
+    /** A colour to pick, such as an accent. With its ring it still sits inside a [touch] target. */
+    public val swatch: Dp = 32.dp
 
     /** How far a page is pulled down before letting go refreshes it. */
     public val pull: Dp = 72.dp
@@ -108,6 +137,17 @@ public object PaneRadius {
 
     /** The radius that keeps an inner corner parallel to [outer] when inset by [inset]. */
     public fun concentric(outer: Dp, inset: Dp): Dp = (outer - inset).coerceAtLeast(0.dp)
+}
+
+/**
+ * How content fades into the page where it scrolls under a floating bar, so the bar reads as a
+ * layer above it rather than a shape lost in the words behind.
+ */
+public object PaneScrollEdge {
+    /** How much of the page colour covers content at the very edge of the screen. */
+    public const val strength: Float = 0.9f
+    /** How far the fade reaches past the bar it sits behind. */
+    public val reach: Dp = 24.dp
 }
 
 /** The shadow under a small raised part, such as the thumb of a selector. */

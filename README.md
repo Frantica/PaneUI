@@ -28,7 +28,7 @@ Run the tests with `./gradlew testAndroidHostTest`.
 ## Example
 
 ```kotlin
-PaneTheme(accent = Color(0xFFFF5A1F)) {
+PaneTheme(accent = PaneAccents.Indigo) {
     PaneButton("Save changes", onClick = ::save, style = PaneButtonStyle.Prominent)
 }
 ```
@@ -44,7 +44,9 @@ Buttons and segmented controls are as wide as their labels. Add `Modifier.fillMa
 
 Every corner uses `PaneShape`, which eases into the curve instead of switching from straight to round.
 
-There is no default accent. Choose one, and PaneUI adjusts text colours to stay readable on it.
+There is no default accent. Choose one of `PaneAccents`, eight colours set to look equally light, or pass your own `Color`; PaneUI adjusts text colours to stay readable on it. `PaneAccentPicker` lets people choose one themselves.
+
+The rules every component follows, and the design books behind them, are in [docs/principles.md](docs/principles.md).
 
 ## Glass
 

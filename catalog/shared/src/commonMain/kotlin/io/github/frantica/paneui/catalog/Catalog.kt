@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -40,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.paneClearOfBars
+import io.github.frantica.paneui.paneScrollEdge
+import io.github.frantica.paneui.PaneAccentPicker
 import io.github.frantica.paneui.PaneButton
 import io.github.frantica.paneui.PaneButtonSize
 import io.github.frantica.paneui.PaneButtonStyle
@@ -57,6 +58,12 @@ import io.github.frantica.paneui.glass.paneBackdrop
 import io.github.frantica.paneui.glass.rememberPaneBackdrop
 import io.github.frantica.paneui.glass.rememberPaneGlassTier
 import io.github.frantica.paneui.motion.PaneMotion
+import io.github.frantica.paneui.tokens.PaneAccent
+import io.github.frantica.paneui.tokens.PaneAccents
+import io.github.frantica.paneui.tokens.PaneGap
+import io.github.frantica.paneui.tokens.PaneRadius
+import io.github.frantica.paneui.tokens.PaneShape
+import androidx.compose.foundation.isSystemInDarkTheme
 import io.github.frantica.paneui.motion.PaneSpring
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
@@ -82,7 +89,11 @@ private enum class Page(val option: PaneOption) {
 public fun Catalog() {
     var tier by rememberSaveable { mutableStateOf<PaneGlassTier?>(null) }
     val best = rememberPaneGlassTier()
-    PaneTheme(accent = Color(0xFFFF5A1F), tier = tier ?: best) {
+    var accent by rememberSaveable { mutableIntStateOf(0) }
+    // 0 follows the system, 1 is light, 2 is dark.
+    var look by rememberSaveable { mutableIntStateOf(0) }
+    val dark = when (look) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
+    PaneTheme(accent = PaneAccents.all[accent], darkTheme = dark, tier = tier ?: best) {
         var page by rememberSaveable { mutableStateOf(Page.Components) }
         val backdrop = rememberPaneBackdrop()
         val scrolls = Page.entries.map { rememberScrollState() }
@@ -116,6 +127,13 @@ public fun Catalog() {
                         .fillMaxSize()
                         .paneBackdrop(backdrop)
                         .background(PaneTheme.colors.background)
+                        // Content fades out under the status bar, the Screens top bar and the tab bar. Not on
+                        // the Glass page, which is there to show the content through the glass.
+                        .paneScrollEdge(
+                            if (page == Page.Glass) Color.Transparent else PaneTheme.colors.background,
+                            top = top + if (page == Page.Screens) PaneSize.topBar + PaneSpace.s else 0.dp,
+                            bottom = bottom.asPaddingValues().calculateBottomPadding() + PaneSize.bar,
+                        )
                         .verticalScroll(scrolls[page.ordinal])
                         // Focus and text fields scroll clear of the status bar, the top bar and the tab bar.
                         .paneClearOfBars(
@@ -123,13 +141,14 @@ public fun Catalog() {
                             bottom = bottom.asPaddingValues().calculateBottomPadding() + PaneSize.bar + PaneSpace.l,
                         )
                         .safeDrawingPadding()
-                        .padding(PaneSpace.xl)
-                        .padding(bottom = PaneSize.bar + PaneSpace.xl),
-                    verticalArrangement = Arrangement.spacedBy(PaneSpace.m),
+                        .padding(PaneGap.page)
+                        .padding(bottom = PaneSize.bar + PaneGap.page),
+                    verticalArrangement = Arrangement.spacedBy(PaneGap.item),
                 ) {
                     when (page) {
                         Page.Components -> {
                             BasicText("PaneUI", style = PaneTheme.type.largeTitle.copy(color = PaneTheme.colors.ink))
+                            Look(PaneAccents.all[accent], { accent = PaneAccents.all.indexOf(it) }, look, { look = it })
                             Buttons()
                             Selectors()
                             Badges()
@@ -184,6 +203,19 @@ public fun Catalog() {
             if (page == Page.Screens) ScreensOverlays(backdrop, screens, toasts, onSort = { sorting = true })
         }
     }
+}
+
+@Composable
+private fun Look(accent: PaneAccent, onAccent: (PaneAccent) -> Unit, look: Int, onLook: (Int) -> Unit) {
+    Section("Look")
+    Note("Accent: ${accent.name}")
+    PaneAccentPicker(accent, onAccent)
+    PaneSegmented(
+        options = listOf(PaneOption("System"), PaneOption("Light"), PaneOption("Dark")),
+        selected = look,
+        onSelect = onLook,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -266,12 +298,12 @@ private fun SpringLane(name: String, spring: PaneSpring, atEnd: Boolean) {
     // The end inset leaves room for overshoot.
     BoxWithConstraints(Modifier.fillMaxWidth().padding(end = PaneSpace.xl)) {
         val travel = constraints.maxWidth
-        val dot = 20.dp
+        val dot = PaneSize.pageDot
         Box(
             Modifier
                 .offset { IntOffset((progress * (travel - dot.roundToPx())).roundToInt(), 0) }
                 .size(dot)
-                .background(PaneTheme.colors.accent, CircleShape),
+                .background(PaneTheme.colors.accent, PaneShape(PaneRadius.capsule(dot))),
         )
     }
 }
@@ -280,7 +312,8 @@ private fun SpringLane(name: String, spring: PaneSpring, atEnd: Boolean) {
 internal fun Section(title: String) {
     BasicText(
         text = title,
-        modifier = Modifier.padding(top = PaneSpace.l),
+        // A section starts PaneGap.section after the last one; the column already gives PaneGap.item.
+        modifier = Modifier.padding(top = PaneGap.section - PaneGap.item),
         style = PaneTheme.type.title.copy(color = PaneTheme.colors.ink),
     )
 }

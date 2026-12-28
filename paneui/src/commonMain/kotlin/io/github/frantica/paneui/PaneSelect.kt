@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.glass.PaneGlassTier
 import io.github.frantica.paneui.glass.paneSurface
 import io.github.frantica.paneui.motion.PaneMotion
+import io.github.frantica.paneui.tokens.PaneGap
 import io.github.frantica.paneui.tokens.PaneRadius
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
@@ -223,8 +224,9 @@ public fun PaneMenuChoice(
                 if (shade > 0f) drawPath(paneCorner(radius.toPx(), size).path(size), colors.well, alpha = shade)
             }
             .defaultMinSize(minHeight = PaneSize.touch)
-            .padding(horizontal = PaneSpace.m),
-        horizontalArrangement = Arrangement.spacedBy(PaneSpace.m),
+            // Text sits as far in as it does in a list or a field.
+            .padding(horizontal = PaneGap.inset),
+        horizontalArrangement = Arrangement.spacedBy(PaneGap.item),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(

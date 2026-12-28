@@ -9,6 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import io.github.frantica.paneui.glass.PaneGlassTier
 import io.github.frantica.paneui.glass.rememberPaneGlassTier
+import io.github.frantica.paneui.tokens.PaneAccent
 import io.github.frantica.paneui.tokens.PaneColors
 import io.github.frantica.paneui.tokens.PaneType
 import io.github.frantica.paneui.tokens.paneColors
@@ -39,6 +40,21 @@ public fun PaneTheme(
         LocalPaneTier provides tier,
         content = content,
     )
+}
+
+/**
+ * The same, with one of [io.github.frantica.paneui.tokens.PaneAccents] or another [PaneAccent] that
+ * has a colour for each theme.
+ */
+@Composable
+public fun PaneTheme(
+    accent: PaneAccent,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    type: PaneType = remember { paneType() },
+    tier: PaneGlassTier = rememberPaneGlassTier(),
+    content: @Composable () -> Unit,
+) {
+    PaneTheme(accent.color(darkTheme), darkTheme, type, tier, content)
 }
 
 /** The current theme values. */
