@@ -49,6 +49,7 @@ public data class PaneCorner(val extent: Float, val power: Float) {
     /** True when the curve is a plain circle, as on a capsule. */
     public val isCircular: Boolean get() = abs(power - 2f) < 0.01f
 
+    /** The outline of one corner, drawn in a box of [size] with the corner at its origin. */
     public fun path(size: Size): Path = Path().apply {
         if (extent <= 0f) {
             lineTo(size.width, 0f)

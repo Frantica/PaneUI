@@ -45,6 +45,7 @@ public class PaneTopBarState {
     public val collapse: Float get() = titleCollapse(barBottom, titleTop, titleBottom)
 }
 
+/** Creates a [PaneTopBarState]. Share it between a [PaneTopBar] and its [PaneLargeTitle]. */
 @Composable
 public fun rememberPaneTopBarState(): PaneTopBarState = remember { PaneTopBarState() }
 

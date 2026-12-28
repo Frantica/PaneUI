@@ -74,9 +74,13 @@ import kotlinx.coroutines.launch
  */
 @Immutable
 public class PaneOption(
+    /** What it is called. Screen readers read it, so give one even when only the icon shows. */
     public val label: String,
+    /** Shown above the label in a tab bar, and before it in a segmented control. */
     public val icon: ImageVector? = null,
+    /** A count on the icon; 0 shows none. */
     public val badge: Int = 0,
+    /** A dot on the icon, for something new with no count. */
     public val dot: Boolean = false,
 ) {
     // A plain class, not a data class, so a later release can add a field without breaking apps.

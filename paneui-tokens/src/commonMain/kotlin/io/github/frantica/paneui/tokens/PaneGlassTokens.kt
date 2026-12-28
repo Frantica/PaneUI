@@ -44,12 +44,16 @@ public object PaneOptics {
     /**
      * Floating glass casts two shadows, as things do in daylight: a tight one where it nearly
      * touches the page, which draws its outline, and a soft one that says how high it floats.
+     * This is the tight one's softness; [contactDrop] is how far it falls.
      */
     public val contactBlur: Dp = 3.dp
+    /** How far the tight shadow under floating glass falls. */
     public val contactDrop: Dp = 1.dp
 
-    /** Softness of the soft shadow under floating glass, and how far it falls. */
+    /** Softness of the soft shadow under floating glass; [shadowDrop] is how far it falls. */
     public val shadowBlur: Dp = 24.dp
+
+    /** How far the soft shadow under floating glass falls, which says how high it floats. */
     public val shadowDrop: Dp = 8.dp
 
     /** How much further blue bends than red at the edge, as a fraction of the bend. */

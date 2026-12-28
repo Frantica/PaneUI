@@ -9,12 +9,25 @@ import androidx.compose.ui.unit.dp
 public object PaneSpace {
     /** Only between an icon and the label stacked under it, as in a tab bar. */
     public val xxs: Dp = 2.dp
+    /** 4 dp. */
     public val xs: Dp = 4.dp
+
+    /** 8 dp. */
     public val s: Dp = 8.dp
+
+    /** 12 dp. */
     public val m: Dp = 12.dp
+
+    /** 16 dp. */
     public val l: Dp = 16.dp
+
+    /** 24 dp. */
     public val xl: Dp = 24.dp
+
+    /** 32 dp. */
     public val xxl: Dp = 32.dp
+
+    /** 48 dp: one touch target. */
     public val xxxl: Dp = 48.dp
 }
 
@@ -59,6 +72,7 @@ public object PaneSize {
     /** A top bar or search bar: one touch target tall, so its control-sized buttons sit [PaneSpace.xs] in all round. */
     public val topBar: Dp = 48.dp
 
+    /** An icon inside a control or a row. */
     public val icon: Dp = 18.dp
 
     /** The knob of a switch or slider at rest. A switch track is this plus [PaneSpace.xs] on each side. */
@@ -100,6 +114,7 @@ public object PaneSize {
     /** A badge with a count in it; one with nothing to count is a [dot]. */
     public val badge: Dp = 18.dp
 
+    /** A badge that only says something is new, with no count. */
     public val dot: Dp = 8.dp
     /** A colour to pick, such as an accent. With its ring it still sits inside a [touch] target. */
     public val swatch: Dp = 32.dp
@@ -120,7 +135,10 @@ public object PaneSize {
  * another role.
  */
 public object PaneRadius {
+    /** A card, a group of rows or a floating panel such as a menu. */
     public val container: Dp = 32.dp
+
+    /** The top corners of a sheet that rises from the bottom of the screen. */
     public val sheet: Dp = 40.dp
 
     /** A checkbox: a small square softened like a pane, a third of [PaneSize.check]. */
@@ -168,7 +186,12 @@ public object PaneGlint {
 /** The shadow under a small raised part, such as the thumb of a selector. */
 @PaneInternalApi
 public object PaneLift {
+    /** How soft the shadow is. */
     public val blur: Dp = 10.dp
+
+    /** How far it falls. */
     public val drop: Dp = 2.dp
+
+    /** Its colour. */
     public val color: Color = Color.Black.copy(alpha = 0.22f)
 }

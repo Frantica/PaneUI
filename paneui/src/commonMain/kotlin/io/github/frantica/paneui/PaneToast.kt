@@ -65,6 +65,7 @@ internal class PaneToast(val message: String, val action: String?) {
     val result = CompletableDeferred<Boolean>()
 }
 
+/** Creates a [PaneToastState]. Pass it to a [PaneToastHost] and call `show` from a coroutine. */
 @Composable
 public fun rememberPaneToastState(): PaneToastState = remember { PaneToastState() }
 

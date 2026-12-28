@@ -30,6 +30,10 @@ public class PaneBackdrop internal constructor(internal val layer: GraphicsLayer
     internal var readers by mutableIntStateOf(0)
 }
 
+/**
+ * Creates a [PaneBackdrop] that lasts as long as the screen. Mark the content behind your glass
+ * with `Modifier.paneBackdrop(backdrop)` and hand the same backdrop to the glass.
+ */
 @Composable
 public fun rememberPaneBackdrop(): PaneBackdrop {
     val layer = rememberGraphicsLayer()

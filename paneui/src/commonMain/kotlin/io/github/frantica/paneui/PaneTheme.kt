@@ -76,9 +76,11 @@ public object PaneTheme {
     public val reducedMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalPaneReducedMotion.current
 
+    /** The colour roles for the current accent and theme. */
     public val colors: PaneColors
         @Composable @ReadOnlyComposable get() = LocalPaneColors.current
 
+    /** The text styles, scaled with the system font size. */
     public val type: PaneType
         @Composable @ReadOnlyComposable get() = LocalPaneType.current
 

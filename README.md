@@ -3,7 +3,29 @@
 A UI library for Android and iOS, built with Compose Multiplatform. One component API, two materials:
 a quiet **Matte** and a refractive **Glass**.
 
-**Status:** early groundwork. Theme tokens, springs, buttons, a segmented control, a tab bar and a glass prototype for Android work. On iOS, glass is a plain tint for now. Nothing is published.
+<p>
+<img src="docs/images/components-light.png" width="180" alt="Buttons, accents and the tab bar in the light theme">
+<img src="docs/images/components-dark.png" width="180" alt="The same screen in the dark theme">
+<img src="docs/images/inputs-light.png" width="180" alt="Switches and a segmented control">
+<img src="docs/images/screens-light.png" width="180" alt="A settings screen built from list rows">
+<img src="docs/images/glass-light.png" width="180" alt="Lens glass bending stripes behind a card and the tab bar">
+</p>
+
+**Status:** Android is feature-complete and tested; the public API is frozen for 0.1.0. On iOS everything compiles and glass is a plain tint for now. Nothing is published yet.
+
+## Components
+
+| Group | Components |
+|---|---|
+| Actions | `PaneButton`, `PaneIconButton`, `PaneMenu`, `PaneContextMenu`, `PaneSwipeBox` |
+| Choices | `PaneSegmented`, `PaneSwitch`, `PaneCheckbox`, `PaneRadioGroup`, `PaneChip`, `PaneSlider`, `PaneRangeSlider`, `PaneStepper`, `PaneSwatches`, `PaneAccentPicker` |
+| Text and pickers | `PaneTextField`, `PaneSearchBar`, `PaneSelectField`, `PaneDatePicker`, `PaneDateRangePicker`, `PaneTimePicker`, `PaneWheel` |
+| Navigation | `PaneTabBar`, `PaneTopBar`, `PaneLargeTitle`, `PanePageIndicator`, `PaneSheet` |
+| Lists | `PaneListSection`, `PaneListRow`, `PaneListSwitch`, `PaneListExpandable` |
+| Feedback | `PaneAlert`, `PaneToastHost`, `PaneBanner`, `PaneTooltipBox`, `PanePopover`, `PaneProgressBar`, `PaneSpinner`, `PanePullRefresh`, `PaneEmptyState`, `panePlaceholder` |
+| People and counts | `PaneAvatar`, `PaneAvatarStack`, `PaneBadge` |
+
+Every component handles pressed, focused and disabled states, large text, right-to-left layouts, screen readers and a keyboard. Touch targets are at least 48 dp.
 
 ## Modules
 
@@ -24,6 +46,18 @@ Open the folder in Android Studio and run `catalog.android`, or:
 ```
 
 Run the tests with `./gradlew testAndroidHostTest`.
+
+## Install
+
+PaneUI is not on Maven Central yet. Once it is, add the components to your shared module:
+
+```kotlin
+commonMain.dependencies {
+    implementation("io.github.frantica.paneui:paneui:0.1.0")
+}
+```
+
+It needs Compose Multiplatform 1.12 and Android 7 (API 24) or newer. It depends on Compose Foundation only, not Material.
 
 ## Example
 
@@ -74,6 +108,14 @@ The active tab or segment is the accent colour made of the same material: a dens
 Text in `PaneTheme.colors.ink` stays readable on every tier, whatever is behind the glass. So does `onAccent` on the active item.
 
 For an app without glass, pass `tier = PaneGlassTier.Matte` to `PaneTheme`.
+
+## Motion
+
+Every movement is one of five springs. Only what you drag or open overshoots; state changes settle without bounce. When the system asks for less motion, nothing bounces and placeholders stay still. `PaneTheme` follows the system setting by itself, and takes `reducedMotion` to override it.
+
+## API stability
+
+Each module keeps its public API in its `api/` folder, and the build fails if it changes by accident. Anything marked `@PaneInternalApi` is shared between PaneUI's own modules and may change in any release. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

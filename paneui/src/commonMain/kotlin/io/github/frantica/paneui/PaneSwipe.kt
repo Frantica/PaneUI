@@ -60,9 +60,13 @@ import io.github.frantica.paneui.tokens.PaneSpace
  */
 @Immutable
 public class PaneSwipeAction(
+    /** What it does, such as "Delete". Screen readers offer it as an action on the row. */
     public val label: String,
+    /** Runs when the action is tapped or the row is swiped all the way. */
     public val onAction: () -> Unit,
+    /** Shown above the label. */
     public val icon: ImageVector? = null,
+    /** True for something that can't be undone; it is red. */
     public val destructive: Boolean = false,
 )
 

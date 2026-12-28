@@ -11,9 +11,12 @@ import androidx.compose.ui.graphics.Color
 public class PaneAccent(
     /** What a person picking it hears and reads, such as "Indigo". */
     public val name: String,
+    /** The accent on a light page. */
     public val light: Color,
+    /** The accent on a dark page; the same as [light] unless it would vanish there. */
     public val dark: Color = light,
 ) {
+    /** The accent for a dark or a light page. */
     public fun color(isDark: Boolean): Color = if (isDark) dark else light
 
     override fun equals(other: Any?): Boolean =

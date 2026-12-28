@@ -29,6 +29,7 @@ public data class PaneSpring(val response: Float, val damping: Float) {
      */
     public fun calm(): PaneSpring = if (damping >= 1f) this else copy(damping = 1f)
 
+    /** This spring as a Compose animation spec, for `animate*AsState` and `Animatable`. */
     public fun <T> spec(visibilityThreshold: T? = null): SpringSpec<T> =
         spring(dampingRatio = damping, stiffness = stiffness, visibilityThreshold = visibilityThreshold)
 }
@@ -65,8 +66,10 @@ public object PaneMotion {
     /** One turn of a spinner, and one sweep of a progress bar that can't tell how far it is. */
     public const val spinMillis: Int = 1000
 
-    /** How long a glint takes to cross the screen, and how long it rests before the next. */
+    /** How long a glint takes to cross the screen. */
     public const val glintMillis: Long = 1400L
+
+    /** How long a glint rests before the next one, and before the first. */
     public const val glintRestMillis: Long = 1600L
 
     /** Holding a stepper button waits this long before it starts to repeat. */

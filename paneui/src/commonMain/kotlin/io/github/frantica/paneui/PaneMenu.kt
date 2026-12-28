@@ -83,6 +83,10 @@ public class PaneAnchor internal constructor() {
     internal val focus: FocusRequester = FocusRequester()
 }
 
+/**
+ * Creates a [PaneAnchor] for a menu, popover or select field. Put it on what opens it with
+ * `Modifier.paneAnchor(anchor)`.
+ */
 @Composable
 public fun rememberPaneAnchor(): PaneAnchor = remember { PaneAnchor() }
 

@@ -39,6 +39,7 @@ import io.github.frantica.paneui.tokens.PaneSpace
  */
 public enum class PaneButtonStyle { Prominent, Soft, Plain, Destructive }
 
+/** How tall a button is. Every size still takes a full touch target. */
 public enum class PaneButtonSize(internal val height: Dp, internal val padding: Dp) {
     /** Inside rows and toolbars. It still takes a full touch target. */
     Small(PaneSize.small, PaneSpace.m),
