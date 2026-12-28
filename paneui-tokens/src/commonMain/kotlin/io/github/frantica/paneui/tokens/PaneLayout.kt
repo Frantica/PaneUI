@@ -143,6 +143,7 @@ public object PaneRadius {
  * How content fades into the page where it scrolls under a floating bar, so the bar reads as a
  * layer above it rather than a shape lost in the words behind.
  */
+@PaneInternalApi
 public object PaneScrollEdge {
     /** How much of the page colour covers content at the very edge of the screen. */
     public const val strength: Float = 0.9f
@@ -154,6 +155,7 @@ public object PaneScrollEdge {
  * The glint that crosses waiting placeholders, as light crosses a sheet of glass you tilt. It is
  * measured on the screen, not on each shape, so a group of placeholders lights up as one pane.
  */
+@PaneInternalApi
 public object PaneGlint {
     /** How wide the band of light is. */
     public val band: Dp = 96.dp
@@ -164,6 +166,7 @@ public object PaneGlint {
 }
 
 /** The shadow under a small raised part, such as the thumb of a selector. */
+@PaneInternalApi
 public object PaneLift {
     public val blur: Dp = 10.dp
     public val drop: Dp = 2.dp

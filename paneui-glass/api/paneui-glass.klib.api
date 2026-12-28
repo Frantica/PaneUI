@@ -1,0 +1,35 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.frantica.paneui:paneui-glass>
+final enum class io.github.frantica.paneui.glass/PaneGlassTier : kotlin/Enum<io.github.frantica.paneui.glass/PaneGlassTier> { // io.github.frantica.paneui.glass/PaneGlassTier|null[0]
+    enum entry Frost // io.github.frantica.paneui.glass/PaneGlassTier.Frost|null[0]
+    enum entry Lens // io.github.frantica.paneui.glass/PaneGlassTier.Lens|null[0]
+    enum entry Matte // io.github.frantica.paneui.glass/PaneGlassTier.Matte|null[0]
+    enum entry Veil // io.github.frantica.paneui.glass/PaneGlassTier.Veil|null[0]
+
+    final val entries // io.github.frantica.paneui.glass/PaneGlassTier.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.frantica.paneui.glass/PaneGlassTier> // io.github.frantica.paneui.glass/PaneGlassTier.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.frantica.paneui.glass/PaneGlassTier // io.github.frantica.paneui.glass/PaneGlassTier.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.frantica.paneui.glass/PaneGlassTier> // io.github.frantica.paneui.glass/PaneGlassTier.values|values#static(){}[0]
+}
+
+final class io.github.frantica.paneui.glass/PaneBackdrop // io.github.frantica.paneui.glass/PaneBackdrop|null[0]
+
+final val io.github.frantica.paneui.glass/io_github_frantica_paneui_glass_PaneBackdrop$stableprop // io.github.frantica.paneui.glass/io_github_frantica_paneui_glass_PaneBackdrop$stableprop|#static{}io_github_frantica_paneui_glass_PaneBackdrop$stableprop[0]
+
+final fun (androidx.compose.ui/Modifier).io.github.frantica.paneui.glass/paneActiveGlass(io.github.frantica.paneui.glass/PaneBackdrop?, io.github.frantica.paneui.tokens/PaneColors, androidx.compose.ui.unit/Dp, io.github.frantica.paneui.glass/PaneGlassTier): androidx.compose.ui/Modifier // io.github.frantica.paneui.glass/paneActiveGlass|paneActiveGlass@androidx.compose.ui.Modifier(io.github.frantica.paneui.glass.PaneBackdrop?;io.github.frantica.paneui.tokens.PaneColors;androidx.compose.ui.unit.Dp;io.github.frantica.paneui.glass.PaneGlassTier){}[0]
+final fun (androidx.compose.ui/Modifier).io.github.frantica.paneui.glass/paneBackdrop(io.github.frantica.paneui.glass/PaneBackdrop): androidx.compose.ui/Modifier // io.github.frantica.paneui.glass/paneBackdrop|paneBackdrop@androidx.compose.ui.Modifier(io.github.frantica.paneui.glass.PaneBackdrop){}[0]
+final fun (androidx.compose.ui/Modifier).io.github.frantica.paneui.glass/paneCapsuleShadow(kotlin/Function0<kotlin/Float> = ...): androidx.compose.ui/Modifier // io.github.frantica.paneui.glass/paneCapsuleShadow|paneCapsuleShadow@androidx.compose.ui.Modifier(kotlin.Function0<kotlin.Float>){}[0]
+final fun (androidx.compose.ui/Modifier).io.github.frantica.paneui.glass/paneGlass(io.github.frantica.paneui.glass/PaneBackdrop, io.github.frantica.paneui.tokens/PaneColors, androidx.compose.ui.unit/Dp, io.github.frantica.paneui.glass/PaneGlassTier): androidx.compose.ui/Modifier // io.github.frantica.paneui.glass/paneGlass|paneGlass@androidx.compose.ui.Modifier(io.github.frantica.paneui.glass.PaneBackdrop;io.github.frantica.paneui.tokens.PaneColors;androidx.compose.ui.unit.Dp;io.github.frantica.paneui.glass.PaneGlassTier){}[0]
+final fun (androidx.compose.ui/Modifier).io.github.frantica.paneui.glass/paneLens(androidx.compose.ui.unit/Dp, io.github.frantica.paneui.glass/PaneGlassTier, kotlin/Function0<kotlin/Boolean>): androidx.compose.ui/Modifier // io.github.frantica.paneui.glass/paneLens|paneLens@androidx.compose.ui.Modifier(androidx.compose.ui.unit.Dp;io.github.frantica.paneui.glass.PaneGlassTier;kotlin.Function0<kotlin.Boolean>){}[0]
+final fun (androidx.compose.ui/Modifier).io.github.frantica.paneui.glass/paneSurface(androidx.compose.ui.graphics/Color, io.github.frantica.paneui.tokens/PaneColors, androidx.compose.ui.unit/Dp, io.github.frantica.paneui.glass/PaneGlassTier): androidx.compose.ui/Modifier // io.github.frantica.paneui.glass/paneSurface|paneSurface@androidx.compose.ui.Modifier(androidx.compose.ui.graphics.Color;io.github.frantica.paneui.tokens.PaneColors;androidx.compose.ui.unit.Dp;io.github.frantica.paneui.glass.PaneGlassTier){}[0]
+final fun (androidx.compose.ui/Modifier).io.github.frantica.paneui.glass/paneSurface(androidx.compose.ui.graphics/Color, io.github.frantica.paneui.tokens/PaneColors, kotlin/Function0<androidx.compose.ui.unit/Dp>, io.github.frantica.paneui.glass/PaneGlassTier): androidx.compose.ui/Modifier // io.github.frantica.paneui.glass/paneSurface|paneSurface@androidx.compose.ui.Modifier(androidx.compose.ui.graphics.Color;io.github.frantica.paneui.tokens.PaneColors;kotlin.Function0<androidx.compose.ui.unit.Dp>;io.github.frantica.paneui.glass.PaneGlassTier){}[0]
+final fun io.github.frantica.paneui.glass/io_github_frantica_paneui_glass_PaneBackdrop$stableprop_getter(): kotlin/Int // io.github.frantica.paneui.glass/io_github_frantica_paneui_glass_PaneBackdrop$stableprop_getter|io_github_frantica_paneui_glass_PaneBackdrop$stableprop_getter(){}[0]
+final fun io.github.frantica.paneui.glass/rememberPaneBackdrop(androidx.compose.runtime/Composer?, kotlin/Int): io.github.frantica.paneui.glass/PaneBackdrop // io.github.frantica.paneui.glass/rememberPaneBackdrop|rememberPaneBackdrop(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.github.frantica.paneui.glass/rememberPaneGlassTier(androidx.compose.runtime/Composer?, kotlin/Int): io.github.frantica.paneui.glass/PaneGlassTier // io.github.frantica.paneui.glass/rememberPaneGlassTier|rememberPaneGlassTier(androidx.compose.runtime.Composer?;kotlin.Int){}[0]

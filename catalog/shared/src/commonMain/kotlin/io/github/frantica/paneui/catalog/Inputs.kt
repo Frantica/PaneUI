@@ -32,7 +32,7 @@ import io.github.frantica.paneui.PaneRangeSlider
 import io.github.frantica.paneui.PaneStepper
 import io.github.frantica.paneui.PaneDatePicker
 import io.github.frantica.paneui.PaneDateRangePicker
-import io.github.frantica.paneui.localMonthName
+import io.github.frantica.paneui.paneMonthName
 import kotlinx.datetime.daysUntil
 import io.github.frantica.paneui.PaneSwitch
 import io.github.frantica.paneui.PaneCheckbox
@@ -279,7 +279,7 @@ private fun Pickers() {
         when {
             from == null -> "Pick the first day of a trip"
             to == null -> "Now pick the last day"
-            else -> "Trip: ${from.daysUntil(to) + 1} days, ${from.day} ${localMonthName(from.month)} to ${to.day} ${localMonthName(to.month)}"
+            else -> "Trip: ${from.daysUntil(to) + 1} days, ${from.day} ${paneMonthName(from.month)} to ${to.day} ${paneMonthName(to.month)}"
         },
     )
     PaneDateRangePicker(tripStart, tripEnd, { s, e -> tripStart = s; tripEnd = e })

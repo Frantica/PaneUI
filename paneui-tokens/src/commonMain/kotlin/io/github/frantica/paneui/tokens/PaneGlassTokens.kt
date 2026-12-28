@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 
 /** How one kind of lens bends what is behind it. */
 @Immutable
+@PaneInternalApi
 public data class PaneOptic(
     val blur: Dp,
     /** Width of the curved band around the edge. The middle of the glass is flat. */
@@ -20,6 +21,7 @@ public data class PaneOptic(
 )
 
 /** The shape of the glass itself: how thick its edge is and how far it bends light. */
+@PaneInternalApi
 public object PaneOptics {
     /**
      * Floating panes and bars: a thick lens that magnifies a little and bends hard at the edge, so
@@ -62,6 +64,7 @@ public object PaneOptics {
 
 /** Glass colours for one palette. Each keeps the text drawn on it readable over any content. */
 @Immutable
+@PaneInternalApi
 public data class PaneGlassColors(
     /** Mixed into lens glass, so shapes behind it soften and it reads as a material. */
     val wash: Color,
@@ -95,6 +98,7 @@ private const val GlassTextContrast = MinTextContrast * 1.04f
 private const val VeilOpacity = 0.96f
 
 /** Neutral glass, for text in `ink`. */
+@PaneInternalApi
 public fun paneGlassColors(colors: PaneColors): PaneGlassColors {
     return PaneGlassColors(
         wash = colors.floating.copy(alpha = if (colors.isDark) 0.58f else 0.52f),
@@ -111,6 +115,7 @@ public fun paneGlassColors(colors: PaneColors): PaneGlassColors {
 }
 
 /** Glass tinted with the accent for whatever is active, for text in `onAccent`. */
+@PaneInternalApi
 public fun paneActiveGlassColors(colors: PaneColors): PaneGlassColors {
     val dims = colors.onAccent == Color.White
     return PaneGlassColors(

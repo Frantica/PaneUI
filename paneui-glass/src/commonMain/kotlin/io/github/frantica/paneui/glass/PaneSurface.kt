@@ -19,6 +19,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import io.github.frantica.paneui.tokens.PaneInternalApi
 import io.github.frantica.paneui.tokens.PaneColors
 import io.github.frantica.paneui.tokens.PaneOptics
 import io.github.frantica.paneui.tokens.paneCorner
@@ -28,6 +29,7 @@ import kotlin.math.ceil
  * Fills a control that is part of the content, where there is nothing behind it to see through.
  * Glass tiers light its edge, so it belongs with the glass floating above it. Matte is plain.
  */
+@PaneInternalApi
 public fun Modifier.paneSurface(color: Color, colors: PaneColors, radius: Dp, tier: PaneGlassTier): Modifier =
     drawWithCache {
         val outline = paneCorner(radius.toPx(), size).path(size)
@@ -39,6 +41,7 @@ public fun Modifier.paneSurface(color: Color, colors: PaneColors, radius: Dp, ti
  * The same surface with a [radius] that changes, such as a button's corner as it is pressed. The
  * radius is read while drawing, so an animated corner redraws the surface without recomposing it.
  */
+@PaneInternalApi
 public fun Modifier.paneSurface(color: Color, colors: PaneColors, radius: () -> Dp, tier: PaneGlassTier): Modifier =
     drawWithCache {
         val outline = paneCorner(radius().toPx(), size).path(size)
@@ -61,6 +64,7 @@ internal fun DrawScope.drawSurface(outline: Path, color: Color, rim: Color, tier
  * While [crossing] is false nothing may touch the curved edge, and the content is drawn directly.
  * That is much cheaper, so return true only while something slides under the edge.
  */
+@PaneInternalApi
 public fun Modifier.paneLens(radius: Dp, tier: PaneGlassTier, crossing: () -> Boolean): Modifier =
     this then LensElement(radius, minOf(tier, bestGlassTier), crossing)
 

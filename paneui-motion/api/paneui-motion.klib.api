@@ -1,0 +1,65 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.frantica.paneui:paneui-motion>
+final class io.github.frantica.paneui.motion/PaneSpring { // io.github.frantica.paneui.motion/PaneSpring|null[0]
+    constructor <init>(kotlin/Float, kotlin/Float) // io.github.frantica.paneui.motion/PaneSpring.<init>|<init>(kotlin.Float;kotlin.Float){}[0]
+
+    final val damping // io.github.frantica.paneui.motion/PaneSpring.damping|{}damping[0]
+        final fun <get-damping>(): kotlin/Float // io.github.frantica.paneui.motion/PaneSpring.damping.<get-damping>|<get-damping>(){}[0]
+    final val response // io.github.frantica.paneui.motion/PaneSpring.response|{}response[0]
+        final fun <get-response>(): kotlin/Float // io.github.frantica.paneui.motion/PaneSpring.response.<get-response>|<get-response>(){}[0]
+    final val stiffness // io.github.frantica.paneui.motion/PaneSpring.stiffness|{}stiffness[0]
+        final fun <get-stiffness>(): kotlin/Float // io.github.frantica.paneui.motion/PaneSpring.stiffness.<get-stiffness>|<get-stiffness>(){}[0]
+
+    final fun <#A1: kotlin/Any?> spec(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // io.github.frantica.paneui.motion/PaneSpring.spec|spec(0:0?){0§<kotlin.Any?>}[0]
+    final fun calm(): io.github.frantica.paneui.motion/PaneSpring // io.github.frantica.paneui.motion/PaneSpring.calm|calm(){}[0]
+    final fun component1(): kotlin/Float // io.github.frantica.paneui.motion/PaneSpring.component1|component1(){}[0]
+    final fun component2(): kotlin/Float // io.github.frantica.paneui.motion/PaneSpring.component2|component2(){}[0]
+    final fun copy(kotlin/Float = ..., kotlin/Float = ...): io.github.frantica.paneui.motion/PaneSpring // io.github.frantica.paneui.motion/PaneSpring.copy|copy(kotlin.Float;kotlin.Float){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.frantica.paneui.motion/PaneSpring.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.frantica.paneui.motion/PaneSpring.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.frantica.paneui.motion/PaneSpring.toString|toString(){}[0]
+}
+
+final object io.github.frantica.paneui.motion/PaneMotion { // io.github.frantica.paneui.motion/PaneMotion|null[0]
+    final const val glintMillis // io.github.frantica.paneui.motion/PaneMotion.glintMillis|{}glintMillis[0]
+        final fun <get-glintMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.glintMillis.<get-glintMillis>|<get-glintMillis>(){}[0]
+    final const val glintRestMillis // io.github.frantica.paneui.motion/PaneMotion.glintRestMillis|{}glintRestMillis[0]
+        final fun <get-glintRestMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.glintRestMillis.<get-glintRestMillis>|<get-glintRestMillis>(){}[0]
+    final const val holdStartMillis // io.github.frantica.paneui.motion/PaneMotion.holdStartMillis|{}holdStartMillis[0]
+        final fun <get-holdStartMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.holdStartMillis.<get-holdStartMillis>|<get-holdStartMillis>(){}[0]
+    final const val pressHoldMillis // io.github.frantica.paneui.motion/PaneMotion.pressHoldMillis|{}pressHoldMillis[0]
+        final fun <get-pressHoldMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.pressHoldMillis.<get-pressHoldMillis>|<get-pressHoldMillis>(){}[0]
+    final const val repeatDelayMillis // io.github.frantica.paneui.motion/PaneMotion.repeatDelayMillis|{}repeatDelayMillis[0]
+        final fun <get-repeatDelayMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.repeatDelayMillis.<get-repeatDelayMillis>|<get-repeatDelayMillis>(){}[0]
+    final const val repeatMillis // io.github.frantica.paneui.motion/PaneMotion.repeatMillis|{}repeatMillis[0]
+        final fun <get-repeatMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.repeatMillis.<get-repeatMillis>|<get-repeatMillis>(){}[0]
+    final const val spinMillis // io.github.frantica.paneui.motion/PaneMotion.spinMillis|{}spinMillis[0]
+        final fun <get-spinMillis>(): kotlin/Int // io.github.frantica.paneui.motion/PaneMotion.spinMillis.<get-spinMillis>|<get-spinMillis>(){}[0]
+    final const val toastMillis // io.github.frantica.paneui.motion/PaneMotion.toastMillis|{}toastMillis[0]
+        final fun <get-toastMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.toastMillis.<get-toastMillis>|<get-toastMillis>(){}[0]
+    final const val tooltipMillis // io.github.frantica.paneui.motion/PaneMotion.tooltipMillis|{}tooltipMillis[0]
+        final fun <get-tooltipMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.tooltipMillis.<get-tooltipMillis>|<get-tooltipMillis>(){}[0]
+
+    final val emerge // io.github.frantica.paneui.motion/PaneMotion.emerge|{}emerge[0]
+        final fun <get-emerge>(): io.github.frantica.paneui.motion/PaneSpring // io.github.frantica.paneui.motion/PaneMotion.emerge.<get-emerge>|<get-emerge>(){}[0]
+    final val glide // io.github.frantica.paneui.motion/PaneMotion.glide|{}glide[0]
+        final fun <get-glide>(): io.github.frantica.paneui.motion/PaneSpring // io.github.frantica.paneui.motion/PaneMotion.glide.<get-glide>|<get-glide>(){}[0]
+    final val liquid // io.github.frantica.paneui.motion/PaneMotion.liquid|{}liquid[0]
+        final fun <get-liquid>(): io.github.frantica.paneui.motion/PaneSpring // io.github.frantica.paneui.motion/PaneMotion.liquid.<get-liquid>|<get-liquid>(){}[0]
+    final val settle // io.github.frantica.paneui.motion/PaneMotion.settle|{}settle[0]
+        final fun <get-settle>(): io.github.frantica.paneui.motion/PaneSpring // io.github.frantica.paneui.motion/PaneMotion.settle.<get-settle>|<get-settle>(){}[0]
+    final val snap // io.github.frantica.paneui.motion/PaneMotion.snap|{}snap[0]
+        final fun <get-snap>(): io.github.frantica.paneui.motion/PaneSpring // io.github.frantica.paneui.motion/PaneMotion.snap.<get-snap>|<get-snap>(){}[0]
+}
+
+final val io.github.frantica.paneui.motion/io_github_frantica_paneui_motion_PaneMotion$stableprop // io.github.frantica.paneui.motion/io_github_frantica_paneui_motion_PaneMotion$stableprop|#static{}io_github_frantica_paneui_motion_PaneMotion$stableprop[0]
+final val io.github.frantica.paneui.motion/io_github_frantica_paneui_motion_PaneSpring$stableprop // io.github.frantica.paneui.motion/io_github_frantica_paneui_motion_PaneSpring$stableprop|#static{}io_github_frantica_paneui_motion_PaneSpring$stableprop[0]
+
+final fun io.github.frantica.paneui.motion/io_github_frantica_paneui_motion_PaneMotion$stableprop_getter(): kotlin/Int // io.github.frantica.paneui.motion/io_github_frantica_paneui_motion_PaneMotion$stableprop_getter|io_github_frantica_paneui_motion_PaneMotion$stableprop_getter(){}[0]
+final fun io.github.frantica.paneui.motion/io_github_frantica_paneui_motion_PaneSpring$stableprop_getter(): kotlin/Int // io.github.frantica.paneui.motion/io_github_frantica_paneui_motion_PaneSpring$stableprop_getter|io_github_frantica_paneui_motion_PaneSpring$stableprop_getter(){}[0]

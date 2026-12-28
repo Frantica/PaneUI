@@ -44,6 +44,7 @@ public data class PaneShape(val radius: Dp) : Shape {
  * point where the straight edges would meet.
  */
 @Immutable
+@PaneInternalApi
 public data class PaneCorner(val extent: Float, val power: Float) {
     /** True when the curve is a plain circle, as on a capsule. */
     public val isCircular: Boolean get() = abs(power - 2f) < 0.01f
@@ -84,6 +85,7 @@ public data class PaneCorner(val extent: Float, val power: Float) {
  * Finds the corner that cuts as deep as a circle of [radius] but starts earlier. When the shape
  * is too small for the longer curve it turns into a plain circle, so capsules have round ends.
  */
+@PaneInternalApi
 public fun paneCorner(radius: Float, size: Size): PaneCorner {
     val half = size.minDimension / 2
     val fitted = min(radius, half)

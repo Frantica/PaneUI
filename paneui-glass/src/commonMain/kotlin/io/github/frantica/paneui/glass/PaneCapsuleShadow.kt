@@ -16,6 +16,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import io.github.frantica.paneui.tokens.PaneInternalApi
 import io.github.frantica.paneui.tokens.PaneLift
 import io.github.frantica.paneui.tokens.PaneRadius
 import io.github.frantica.paneui.tokens.PaneShape
@@ -28,6 +29,7 @@ import kotlin.math.ceil
  * A normal drop shadow is blurred again for every new size, which is too slow to do each frame.
  * This one is blurred once for a short capsule, and only its flat middle is stretched.
  */
+@PaneInternalApi
 public fun Modifier.paneCapsuleShadow(lift: () -> Float = { 1f }): Modifier = this then CapsuleShadowElement(lift)
 
 private data class CapsuleShadowElement(val lift: () -> Float) : ModifierNodeElement<CapsuleShadowNode>() {

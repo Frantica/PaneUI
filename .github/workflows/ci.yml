@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew testAndroidHostTest :catalog:android:assembleDebug
+      - run: ./gradlew checkKotlinAbi testAndroidHostTest :catalog:android:assembleDebug
 
   # Xcode only exists on macOS, so iOS tests run on a hosted Mac.
   ios:

@@ -7,8 +7,13 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 
 /** Colours named by the job they do, never by how they look. */
+/**
+ * Built by [paneColors]. The constructor and `copy` are internal, so adding a role in a later
+ * release never breaks an app.
+ */
 @Immutable
-public data class PaneColors(
+@ConsistentCopyVisibility
+public data class PaneColors internal constructor(
     val background: Color,
     val surface: Color,
     /**

@@ -107,7 +107,7 @@ public fun PaneTimePicker(
     time: LocalTime,
     onTimeChange: (LocalTime) -> Unit,
     modifier: Modifier = Modifier,
-    use24Hour: Boolean = localUses24HourClock(),
+    use24Hour: Boolean = paneUses24HourClock(),
     minuteStep: Int = 1,
     enabled: Boolean = true,
     tier: PaneGlassTier = PaneTheme.tier,

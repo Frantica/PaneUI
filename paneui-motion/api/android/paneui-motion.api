@@ -1,0 +1,37 @@
+public final class io/github/frantica/paneui/motion/PaneMotion {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/frantica/paneui/motion/PaneMotion;
+	public static final field glintMillis J
+	public static final field glintRestMillis J
+	public static final field holdStartMillis J
+	public static final field pressHoldMillis J
+	public static final field repeatDelayMillis J
+	public static final field repeatMillis J
+	public static final field spinMillis I
+	public static final field toastMillis J
+	public static final field tooltipMillis J
+	public final fun getEmerge ()Lio/github/frantica/paneui/motion/PaneSpring;
+	public final fun getGlide ()Lio/github/frantica/paneui/motion/PaneSpring;
+	public final fun getLiquid ()Lio/github/frantica/paneui/motion/PaneSpring;
+	public final fun getSettle ()Lio/github/frantica/paneui/motion/PaneSpring;
+	public final fun getSnap ()Lio/github/frantica/paneui/motion/PaneSpring;
+}
+
+public final class io/github/frantica/paneui/motion/PaneSpring {
+	public static final field $stable I
+	public fun <init> (FF)V
+	public final fun calm ()Lio/github/frantica/paneui/motion/PaneSpring;
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun copy (FF)Lio/github/frantica/paneui/motion/PaneSpring;
+	public static synthetic fun copy$default (Lio/github/frantica/paneui/motion/PaneSpring;FFILjava/lang/Object;)Lio/github/frantica/paneui/motion/PaneSpring;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDamping ()F
+	public final fun getResponse ()F
+	public final fun getStiffness ()F
+	public fun hashCode ()I
+	public final fun spec (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
+	public static synthetic fun spec$default (Lio/github/frantica/paneui/motion/PaneSpring;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
+	public fun toString ()Ljava/lang/String;
+}
+

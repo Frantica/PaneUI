@@ -8,8 +8,13 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /** Text roles. The default face is the platform's own, so apps feel native until a theme decides otherwise. */
+/**
+ * Built by [paneType]. The constructor and `copy` are internal, so adding a role in a later
+ * release never breaks an app.
+ */
 @Immutable
-public data class PaneType(
+@ConsistentCopyVisibility
+public data class PaneType internal constructor(
     val largeTitle: TextStyle,
     val title: TextStyle,
     val headline: TextStyle,

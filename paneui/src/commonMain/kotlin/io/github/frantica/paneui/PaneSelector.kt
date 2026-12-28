@@ -73,12 +73,20 @@ import kotlinx.coroutines.launch
  * without a count, sits on the [icon], such as unread messages on a tab.
  */
 @Immutable
-public data class PaneOption(
-    val label: String,
-    val icon: ImageVector? = null,
-    val badge: Int = 0,
-    val dot: Boolean = false,
-)
+public class PaneOption(
+    public val label: String,
+    public val icon: ImageVector? = null,
+    public val badge: Int = 0,
+    public val dot: Boolean = false,
+) {
+    // A plain class, not a data class, so a later release can add a field without breaking apps.
+    override fun equals(other: Any?): Boolean =
+        other is PaneOption && other.label == label && other.icon == icon && other.badge == badge && other.dot == dot
+
+    override fun hashCode(): Int = ((label.hashCode() * 31 + (icon?.hashCode() ?: 0)) * 31 + badge) * 31 + dot.hashCode()
+
+    override fun toString(): String = "PaneOption($label)"
+}
 
 /**
  * Picks one of a few short [options], such as list, grid or map. Two to five fit best.

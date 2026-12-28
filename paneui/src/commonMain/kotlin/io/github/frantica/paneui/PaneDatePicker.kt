@@ -95,9 +95,9 @@ public fun PaneDatePicker(
     modifier: Modifier = Modifier,
     min: LocalDate? = null,
     max: LocalDate? = null,
-    firstDayOfWeek: DayOfWeek = localFirstDayOfWeek(),
-    monthName: (Month) -> String = ::localMonthName,
-    dayName: (DayOfWeek) -> String = ::localDayName,
+    firstDayOfWeek: DayOfWeek = paneFirstDayOfWeek(),
+    monthName: (Month) -> String = ::paneMonthName,
+    dayName: (DayOfWeek) -> String = ::paneDayName,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
     Calendar(selected, null, onSelect, modifier, min, max, firstDayOfWeek, monthName, dayName, tier)
@@ -118,9 +118,9 @@ public fun PaneDateRangePicker(
     modifier: Modifier = Modifier,
     min: LocalDate? = null,
     max: LocalDate? = null,
-    firstDayOfWeek: DayOfWeek = localFirstDayOfWeek(),
-    monthName: (Month) -> String = ::localMonthName,
-    dayName: (DayOfWeek) -> String = ::localDayName,
+    firstDayOfWeek: DayOfWeek = paneFirstDayOfWeek(),
+    monthName: (Month) -> String = ::paneMonthName,
+    dayName: (DayOfWeek) -> String = ::paneDayName,
     tier: PaneGlassTier = PaneTheme.tier,
 ) {
     val from by rememberUpdatedState(start)

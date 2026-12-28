@@ -87,7 +87,7 @@ public fun PanePageIndicator(
 }
 
 /** "Page 2 of 5", for screen readers. [page] counts from 1. */
-public fun englishPageOf(page: Int, count: Int): String = "Page $page of $count"
+internal fun englishPageOf(page: Int, count: Int): String = "Page $page of $count"
 
 @Composable
 private fun PageDots(

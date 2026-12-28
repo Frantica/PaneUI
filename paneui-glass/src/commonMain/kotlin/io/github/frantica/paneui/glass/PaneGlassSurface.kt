@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.frantica.paneui.tokens.PaneInternalApi
 import io.github.frantica.paneui.tokens.PaneColors
 import io.github.frantica.paneui.tokens.PaneCorner
 import io.github.frantica.paneui.tokens.PaneGlassColors
@@ -73,6 +74,7 @@ public fun Modifier.paneGlass(
  *
  * Pass null as the [backdrop] for a selector that is part of the content, not floating above it.
  */
+@PaneInternalApi
 public fun Modifier.paneActiveGlass(
     backdrop: PaneBackdrop?,
     colors: PaneColors,

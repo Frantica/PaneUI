@@ -1,8 +1,10 @@
 package io.github.frantica.paneui.catalog
 
+import io.github.frantica.paneui.tokens.PaneShape
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.PanePlaceholderLines
 import io.github.frantica.paneui.panePlaceholder
+import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -28,8 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.github.frantica.paneui.PaneBadge
 import io.github.frantica.paneui.PanePageIndicator
-import io.github.frantica.paneui.glass.PaneGlassTier
-import io.github.frantica.paneui.glass.paneSurface
 import io.github.frantica.paneui.tokens.PaneRadius
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -128,7 +128,7 @@ internal fun ColumnScope.Pages() {
         Column(
             Modifier
                 .fillMaxWidth()
-                .paneSurface(colors.raised, colors, PaneRadius.container, PaneGlassTier.Matte)
+                .background(colors.raised, PaneShape(PaneRadius.container))
                 .padding(PaneSpace.xl),
             verticalArrangement = Arrangement.spacedBy(PaneSpace.xs),
         ) {

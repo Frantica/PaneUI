@@ -1,5 +1,6 @@
 // Every multiplatform module applies this: Android + iOS targets, Compose, explicit public API.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
@@ -18,6 +19,16 @@ fun sdk(name: String) = versions.findVersion(name).get().requiredVersion.toInt()
 
 kotlin {
     explicitApi()
+
+    // The public API is kept in each module's api/ folder. `checkKotlinAbi` (part of `check`) fails
+    // when it changes; run `updateKotlinAbi` to accept a change on purpose. The demo has no API to keep.
+    if (!path.startsWith(":catalog")) {
+        @OptIn(ExperimentalAbiValidation::class)
+        abiValidation {}
+        // The library's modules share some internals with each other. The demo doesn't opt in, so it
+        // proves the public API is enough to build an app.
+        compilerOptions { optIn.add("io.github.frantica.paneui.tokens.PaneInternalApi") }
+    }
 
     android {
         // :paneui-tokens -> io.github.frantica.paneui.tokens, :catalog:shared -> ...paneui.catalog.shared
