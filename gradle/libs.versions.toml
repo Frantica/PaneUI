@@ -18,6 +18,11 @@ navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:nav
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version = "0.7.1" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 
+# Only the demo's gallery tests use these: they draw each component for the website (docs/).
+# Robolectric 4.13 runs Android 14 (API 34) on the JVM with real graphics.
+robolectric = { module = "org.robolectric:robolectric", version = "4.13" }
+junit = { module = "junit:junit", version = "4.13.2" }
+
 # Used by build-logic
 plugin-agp = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 plugin-kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

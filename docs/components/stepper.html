@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stepper · PaneUI</title>
+<meta name="description" content="Counts up or down in steps. A button that would leave the range is disabled; holding a button repeats.">
+<link rel="stylesheet" href="../site.css">
+<style>:root { --stage-light: #FCFDFE; --stage-dark: #0E0F13; }</style>
+<script src="../site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html">PaneUI</a>
+  <nav class="links" aria-label="Site">
+    <a href="../index.html">Components</a>
+    <a href="https://github.com/Frantica/PaneUI/blob/main/docs/principles.md">Principles</a>
+    <a href="https://github.com/Frantica/PaneUI">GitHub</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Switch between light and dark">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="9" /></svg>
+  </button>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Components">
+<p class="side-group">Actions</p>
+<ul>
+<li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/icon-button.html">Icon button</a></li>
+<li><a href="../components/menu.html">Menu</a></li>
+<li><a href="../components/context-menu.html">Context menu</a></li>
+<li><a href="../components/swipe-box.html">Swipe actions</a></li>
+</ul>
+<p class="side-group">Choices</p>
+<ul>
+<li><a href="../components/segmented.html">Segmented control</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/range-slider.html">Range slider</a></li>
+<li><a href="../components/stepper.html" aria-current="page">Stepper</a></li>
+<li><a href="../components/swatches.html">Swatches</a></li>
+<li><a href="../components/accent-picker.html">Accent picker</a></li>
+</ul>
+<p class="side-group">Text and pickers</p>
+<ul>
+<li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/search-bar.html">Search bar</a></li>
+<li><a href="../components/select-field.html">Select field</a></li>
+<li><a href="../components/date-picker.html">Date picker</a></li>
+<li><a href="../components/date-range-picker.html">Date range picker</a></li>
+<li><a href="../components/time-picker.html">Time picker</a></li>
+<li><a href="../components/wheel.html">Wheel</a></li>
+</ul>
+<p class="side-group">Navigation</p>
+<ul>
+<li><a href="../components/tab-bar.html">Tab bar</a></li>
+<li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/large-title.html">Large title</a></li>
+<li><a href="../components/page-indicator.html">Page indicator</a></li>
+<li><a href="../components/sheet.html">Sheet</a></li>
+</ul>
+<p class="side-group">Lists</p>
+<ul>
+<li><a href="../components/list-section.html">List section</a></li>
+<li><a href="../components/list-row.html">List row</a></li>
+<li><a href="../components/list-switch.html">List switch</a></li>
+<li><a href="../components/list-expandable.html">Expandable row</a></li>
+</ul>
+<p class="side-group">Feedback</p>
+<ul>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/banner.html">Banner</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/pull-refresh.html">Pull to refresh</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/placeholder.html">Placeholder</a></li>
+</ul>
+<p class="side-group">People and counts</p>
+<ul>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/avatar-stack.html">Avatar stack</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+</ul>
+</nav>
+<main id="main">
+<p class="eyebrow"><a href="../index.html#choices">Choices</a></p>
+<h1>Stepper</h1>
+<p class="call"><code>PaneStepper</code></p>
+<p class="lead">Counts up or down in steps. A button that would leave the range is disabled; holding a button repeats.</p>
+<section class="shots">
+<figure class="shot wide">
+  <div class="stage"><img class="light" src="../gallery/stepper-with-a-label-light.png" width="320" height="216" alt="With a label"><img class="dark" src="../gallery/stepper-with-a-label-dark.png" width="320" height="216" alt="With a label, dark theme"></div>
+  <figcaption>With a label</figcaption>
+</figure>
+<figure class="shot">
+  <div class="stage"><img class="light" src="../gallery/stepper-count-light.gif" width="176" height="96" alt="Count"><img class="dark" src="../gallery/stepper-count-dark.gif" width="176" height="96" alt="Count, dark theme"></div>
+  <figcaption>Count <span class="tag">Motion</span></figcaption>
+</figure>
+</section>
+<section><h2>Usage</h2>
+<pre class="code"><code><span class="k">var</span> servings <span class="k">by</span> remember { mutableIntStateOf(2) }
+
+PaneStepper(value = servings, onValueChange = { servings = it }, range = 1..12, label = <span class="s">&quot;Servings&quot;</span>)</code></pre></section>
+<section><h2>Main parameters</h2>
+<table class="params"><tbody>
+<tr><th scope="row"><code>value / onValueChange</code></th><td>The count, and each change.</td></tr>
+<tr><th scope="row"><code>range</code></th><td>The lowest and highest value.</td></tr>
+<tr><th scope="row"><code>label</code></th><td>Text before the stepper.</td></tr>
+<tr><th scope="row"><code>step</code></th><td>How much one press adds, 1 by default.</td></tr>
+<tr><th scope="row"><code>enabled</code></th><td>False dims it and ignores taps.</td></tr>
+</tbody></table></section>
+<nav class="pager" aria-label="More components"><a class="prev" href="range-slider.html"><span>Previous</span>Range slider</a><a class="next" href="swatches.html"><span>Next</span>Swatches</a></nav>
+
+</main>
+</div>
+<footer class="foot">PaneUI 0.1.0 · Apache 2.0 · <a href="https://github.com/Frantica/PaneUI">Source on GitHub</a></footer>
+</body>
+</html>
