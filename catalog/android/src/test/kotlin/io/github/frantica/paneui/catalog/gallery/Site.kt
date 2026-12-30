@@ -1,179 +1,292 @@
 package io.github.frantica.paneui.catalog.gallery
 
+import io.github.frantica.paneui.tokens.PaneAccents
 import java.io.File
 
-/** What was drawn for one shot: its light and dark pictures. */
+/** One shot, drawn in both themes. */
 internal class Drawn(val shot: Shot, val light: Picture, val dark: Picture)
 
+/** Everything a page needs about one component. */
+internal class Page(val entry: Entry, val shots: List<Drawn>, val api: List<Signature>) {
+    /** The KDoc, or the entry's own summary where a component has none. */
+    val doc: List<String> get() = api.firstOrNull()?.doc?.takeIf { it.isNotEmpty() } ?: listOf(entry.summary)
+    val lead: String get() = doc.first().let { it.substringBefore(". ") + if (it.contains(". ")) "." else "" }
+}
+
 /**
- * Writes the website's pages: index.html and components/<id>.html. The style sheet and script are
- * kept by hand in docs/ (site.css, site.js); these pages only link them.
+ * Writes the website: the home page with the live demo and the wall, a page per component and the
+ * principles. Colours, spacing, corners, type and motion all come from tokens.css, which
+ * [Tokens] writes from PaneUI's own tokens.
  */
 internal object Site {
-    private const val Repo = "https://github.com/Frantica/PaneUI"
     private const val Version = "0.1.0"
+    private const val Repo = "https://github.com/Frantica/PaneUI"
+    private const val Coordinates = "io.github.frantica.paneui:paneui:$Version"
 
-    fun write(dir: File, pages: List<Pair<Entry, List<Drawn>>>, stage: Pair<String, String>) {
+    fun write(dir: File, pages: List<Page>, stage: Pair<String, String>, wall: Drawn?, principles: String) {
         File(dir, "components").mkdirs()
-        File(dir, "index.html").writeText(index(pages, stage))
-        pages.forEachIndexed { i, (entry, drawn) ->
-            val before = pages.getOrNull(i - 1)?.first
-            val after = pages.getOrNull(i + 1)?.first
-            File(dir, "components/${entry.id}.html").writeText(page(entry, drawn, before, after, pages.map { it.first }, stage))
+        File(dir, "index.html").writeText(home(pages, stage, wall, principles))
+        File(dir, "principles.html").writeText(principlesPage(principles, stage))
+        pages.forEachIndexed { i, page ->
+            File(dir, "components/${page.entry.id}.html").writeText(component(pages, i, stage))
         }
     }
 
-    private fun index(pages: List<Pair<Entry, List<Drawn>>>, stage: Pair<String, String>) = shell(
-        title = "PaneUI components",
-        root = "",
-        stage = stage,
-        nav = pages.map { it.first },
-        current = null,
-        description = "Every PaneUI component for Compose Multiplatform, with its variants, states and the Kotlin that makes it.",
-    ) {
-        append(
+    // The shell every page shares.
+
+    private fun shell(title: String, description: String, root: String, current: String, stage: Pair<String, String>, head: String = "", body: String): String = """
+        |<!DOCTYPE html>
+        |<html lang="en" data-accent="Indigo">
+        |<head>
+        |<meta charset="utf-8">
+        |<meta name="viewport" content="width=device-width, initial-scale=1">
+        |<title>${esc(title)}</title>
+        |<meta name="description" content="${esc(description)}">
+        |<meta property="og:title" content="${esc(title)}">
+        |<meta property="og:description" content="${esc(description)}">
+        |<meta property="og:image" content="https://frantica.github.io/PaneUI/gallery/showcase-wall-light.png">
+        |<script>try{var d=document.documentElement,t=localStorage.getItem("paneui-theme"),a=localStorage.getItem("paneui-accent");if(t)d.dataset.theme=t;if(a)d.dataset.accent=a}catch(e){}</script>
+        |<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+        |<link rel="stylesheet" href="${root}tokens.css">
+        |<link rel="stylesheet" href="${root}site.css">
+        |<style>:root{--stage-light:${stage.first};--stage-dark:${stage.second}}</style>
+        |$head<script defer src="${root}site.js"></script>
+        |</head>
+        |<body>
+        |<a class="skip" href="#main">Skip to content</a>
+        |${bar(root, current)}
+        |$body
+        |<footer class="footer page t-caption muted">
+        |  <span>PaneUI $Version</span><span>Apache 2.0</span><a href="$Repo">GitHub</a><a href="$Repo/blob/main/CHANGELOG.md">Changelog</a>
+        |</footer>
+        |</body>
+        |</html>
+        |""".trimMargin()
+
+    private fun bar(root: String, current: String): String {
+        fun link(name: String, href: String) =
+            "<a class=\"pill t-label\" href=\"$href\"${if (name == current) " aria-current=\"page\"" else ""}>$name</a>"
+        val swatches = PaneAccents.all.joinToString("") {
+            "<button class=\"swatch\" role=\"menuitemradio\" aria-checked=\"false\" data-accent=\"${it.name}\" " +
+                "style=\"--swatch-light:${hex(it.light.value)};--swatch-dark:${hex(it.dark.value)}\" aria-label=\"${it.name}\"></button>"
+        }
+        return """
+            |<header class="bar">
+            |  <nav class="bar-inner glass" aria-label="Site">
+            |    <a class="brand t-title" href="${root}index.html">PaneUI</a>
+            |    <div class="bar-links">${link("Components", "${root}index.html#components")}${link("Principles", "${root}principles.html")}${link("GitHub", Repo)}</div>
+            |    <div class="bar-tools">
+            |      <div class="accent-picker">
+            |        <button class="icon-button" id="accent-button" aria-haspopup="menu" aria-expanded="false" aria-controls="accent-menu" aria-label="Accent colour"><span class="dot"></span></button>
+            |        <div class="menu" id="accent-menu" role="menu" aria-label="Accent colour" hidden>$swatches</div>
+            |      </div>
+            |      <button class="icon-button" id="theme-button" aria-label="Theme: follows the system">$ThemeIcon</button>
+            |    </div>
+            |  </nav>
+            |</header>
+            |""".trimMargin()
+    }
+
+    // Home.
+
+    private fun home(pages: List<Page>, stage: Pair<String, String>, wall: Drawn?, principles: String): String {
+        val groups = Groups.joinToString("\n") { group ->
+            val items = pages.filter { it.entry.group == group }
             """
-            <section class="hero">
-              <h1>Components</h1>
-              <p class="lead">PaneUI is a Compose Multiplatform UI library for Android and iOS, with two materials over one API: Matte and Glass. Every component handles pressed, focused and disabled states, large text, right-to-left layouts, screen readers and a keyboard, with touch targets of at least 48 dp.</p>
-              <pre class="code install"><code>${highlight("implementation(\"io.github.frantica.paneui:paneui:$Version\")")}</code></pre>
-              <p class="note">The pictures are drawn by the library itself, from the gallery tests in the demo app. They use the Indigo accent and the Frost glass tier: the Lens tier needs a GPU shader that the JVM renderer can't compile, so phones draw these surfaces with more refraction than shown.</p>
-            </section>
-            """.trimIndent(),
+            |<section class="group" id="${slug(group)}" aria-labelledby="g-${slug(group)}">
+            |  <h3 class="t-headline" id="g-${slug(group)}">$group</h3>
+            |  <ul class="cards">${items.joinToString("") { card(it) }}</ul>
+            |</section>
+            """.trimMargin()
+        }
+        val poster = wall?.let {
+            "<div class=\"poster\" aria-hidden=\"true\">${pictures(it, "gallery/", alt = false, lazy = false)}</div>"
+        }.orEmpty()
+        val body = """
+            |<main id="main">
+            |<section class="hero page">
+            |  <div class="hero-text">
+            |    <h1 class="t-large-title">Components for Compose Multiplatform, in Matte and Glass.</h1>
+            |    <p class="t-body muted">${pages.size} components with one API for Android and iOS. Each handles touch, keyboard, screen readers, large text and right-to-left, and needs nothing beyond Compose Foundation.</p>
+            |    <div class="install">
+            |      <code class="install-code">implementation("<span class="s">$Coordinates</span>")</code>
+            |      <button class="button soft small" data-copy="implementation(&quot;$Coordinates&quot;)">Copy</button>
+            |    </div>
+            |    <div class="actions">
+            |      <a class="button prominent large" href="#components">Browse components</a>
+            |      <a class="button soft large" href="$Repo">Source on GitHub</a>
+            |    </div>
+            |    <ul class="facts t-caption muted">
+            |      <li>$Version on Maven Central</li><li>Android 7 and newer</li><li>iOS, experimental</li><li>Apache 2.0</li>
+            |    </ul>
+            |  </div>
+            |  <figure class="demo">
+            |    <div class="phone">
+            |      <div id="catalog" class="canvas"></div>
+            |      <p class="loading t-caption muted" role="status">Loading the demo, about 13 MB</p>
+            |    </div>
+            |    <figcaption class="t-caption muted">The demo app, running in your browser. Try the Glass tab.</figcaption>
+            |  </figure>
+            |</section>
+            |<section class="page section" aria-labelledby="wall-title">
+            |  <header class="section-head">
+            |    <h2 class="t-title" id="wall-title">Built with PaneUI</h2>
+            |    <p class="t-body muted">Twelve everyday screens, each made of the components below and running live. With reduced motion they hold still.</p>
+            |  </header>
+            |  <div class="wall">$poster<div id="showcase" class="canvas" role="img" aria-label="Twelve small screens built with PaneUI: lights, a backup, photos under a glass tab bar, heating, a recipe, steps, an alarm, groceries, a dinner invite, rent, an inbox and a welcome screen."></div></div>
+            |</section>
+            |<section class="page section" id="components" aria-labelledby="components-title">
+            |  <header class="section-head">
+            |    <h2 class="t-title" id="components-title">Components</h2>
+            |    <p class="t-body muted">Pictures are drawn by the library on Android, in the Frost glass tier. Lens, the refractive tier, needs a GPU; see it in the demo above.</p>
+            |  </header>
+            |  $groups
+            |</section>
+            |<section class="page section" aria-labelledby="principles-title">
+            |  <header class="section-head">
+            |    <h2 class="t-title" id="principles-title">Principles</h2>
+            |    <p class="t-body muted">Ten ideas from design writing, each kept by a token or a test rather than by memory.</p>
+            |  </header>
+            |  <ol class="principles">${principleList(principles)}</ol>
+            |  <a class="button soft" href="principles.html">Read the principles</a>
+            |</section>
+            |</main>
+            |""".trimMargin()
+        val head = """
+            |<script type="importmap">{ "imports": { "@js-joda/core": "./live/js-joda.mjs" } }</script>
+            |<link rel="modulepreload" href="live/catalog.mjs">
+            |""".trimMargin() + "\n"
+        return shell(
+            "PaneUI: Compose Multiplatform components in Matte and Glass",
+            "${pages.size} Compose Multiplatform components for Android and iOS, in two materials: Matte and Glass. Live demo, pictures and API.",
+            "", "", stage, head, body,
         )
-        for (group in Groups) {
-            val inGroup = pages.filter { it.first.group == group }
-            if (inGroup.isEmpty()) continue
-            append("\n<section class=\"group\" id=\"${slug(group)}\">\n<h2>${esc(group)}</h2>\n<ul class=\"cards\">\n")
-            for ((entry, drawn) in inGroup) {
-                val first = drawn.first()
-                append(
-                    """
-                    <li><a class="card" href="components/${entry.id}.html">
-                      <span class="thumb">${pictures(first, "gallery/", card = true)}</span>
-                      <span class="card-name">${esc(entry.name)}</span>
-                      <span class="card-text">${esc(entry.summary.substringBefore(". ") + if (entry.summary.contains(". ")) "." else "")}</span>
-                    </a></li>
-                    """.trimIndent(),
-                )
-                append('\n')
+    }
+
+    private fun card(page: Page): String {
+        val first = page.shots.firstOrNull { !it.shot.motion } ?: page.shots.first()
+        return "<li><a class=\"card\" href=\"components/${page.entry.id}.html\">" +
+            "<span class=\"thumb\">${pictures(first, "gallery/", alt = false, lazy = true)}</span>" +
+            "<span class=\"card-name t-headline\">${esc(page.entry.name)}</span>" +
+            "<span class=\"card-text t-caption muted\">${inline(page.lead)}</span></a></li>"
+    }
+
+    // A component.
+
+    private fun component(pages: List<Page>, index: Int, stage: Pair<String, String>): String {
+        val page = pages[index]
+        val entry = page.entry
+        val side = Groups.joinToString("") { group ->
+            "<p class=\"side-group t-caption muted\">$group</p><ul>" + pages.filter { it.entry.group == group }.joinToString("") {
+                val here = it.entry.id == entry.id
+                "<li><a class=\"pill t-label\" href=\"${it.entry.id}.html\"${if (here) " aria-current=\"page\"" else ""}>${esc(it.entry.name)}</a></li>"
+            } + "</ul>"
+        }
+        val shots = page.shots.joinToString("\n") { d ->
+            "<figure class=\"shot\"><div class=\"stage\">${pictures(d, "../gallery/", alt = true, lazy = false)}</div>" +
+                "<figcaption class=\"t-caption muted\">${esc(d.shot.caption)}</figcaption></figure>"
+        }
+        val signature = page.api.firstOrNull()
+        val described = entry.params.toMap()
+        val params = signature?.params.orEmpty().joinToString("") { p ->
+            val about = described[p.name]?.let { "<span class=\"param-about t-caption muted\">${inline(it)}</span>" }.orEmpty()
+            "<tr><td><code>${esc(p.name)}</code>$about</td><td><code>${esc(p.type)}</code></td>" +
+                "<td>${p.default?.let { "<code>${esc(it)}</code>" } ?: "<span class=\"t-caption muted\">Required</span>"}</td></tr>"
+        }
+        val overloads = page.api.drop(1).joinToString("") { s ->
+            val text = "${entry.call}(\n" + s.params.joinToString("") { "    ${it.name}: ${it.type}${it.default?.let { d -> " = $d" }.orEmpty()},\n" } + ")"
+            "<pre class=\"code\"><code>${highlight(text)}</code></pre>"
+        }
+        val previous = pages.getOrNull(index - 1)
+        val next = pages.getOrNull(index + 1)
+        val table = if (params.isEmpty()) "" else
+            "<h2 class=\"t-title\">Parameters</h2><div class=\"table\"><table class=\"params\"><thead><tr>" +
+                "<th class=\"t-caption muted\">Name</th><th class=\"t-caption muted\">Type</th><th class=\"t-caption muted\">Default</th>" +
+                "</tr></thead><tbody>$params</tbody></table></div>"
+        val body = """
+            |<div class="doc page">
+            |  <aside class="side" aria-label="Components">$side</aside>
+            |  <main id="main" class="content">
+            |    <p class="t-caption"><a class="crumb muted" href="../index.html#${slug(entry.group)}">${entry.group}</a></p>
+            |    <h1 class="t-large-title">${esc(entry.name)}</h1>
+            |    <p class="call"><code>${esc(entry.call)}</code></p>
+            |    <div class="prose t-body">${page.doc.joinToString("") { "<p>${inline(it)}</p>" }}</div>
+            |    <div class="shots">$shots</div>
+            |    <h2 class="t-title">Usage</h2>
+            |    <pre class="code"><code>${highlight(entry.code.trimIndent().trim())}</code></pre>
+            |    $table
+            |    ${if (overloads.isEmpty()) "" else "<h3 class=\"t-headline\">Also takes</h3>$overloads"}
+            |    <nav class="pager" aria-label="Previous and next">
+            |      ${previous?.let { "<a class=\"button soft\" href=\"${it.entry.id}.html\" rel=\"prev\">${esc(it.entry.name)}</a>" } ?: "<span></span>"}
+            |      ${next?.let { "<a class=\"button soft\" href=\"${it.entry.id}.html\" rel=\"next\">${esc(it.entry.name)}</a>" } ?: "<span></span>"}
+            |    </nav>
+            |  </main>
+            |</div>
+            |""".trimMargin()
+        return shell("${entry.name} · PaneUI", page.lead, "../", "Components", stage, body = body)
+    }
+
+    // Principles, from docs/principles.md.
+
+    private fun principleList(markdown: String): String =
+        Regex("""^## (\d+)\. (.+)\n\n\*([^,*]+)""", RegexOption.MULTILINE).findAll(markdown.replace("\r", "")).joinToString("") {
+            val (number, name, source) = it.destructured
+            "<li><span class=\"principle-number t-caption muted\">$number</span>" +
+                "<a class=\"t-headline\" href=\"principles.html#${slug("$number. $name")}\">${esc(name)}</a>" +
+                "<span class=\"t-caption muted\">${esc(source.trim())}</span></li>"
+        }
+
+    private fun principlesPage(markdown: String, stage: Pair<String, String>): String {
+        val html = StringBuilder()
+        var list = false
+        fun close() { if (list) { html.append("</ul>"); list = false } }
+        markdown.replace("\r", "").lines().forEach { line ->
+            when {
+                line.startsWith("# ") -> { close(); html.append("<h1 class=\"t-large-title\">${inline(line.drop(2))}</h1>") }
+                line.startsWith("## ") -> { close(); html.append("<h2 class=\"t-title\" id=\"${slug(line.drop(3))}\">${inline(line.drop(3))}</h2>") }
+                line.startsWith("- ") -> { if (!list) { html.append("<ul>"); list = true }; html.append("<li>${inline(line.drop(2))}</li>") }
+                line.isBlank() -> close()
+                line.startsWith("*") && line.endsWith("*") && !line.startsWith("**") -> { close(); html.append("<p class=\"source t-caption muted\">${inline(line.trim('*'))}</p>") }
+                else -> { close(); html.append("<p>${inline(line)}</p>") }
             }
-            append("</ul>\n</section>\n")
         }
+        close()
+        val body = "<main id=\"main\" class=\"page article\"><div class=\"prose t-body\">$html</div></main>"
+        return shell("Principles · PaneUI", "The ten design principles behind PaneUI, and how the code keeps each one.", "", "Principles", stage, body = body)
     }
 
-    private fun page(entry: Entry, drawn: List<Drawn>, before: Entry?, after: Entry?, all: List<Entry>, stage: Pair<String, String>) = shell(
-        title = "${entry.name} · PaneUI",
-        root = "../",
-        stage = stage,
-        nav = all,
-        current = entry,
-        description = entry.summary,
-    ) {
-        append(
-            """
-            <p class="eyebrow"><a href="../index.html#${slug(entry.group)}">${esc(entry.group)}</a></p>
-            <h1>${esc(entry.name)}</h1>
-            <p class="call"><code>${esc(entry.call)}</code></p>
-            <p class="lead">${esc(entry.summary)}</p>
-            <section class="shots">
-            """.trimIndent(),
-        )
-        append('\n')
-        for (d in drawn) {
-            append(
-                """
-                <figure class="shot${if (d.light.widthDp > 300) " wide" else ""}">
-                  <div class="stage">${pictures(d, "../gallery/", card = false)}</div>
-                  <figcaption>${esc(d.shot.caption)}${if (d.shot.motion) " <span class=\"tag\">Motion</span>" else ""}</figcaption>
-                </figure>
-                """.trimIndent(),
-            )
-            append('\n')
-        }
-        append("</section>\n")
-        append("<section><h2>Usage</h2>\n<pre class=\"code\"><code>${highlight(entry.code.trimIndent())}</code></pre></section>\n")
-        append("<section><h2>Main parameters</h2>\n<table class=\"params\"><tbody>\n")
-        for ((name, text) in entry.params) {
-            append("<tr><th scope=\"row\"><code>${esc(name)}</code></th><td>${esc(text)}</td></tr>\n")
-        }
-        append("</tbody></table></section>\n<nav class=\"pager\" aria-label=\"More components\">")
-        append(before?.let { "<a class=\"prev\" href=\"${it.id}.html\"><span>Previous</span>${esc(it.name)}</a>" } ?: "<span></span>")
-        append(after?.let { "<a class=\"next\" href=\"${it.id}.html\"><span>Next</span>${esc(it.name)}</a>" } ?: "<span></span>")
-        append("</nav>\n")
+    // Pictures.
+
+    /** Both themes' pictures; the CSS shows the one that matches. On a card the name says it all. */
+    private fun pictures(d: Drawn, folder: String, alt: Boolean, lazy: Boolean): String {
+        val text = if (alt) esc(d.shot.caption) else ""
+        val loading = if (lazy) " loading=\"lazy\"" else ""
+        fun img(theme: String, p: Picture) =
+            "<img class=\"$theme\" src=\"$folder${p.file}\" width=\"${p.widthDp}\" height=\"${p.heightDp}\" " +
+                "alt=\"${if (alt && theme == "dark") "$text, dark theme" else text}\"$loading decoding=\"async\">"
+        return img("light", d.light) + img("dark", d.dark)
     }
 
-    /** Both themes' pictures; CSS shows the one that matches. On a card the name says it all, so no alt text. */
-    private fun pictures(d: Drawn, folder: String, card: Boolean): String {
-        val alt = if (card) "" else esc(d.shot.caption)
-        val darkAlt = if (card) "" else "$alt, dark theme"
-        val loading = if (card) " loading=\"lazy\"" else ""
-        return "<img class=\"light\" src=\"$folder${d.light.file}\" width=\"${d.light.widthDp}\" height=\"${d.light.heightDp}\" alt=\"$alt\"$loading>" +
-            "<img class=\"dark\" src=\"$folder${d.dark.file}\" width=\"${d.dark.widthDp}\" height=\"${d.dark.heightDp}\" alt=\"$darkAlt\"$loading>"
-    }
-
-    private fun shell(
-        title: String,
-        root: String,
-        stage: Pair<String, String>,
-        nav: List<Entry>,
-        current: Entry?,
-        description: String,
-        body: StringBuilder.() -> Unit,
-    ): String = buildString {
-        append(
-            """
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>${esc(title)}</title>
-            <meta name="description" content="${esc(description)}">
-            <link rel="stylesheet" href="${root}site.css">
-            <style>:root { --stage-light: ${stage.first}; --stage-dark: ${stage.second}; }</style>
-            <script src="${root}site.js"></script>
-            </head>
-            <body>
-            <a class="skip" href="#main">Skip to content</a>
-            <header class="top">
-              <a class="brand" href="${root}index.html">PaneUI</a>
-              <nav class="links" aria-label="Site">
-                <a href="${root}index.html">Components</a>
-                <a href="$Repo/blob/main/docs/principles.md">Principles</a>
-                <a href="$Repo">GitHub</a>
-              </nav>
-              <button class="theme" type="button" aria-label="Switch between light and dark">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="9" /></svg>
-              </button>
-            </header>
-            <div class="layout">
-            <nav class="side" aria-label="Components">
-            """.trimIndent(),
-        )
-        append('\n')
-        for (group in Groups) {
-            val inGroup = nav.filter { it.group == group }
-            if (inGroup.isEmpty()) continue
-            append("<p class=\"side-group\">${esc(group)}</p>\n<ul>\n")
-            for (e in inGroup) {
-                val here = if (e === current) " aria-current=\"page\"" else ""
-                append("<li><a href=\"${root}components/${e.id}.html\"$here>${esc(e.name)}</a></li>\n")
-            }
-            append("</ul>\n")
-        }
-        append("</nav>\n<main id=\"main\">\n")
-        body()
-        append("\n</main>\n</div>\n<footer class=\"foot\">PaneUI $Version · Apache 2.0 · <a href=\"$Repo\">Source on GitHub</a></footer>\n</body>\n</html>\n")
-    }
-
-    private fun slug(text: String) = text.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+    // Text.
 
     private fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
-    /** Strings, comments and a few keywords get a class each; everything else stays plain. */
+    /** KDoc and Markdown inline marks: `code`, [references], links, **bold** and *emphasis*. */
+    private fun inline(text: String): String = esc(text)
+        .replace(Regex("`([^`]+)`"), "<code>$1</code>")
+        .replace(Regex("""\[([^\]]+)]\(([^)]+)\)"""), "<a href=\"$2\">$1</a>")
+        .replace(Regex("""\[([A-Za-z0-9_.]+)]"""), "<code>$1</code>")
+        .replace(Regex("""\*\*([^*]+)\*\*"""), "<strong>$1</strong>")
+        .replace(Regex("""(?<![*\w])\*([^*\s][^*]*)\*"""), "<em>$1</em>")
+
+    private fun slug(text: String) = text.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+
+    /** A Compose colour's packed value as #RRGGBB. */
+    private fun hex(value: ULong): String = String.format("#%06X", (value shr 32).toLong() and 0xFFFFFF)
+
+    /** Strings, comments and keywords get a class each; everything else stays plain. */
     private fun highlight(code: String): String {
-        val token = Regex("(//[^\n]*)|(\"(?:[^\"\\\\]|\\\\.)*\")|\\b(val|var|fun|if|else|true|false|null|by)\\b")
+        val token = Regex("(//[^\n]*)|(\"(?:[^\"\\\\]|\\\\.)*\")|\\b(val|var|fun|if|else|true|false|null|by|when|return)\\b")
         val out = StringBuilder()
         var at = 0
         for (m in token.findAll(code)) {
@@ -189,4 +302,9 @@ internal object Site {
         out.append(esc(code.substring(at)))
         return out.toString()
     }
+
+    /** A circle, half filled: light or dark. */
+    private const val ThemeIcon =
+        "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"9\" r=\"7.25\" fill=\"none\" " +
+            "stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M9 1.75a7.25 7.25 0 0 1 0 14.5z\" fill=\"currentColor\"/></svg>"
 }

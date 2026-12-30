@@ -1,6 +1,9 @@
 // Every multiplatform module applies this: Android + iOS targets, Compose, explicit public API.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin
 
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
@@ -51,6 +54,15 @@ kotlin {
 
     iosArm64()
     iosSimulatorArm64()
+    // The website runs the demo in the browser. Only its build (-Ppaneui.web) adds the web target, so
+    // the published library, its ABI dump and everyday builds stay Android and iOS.
+    if (providers.gradleProperty("paneui.web").isPresent) {
+        @OptIn(ExperimentalWasmDsl::class)
+        wasmJs { browser() }
+        // settings.gradle.kts declares where Binaryen comes from; projects may not add repositories.
+        @OptIn(ExperimentalWasmDsl::class)
+        plugins.withType<BinaryenPlugin> { afterEvaluate { the<BinaryenEnvSpec>().downloadBaseUrl.set(null as String?) } }
+    }
 
     sourceSets {
         commonTest.dependencies { implementation(kotlin("test")) }

@@ -1,366 +1,117 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-accent="Indigo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaneUI components</title>
-<meta name="description" content="Every PaneUI component for Compose Multiplatform, with its variants, states and the Kotlin that makes it.">
+<title>PaneUI: Compose Multiplatform components in Matte and Glass</title>
+<meta name="description" content="44 Compose Multiplatform components for Android and iOS, in two materials: Matte and Glass. Live demo, pictures and API.">
+<meta property="og:title" content="PaneUI: Compose Multiplatform components in Matte and Glass">
+<meta property="og:description" content="44 Compose Multiplatform components for Android and iOS, in two materials: Matte and Glass. Live demo, pictures and API.">
+<meta property="og:image" content="https://frantica.github.io/PaneUI/gallery/showcase-wall-light.png">
+<script>try{var d=document.documentElement,t=localStorage.getItem("paneui-theme"),a=localStorage.getItem("paneui-accent");if(t)d.dataset.theme=t;if(a)d.dataset.accent=a}catch(e){}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
-<style>:root { --stage-light: #FCFDFE; --stage-dark: #0E0F13; }</style>
-<script src="site.js"></script>
+<style>:root{--stage-light:#FCFDFE;--stage-dark:#0E0F13}</style>
+<script type="importmap">{ "imports": { "@js-joda/core": "./live/js-joda.mjs" } }</script>
+<link rel="modulepreload" href="live/catalog.mjs">
+
+<script defer src="site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <a class="brand" href="index.html">PaneUI</a>
-  <nav class="links" aria-label="Site">
-    <a href="index.html">Components</a>
-    <a href="https://github.com/Frantica/PaneUI/blob/main/docs/principles.md">Principles</a>
-    <a href="https://github.com/Frantica/PaneUI">GitHub</a>
+<header class="bar">
+  <nav class="bar-inner glass" aria-label="Site">
+    <a class="brand t-title" href="index.html">PaneUI</a>
+    <div class="bar-links"><a class="pill t-label" href="index.html#components">Components</a><a class="pill t-label" href="principles.html">Principles</a><a class="pill t-label" href="https://github.com/Frantica/PaneUI">GitHub</a></div>
+    <div class="bar-tools">
+      <div class="accent-picker">
+        <button class="icon-button" id="accent-button" aria-haspopup="menu" aria-expanded="false" aria-controls="accent-menu" aria-label="Accent colour"><span class="dot"></span></button>
+        <div class="menu" id="accent-menu" role="menu" aria-label="Accent colour" hidden><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Indigo" style="--swatch-light:#656ACD;--swatch-dark:#656ACD" aria-label="Indigo"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Blue" style="--swatch-light:#3476C5;--swatch-dark:#3476C5" aria-label="Blue"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Teal" style="--swatch-light:#0B8287;--swatch-dark:#0B8287" aria-label="Teal"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Sage" style="--swatch-light:#4C8057;--swatch-dark:#4C8057" aria-label="Sage"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Clay" style="--swatch-light:#B75A38;--swatch-dark:#B75A38" aria-label="Clay"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Rose" style="--swatch-light:#BD516A;--swatch-dark:#BD516A" aria-label="Rose"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Plum" style="--swatch-light:#995EAB;--swatch-dark:#995EAB" aria-label="Plum"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Graphite" style="--swatch-light:#2A2E34;--swatch-dark:#E5E8ED" aria-label="Graphite"></button></div>
+      </div>
+      <button class="icon-button" id="theme-button" aria-label="Theme: follows the system"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
+    </div>
   </nav>
-  <button class="theme" type="button" aria-label="Switch between light and dark">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="9" /></svg>
-  </button>
 </header>
-<div class="layout">
-<nav class="side" aria-label="Components">
-<p class="side-group">Actions</p>
-<ul>
-<li><a href="components/button.html">Button</a></li>
-<li><a href="components/icon-button.html">Icon button</a></li>
-<li><a href="components/menu.html">Menu</a></li>
-<li><a href="components/context-menu.html">Context menu</a></li>
-<li><a href="components/swipe-box.html">Swipe actions</a></li>
-</ul>
-<p class="side-group">Choices</p>
-<ul>
-<li><a href="components/segmented.html">Segmented control</a></li>
-<li><a href="components/switch.html">Switch</a></li>
-<li><a href="components/checkbox.html">Checkbox</a></li>
-<li><a href="components/radio-group.html">Radio group</a></li>
-<li><a href="components/chip.html">Chip</a></li>
-<li><a href="components/slider.html">Slider</a></li>
-<li><a href="components/range-slider.html">Range slider</a></li>
-<li><a href="components/stepper.html">Stepper</a></li>
-<li><a href="components/swatches.html">Swatches</a></li>
-<li><a href="components/accent-picker.html">Accent picker</a></li>
-</ul>
-<p class="side-group">Text and pickers</p>
-<ul>
-<li><a href="components/text-field.html">Text field</a></li>
-<li><a href="components/search-bar.html">Search bar</a></li>
-<li><a href="components/select-field.html">Select field</a></li>
-<li><a href="components/date-picker.html">Date picker</a></li>
-<li><a href="components/date-range-picker.html">Date range picker</a></li>
-<li><a href="components/time-picker.html">Time picker</a></li>
-<li><a href="components/wheel.html">Wheel</a></li>
-</ul>
-<p class="side-group">Navigation</p>
-<ul>
-<li><a href="components/tab-bar.html">Tab bar</a></li>
-<li><a href="components/top-bar.html">Top bar</a></li>
-<li><a href="components/large-title.html">Large title</a></li>
-<li><a href="components/page-indicator.html">Page indicator</a></li>
-<li><a href="components/sheet.html">Sheet</a></li>
-</ul>
-<p class="side-group">Lists</p>
-<ul>
-<li><a href="components/list-section.html">List section</a></li>
-<li><a href="components/list-row.html">List row</a></li>
-<li><a href="components/list-switch.html">List switch</a></li>
-<li><a href="components/list-expandable.html">Expandable row</a></li>
-</ul>
-<p class="side-group">Feedback</p>
-<ul>
-<li><a href="components/alert.html">Alert</a></li>
-<li><a href="components/toast.html">Toast</a></li>
-<li><a href="components/banner.html">Banner</a></li>
-<li><a href="components/tooltip.html">Tooltip</a></li>
-<li><a href="components/popover.html">Popover</a></li>
-<li><a href="components/progress-bar.html">Progress bar</a></li>
-<li><a href="components/spinner.html">Spinner</a></li>
-<li><a href="components/pull-refresh.html">Pull to refresh</a></li>
-<li><a href="components/empty-state.html">Empty state</a></li>
-<li><a href="components/placeholder.html">Placeholder</a></li>
-</ul>
-<p class="side-group">People and counts</p>
-<ul>
-<li><a href="components/avatar.html">Avatar</a></li>
-<li><a href="components/avatar-stack.html">Avatar stack</a></li>
-<li><a href="components/badge.html">Badge</a></li>
-</ul>
-</nav>
+
 <main id="main">
-<section class="hero">
-  <h1>Components</h1>
-  <p class="lead">PaneUI is a Compose Multiplatform UI library for Android and iOS, with two materials over one API: Matte and Glass. Every component handles pressed, focused and disabled states, large text, right-to-left layouts, screen readers and a keyboard, with touch targets of at least 48 dp.</p>
-  <pre class="code install"><code>implementation(<span class="s">&quot;io.github.frantica.paneui:paneui:0.1.0&quot;</span>)</code></pre>
-  <p class="note">The pictures are drawn by the library itself, from the gallery tests in the demo app. They use the Indigo accent and the Frost glass tier: the Lens tier needs a GPU shader that the JVM renderer can't compile, so phones draw these surfaces with more refraction than shown.</p>
+<section class="hero page">
+  <div class="hero-text">
+    <h1 class="t-large-title">Components for Compose Multiplatform, in Matte and Glass.</h1>
+    <p class="t-body muted">44 components with one API for Android and iOS. Each handles touch, keyboard, screen readers, large text and right-to-left, and needs nothing beyond Compose Foundation.</p>
+    <div class="install">
+      <code class="install-code">implementation("<span class="s">io.github.frantica.paneui:paneui:0.1.0</span>")</code>
+      <button class="button soft small" data-copy="implementation(&quot;io.github.frantica.paneui:paneui:0.1.0&quot;)">Copy</button>
+    </div>
+    <div class="actions">
+      <a class="button prominent large" href="#components">Browse components</a>
+      <a class="button soft large" href="https://github.com/Frantica/PaneUI">Source on GitHub</a>
+    </div>
+    <ul class="facts t-caption muted">
+      <li>0.1.0 on Maven Central</li><li>Android 7 and newer</li><li>iOS, experimental</li><li>Apache 2.0</li>
+    </ul>
+  </div>
+  <figure class="demo">
+    <div class="phone">
+      <div id="catalog" class="canvas"></div>
+      <p class="loading t-caption muted" role="status">Loading the demo, about 13 MB</p>
+    </div>
+    <figcaption class="t-caption muted">The demo app, running in your browser. Try the Glass tab.</figcaption>
+  </figure>
 </section>
-<section class="group" id="actions">
-<h2>Actions</h2>
-<ul class="cards">
-<li><a class="card" href="components/button.html">
-  <span class="thumb"><img class="light" src="gallery/button-styles-light.png" width="275" height="156" alt="" loading="lazy"><img class="dark" src="gallery/button-styles-dark.png" width="275" height="156" alt="" loading="lazy"></span>
-  <span class="card-name">Button</span>
-  <span class="card-text">Starts an action.</span>
-</a></li>
-<li><a class="card" href="components/icon-button.html">
-  <span class="thumb"><img class="light" src="gallery/icon-button-styles-light.png" width="336" height="96" alt="" loading="lazy"><img class="dark" src="gallery/icon-button-styles-dark.png" width="336" height="96" alt="" loading="lazy"></span>
-  <span class="card-name">Icon button</span>
-  <span class="card-text">A round button with only an icon.</span>
-</a></li>
-<li><a class="card" href="components/menu.html">
-  <span class="thumb"><img class="light" src="gallery/menu-open-light.png" width="340" height="300" alt="" loading="lazy"><img class="dark" src="gallery/menu-open-dark.png" width="340" height="300" alt="" loading="lazy"></span>
-  <span class="card-name">Menu</span>
-  <span class="card-text">A short list of actions that grows out of the button that opened it.</span>
-</a></li>
-<li><a class="card" href="components/context-menu.html">
-  <span class="thumb"><img class="light" src="gallery/context-menu-open-light.png" width="360" height="380" alt="" loading="lazy"><img class="dark" src="gallery/context-menu-open-dark.png" width="360" height="380" alt="" loading="lazy"></span>
-  <span class="card-name">Context menu</span>
-  <span class="card-text">Options for one item, opened by holding it or by a right click.</span>
-</a></li>
-<li><a class="card" href="components/swipe-box.html">
-  <span class="thumb"><img class="light" src="gallery/swipe-box-open-at-the-start-light.png" width="360" height="168" alt="" loading="lazy"><img class="dark" src="gallery/swipe-box-open-at-the-start-dark.png" width="360" height="168" alt="" loading="lazy"></span>
-  <span class="card-name">Swipe actions</span>
-  <span class="card-text">A row that slides aside to show its actions.</span>
-</a></li>
-</ul>
+<section class="page section" aria-labelledby="wall-title">
+  <header class="section-head">
+    <h2 class="t-title" id="wall-title">Built with PaneUI</h2>
+    <p class="t-body muted">Twelve everyday screens, each made of the components below and running live. With reduced motion they hold still.</p>
+  </header>
+  <div class="wall"><div class="poster" aria-hidden="true"><img class="light" src="gallery/showcase-wall-light.png" width="1072" height="636" alt="" decoding="async"><img class="dark" src="gallery/showcase-wall-dark.png" width="1072" height="636" alt="" decoding="async"></div><div id="showcase" class="canvas" role="img" aria-label="Twelve small screens built with PaneUI: lights, a backup, photos under a glass tab bar, heating, a recipe, steps, an alarm, groceries, a dinner invite, rent, an inbox and a welcome screen."></div></div>
 </section>
-
-<section class="group" id="choices">
-<h2>Choices</h2>
-<ul class="cards">
-<li><a class="card" href="components/segmented.html">
-  <span class="thumb"><img class="light" src="gallery/segmented-labels-light.png" width="243" height="96" alt="" loading="lazy"><img class="dark" src="gallery/segmented-labels-dark.png" width="243" height="96" alt="" loading="lazy"></span>
-  <span class="card-name">Segmented control</span>
-  <span class="card-text">Picks one of a few views or values.</span>
-</a></li>
-<li><a class="card" href="components/switch.html">
-  <span class="thumb"><img class="light" src="gallery/switch-on-and-off-light.png" width="177" height="156" alt="" loading="lazy"><img class="dark" src="gallery/switch-on-and-off-dark.png" width="177" height="156" alt="" loading="lazy"></span>
-  <span class="card-name">Switch</span>
-  <span class="card-text">Turns one setting on or off at once.</span>
-</a></li>
-<li><a class="card" href="components/checkbox.html">
-  <span class="thumb"><img class="light" src="gallery/checkbox-states-light.png" width="163" height="276" alt="" loading="lazy"><img class="dark" src="gallery/checkbox-states-dark.png" width="163" height="276" alt="" loading="lazy"></span>
-  <span class="card-name">Checkbox</span>
-  <span class="card-text">Picks any number of items.</span>
-</a></li>
-<li><a class="card" href="components/radio-group.html">
-  <span class="thumb"><img class="light" src="gallery/radio-group-choices-light.png" width="138" height="192" alt="" loading="lazy"><img class="dark" src="gallery/radio-group-choices-dark.png" width="138" height="192" alt="" loading="lazy"></span>
-  <span class="card-name">Radio group</span>
-  <span class="card-text">Picks one of a short list, with every option in view.</span>
-</a></li>
-<li><a class="card" href="components/chip.html">
-  <span class="thumb"><img class="light" src="gallery/chip-filter-chips-light.png" width="380" height="144" alt="" loading="lazy"><img class="dark" src="gallery/chip-filter-chips-dark.png" width="380" height="144" alt="" loading="lazy"></span>
-  <span class="card-name">Chip</span>
-  <span class="card-text">Filter chips narrow what is shown; a chosen chip wears the accent and grows a check.</span>
-</a></li>
-<li><a class="card" href="components/slider.html">
-  <span class="thumb"><img class="light" src="gallery/slider-values-light.png" width="340" height="216" alt="" loading="lazy"><img class="dark" src="gallery/slider-values-dark.png" width="340" height="216" alt="" loading="lazy"></span>
-  <span class="card-name">Slider</span>
-  <span class="card-text">Picks a value from a range by dragging, or with arrow keys.</span>
-</a></li>
-<li><a class="card" href="components/range-slider.html">
-  <span class="thumb"><img class="light" src="gallery/range-slider-a-range-light.png" width="340" height="156" alt="" loading="lazy"><img class="dark" src="gallery/range-slider-a-range-dark.png" width="340" height="156" alt="" loading="lazy"></span>
-  <span class="card-name">Range slider</span>
-  <span class="card-text">Picks a low and a high value.</span>
-</a></li>
-<li><a class="card" href="components/stepper.html">
-  <span class="thumb"><img class="light" src="gallery/stepper-with-a-label-light.png" width="320" height="216" alt="" loading="lazy"><img class="dark" src="gallery/stepper-with-a-label-dark.png" width="320" height="216" alt="" loading="lazy"></span>
-  <span class="card-name">Stepper</span>
-  <span class="card-text">Counts up or down in steps.</span>
-</a></li>
-<li><a class="card" href="components/swatches.html">
-  <span class="thumb"><img class="light" src="gallery/swatches-colours-light.png" width="380" height="96" alt="" loading="lazy"><img class="dark" src="gallery/swatches-colours-dark.png" width="380" height="96" alt="" loading="lazy"></span>
-  <span class="card-name">Swatches</span>
-  <span class="card-text">Picks one colour from a row of round swatches.</span>
-</a></li>
-<li><a class="card" href="components/accent-picker.html">
-  <span class="thumb"><img class="light" src="gallery/accent-picker-every-accent-light.png" width="400" height="144" alt="" loading="lazy"><img class="dark" src="gallery/accent-picker-every-accent-dark.png" width="400" height="144" alt="" loading="lazy"></span>
-  <span class="card-name">Accent picker</span>
-  <span class="card-text">Swatches for the curated PaneAccents, in the colour each takes in the current theme.</span>
-</a></li>
-</ul>
+<section class="page section" id="components" aria-labelledby="components-title">
+  <header class="section-head">
+    <h2 class="t-title" id="components-title">Components</h2>
+    <p class="t-body muted">Pictures are drawn by the library on Android, in the Frost glass tier. Lens, the refractive tier, needs a GPU; see it in the demo above.</p>
+  </header>
+  <section class="group" id="actions" aria-labelledby="g-actions">
+  <h3 class="t-headline" id="g-actions">Actions</h3>
+  <ul class="cards"><li><a class="card" href="components/button.html"><span class="thumb"><img class="light" src="gallery/button-styles-light.png" width="275" height="156" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/button-styles-dark.png" width="275" height="156" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Button</span><span class="card-text t-caption muted">A button labelled with what it does, such as &quot;Save changes&quot; rather than &quot;OK&quot;.</span></a></li><li><a class="card" href="components/icon-button.html"><span class="thumb"><img class="light" src="gallery/icon-button-styles-light.png" width="336" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/icon-button-styles-dark.png" width="336" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Icon button</span><span class="card-text t-caption muted">A round button with only an icon.</span></a></li><li><a class="card" href="components/menu.html"><span class="thumb"><img class="light" src="gallery/menu-open-light.png" width="340" height="300" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/menu-open-dark.png" width="340" height="300" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Menu</span><span class="card-text t-caption muted">A short list of actions that opens from <code>anchor</code>, such as Share or Sort.</span></a></li><li><a class="card" href="components/context-menu.html"><span class="thumb"><img class="light" src="gallery/context-menu-open-light.png" width="360" height="380" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/context-menu-open-dark.png" width="360" height="380" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Context menu</span><span class="card-text t-caption muted">Opens a menu of actions for this item when it is held, such as Rename, Share and Delete on a saved recipe.</span></a></li><li><a class="card" href="components/swipe-box.html"><span class="thumb"><img class="light" src="gallery/swipe-box-open-at-the-start-light.png" width="360" height="168" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/swipe-box-open-at-the-start-dark.png" width="360" height="168" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Swipe actions</span><span class="card-text t-caption muted">Lets a row be swiped sideways to show actions beside it.</span></a></li></ul>
 </section>
-
-<section class="group" id="text-and-pickers">
-<h2>Text and pickers</h2>
-<ul class="cards">
-<li><a class="card" href="components/text-field.html">
-  <span class="thumb"><img class="light" src="gallery/text-field-label-at-rest-and-filled-light.png" width="340" height="172" alt="" loading="lazy"><img class="dark" src="gallery/text-field-label-at-rest-and-filled-dark.png" width="340" height="172" alt="" loading="lazy"></span>
-  <span class="card-name">Text field</span>
-  <span class="card-text">One line or several of typed text.</span>
-</a></li>
-<li><a class="card" href="components/search-bar.html">
-  <span class="thumb"><img class="light" src="gallery/search-bar-empty-light.png" width="360" height="96" alt="" loading="lazy"><img class="dark" src="gallery/search-bar-empty-dark.png" width="360" height="96" alt="" loading="lazy"></span>
-  <span class="card-name">Search bar</span>
-  <span class="card-text">A glass capsule for searching, meant to float over content in place of the top bar.</span>
-</a></li>
-<li><a class="card" href="components/select-field.html">
-  <span class="thumb"><img class="light" src="gallery/select-field-closed-light.png" width="340" height="276" alt="" loading="lazy"><img class="dark" src="gallery/select-field-closed-dark.png" width="340" height="276" alt="" loading="lazy"></span>
-  <span class="card-name">Select field</span>
-  <span class="card-text">A field that opens a menu of choices.</span>
-</a></li>
-<li><a class="card" href="components/date-picker.html">
-  <span class="thumb"><img class="light" src="gallery/date-picker-a-chosen-day-light.png" width="360" height="424" alt="" loading="lazy"><img class="dark" src="gallery/date-picker-a-chosen-day-dark.png" width="360" height="424" alt="" loading="lazy"></span>
-  <span class="card-name">Date picker</span>
-  <span class="card-text">A month of days to pick one from.</span>
-</a></li>
-<li><a class="card" href="components/date-range-picker.html">
-  <span class="thumb"><img class="light" src="gallery/date-range-picker-a-trip-light.png" width="360" height="424" alt="" loading="lazy"><img class="dark" src="gallery/date-range-picker-a-trip-dark.png" width="360" height="424" alt="" loading="lazy"></span>
-  <span class="card-name">Date range picker</span>
-  <span class="card-text">The same calendar, for a first and last day.</span>
-</a></li>
-<li><a class="card" href="components/time-picker.html">
-  <span class="thumb"><img class="light" src="gallery/time-picker-12-hour-clock-light.png" width="208" height="288" alt="" loading="lazy"><img class="dark" src="gallery/time-picker-12-hour-clock-dark.png" width="208" height="288" alt="" loading="lazy"></span>
-  <span class="card-name">Time picker</span>
-  <span class="card-text">Hour, minute and, on a 12-hour clock, AM/PM wheels sharing one band.</span>
-</a></li>
-<li><a class="card" href="components/wheel.html">
-  <span class="thumb"><img class="light" src="gallery/wheel-at-rest-light.png" width="128" height="288" alt="" loading="lazy"><img class="dark" src="gallery/wheel-at-rest-dark.png" width="128" height="288" alt="" loading="lazy"></span>
-  <span class="card-name">Wheel</span>
-  <span class="card-text">One drum of choices that turns as it scrolls and snaps to the middle row.</span>
-</a></li>
-</ul>
+<section class="group" id="choices" aria-labelledby="g-choices">
+  <h3 class="t-headline" id="g-choices">Choices</h3>
+  <ul class="cards"><li><a class="card" href="components/segmented.html"><span class="thumb"><img class="light" src="gallery/segmented-labels-light.png" width="243" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/segmented-labels-dark.png" width="243" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Segmented control</span><span class="card-text t-caption muted">Picks one of a few short <code>options</code>, such as list, grid or map.</span></a></li><li><a class="card" href="components/switch.html"><span class="thumb"><img class="light" src="gallery/switch-on-and-off-light.png" width="177" height="156" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/switch-on-and-off-dark.png" width="177" height="156" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Switch</span><span class="card-text t-caption muted">Turns a setting on or off at once.</span></a></li><li><a class="card" href="components/checkbox.html"><span class="thumb"><img class="light" src="gallery/checkbox-states-light.png" width="163" height="276" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/checkbox-states-dark.png" width="163" height="276" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Checkbox</span><span class="card-text t-caption muted">Marks one item of a list as chosen or not, where any number may be chosen.</span></a></li><li><a class="card" href="components/radio-group.html"><span class="thumb"><img class="light" src="gallery/radio-group-choices-light.png" width="138" height="192" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/radio-group-choices-dark.png" width="138" height="192" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Radio group</span><span class="card-text t-caption muted">A column of <code>options</code>, one row each, with the one at <code>selected</code> chosen.</span></a></li><li><a class="card" href="components/chip.html"><span class="thumb"><img class="light" src="gallery/chip-filter-chips-light.png" width="380" height="144" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/chip-filter-chips-dark.png" width="380" height="144" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Chip</span><span class="card-text t-caption muted">A filter that is on or off, such as &quot;Vegetarian&quot; above a list of recipes.</span></a></li><li><a class="card" href="components/slider.html"><span class="thumb"><img class="light" src="gallery/slider-values-light.png" width="340" height="216" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/slider-values-dark.png" width="340" height="216" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Slider</span><span class="card-text t-caption muted">Picks a value from <code>valueRange</code> by dragging a thumb along a track.</span></a></li><li><a class="card" href="components/range-slider.html"><span class="thumb"><img class="light" src="gallery/range-slider-a-range-light.png" width="340" height="156" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/range-slider-a-range-dark.png" width="340" height="156" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Range slider</span><span class="card-text t-caption muted">Picks a stretch of <code>valueRange</code>, such as a price from 10 to 40, with two thumbs on one track.</span></a></li><li><a class="card" href="components/stepper.html"><span class="thumb"><img class="light" src="gallery/stepper-with-a-label-light.png" width="320" height="216" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/stepper-with-a-label-dark.png" width="320" height="216" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Stepper</span><span class="card-text t-caption muted">Picks a whole number within <code>range</code>, one <code>step</code> at a time, such as servings or copies: a minus and a plus button around the value.</span></a></li><li><a class="card" href="components/swatches.html"><span class="thumb"><img class="light" src="gallery/swatches-colours-light.png" width="380" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/swatches-colours-dark.png" width="380" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Swatches</span><span class="card-text t-caption muted">A row of colours to pick one from, such as an app's accent.</span></a></li><li><a class="card" href="components/accent-picker.html"><span class="thumb"><img class="light" src="gallery/accent-picker-every-accent-light.png" width="400" height="144" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/accent-picker-every-accent-dark.png" width="400" height="144" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Accent picker</span><span class="card-text t-caption muted"><code>PaneSwatches</code> for accents, such as <code>PaneAccents.all</code>: each shows the colour it has in the current theme, so Graphite reads as light on a dark page.</span></a></li></ul>
 </section>
-
-<section class="group" id="navigation">
-<h2>Navigation</h2>
-<ul class="cards">
-<li><a class="card" href="components/tab-bar.html">
-  <span class="thumb"><img class="light" src="gallery/tab-bar-four-tabs-light.png" width="380" height="104" alt="" loading="lazy"><img class="dark" src="gallery/tab-bar-four-tabs-dark.png" width="380" height="104" alt="" loading="lazy"></span>
-  <span class="card-name">Tab bar</span>
-  <span class="card-text">The app's top-level places, in a glass capsule floating over the bottom of the screen.</span>
-</a></li>
-<li><a class="card" href="components/top-bar.html">
-  <span class="thumb"><img class="light" src="gallery/top-bar-title-and-actions-light.png" width="380" height="96" alt="" loading="lazy"><img class="dark" src="gallery/top-bar-title-and-actions-dark.png" width="380" height="96" alt="" loading="lazy"></span>
-  <span class="card-name">Top bar</span>
-  <span class="card-text">A glass capsule at the top of a screen with a centred title, a way back and a few actions.</span>
-</a></li>
-<li><a class="card" href="components/large-title.html">
-  <span class="thumb"><img class="light" src="gallery/large-title-scroll-under-the-bar-light.gif" width="360" height="360" alt="" loading="lazy"><img class="dark" src="gallery/large-title-scroll-under-the-bar-dark.gif" width="360" height="360" alt="" loading="lazy"></span>
-  <span class="card-name">Large title</span>
-  <span class="card-text">The screen's name in large type at the top of its content.</span>
-</a></li>
-<li><a class="card" href="components/page-indicator.html">
-  <span class="thumb"><img class="light" src="gallery/page-indicator-five-pages-light.png" width="164" height="96" alt="" loading="lazy"><img class="dark" src="gallery/page-indicator-five-pages-dark.png" width="164" height="96" alt="" loading="lazy"></span>
-  <span class="card-name">Page indicator</span>
-  <span class="card-text">Dots for the pages of a pager.</span>
-</a></li>
-<li><a class="card" href="components/sheet.html">
-  <span class="thumb"><img class="light" src="gallery/sheet-open-light.png" width="360" height="400" alt="" loading="lazy"><img class="dark" src="gallery/sheet-open-dark.png" width="360" height="400" alt="" loading="lazy"></span>
-  <span class="card-name">Sheet</span>
-  <span class="card-text">A panel that rises from the bottom over a dimmed page, for a short task.</span>
-</a></li>
-</ul>
+<section class="group" id="text-and-pickers" aria-labelledby="g-text-and-pickers">
+  <h3 class="t-headline" id="g-text-and-pickers">Text and pickers</h3>
+  <ul class="cards"><li><a class="card" href="components/text-field.html"><span class="thumb"><img class="light" src="gallery/text-field-label-at-rest-and-filled-light.png" width="340" height="172" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/text-field-label-at-rest-and-filled-dark.png" width="340" height="172" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Text field</span><span class="card-text t-caption muted">Text the user types, such as a name, a password or a note.</span></a></li><li><a class="card" href="components/search-bar.html"><span class="thumb"><img class="light" src="gallery/search-bar-empty-light.png" width="360" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/search-bar-empty-dark.png" width="360" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Search bar</span><span class="card-text t-caption muted">A search field in a glass bar that floats over the page, for filtering what's on screen.</span></a></li><li><a class="card" href="components/select-field.html"><span class="thumb"><img class="light" src="gallery/select-field-closed-light.png" width="340" height="276" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/select-field-closed-dark.png" width="340" height="276" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Select field</span><span class="card-text t-caption muted">A field that opens a menu of choices, such as a diet or a country, and shows the one chosen.</span></a></li><li><a class="card" href="components/date-picker.html"><span class="thumb"><img class="light" src="gallery/date-picker-a-chosen-day-light.png" width="360" height="424" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/date-picker-a-chosen-day-dark.png" width="360" height="424" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Date picker</span><span class="card-text t-caption muted">Picks a day from a month laid out as a calendar.</span></a></li><li><a class="card" href="components/date-range-picker.html"><span class="thumb"><img class="light" src="gallery/date-range-picker-a-trip-light.png" width="360" height="424" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/date-range-picker-a-trip-dark.png" width="360" height="424" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Date range picker</span><span class="card-text t-caption muted">Picks a stretch of days, such as the nights of a trip, on the same calendar as <code>PaneDatePicker</code>.</span></a></li><li><a class="card" href="components/time-picker.html"><span class="thumb"><img class="light" src="gallery/time-picker-12-hour-clock-light.png" width="208" height="288" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/time-picker-12-hour-clock-dark.png" width="208" height="288" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Time picker</span><span class="card-text t-caption muted">Picks a time of day on wheels: hours and minutes, with a morning and afternoon wheel when <code>use24Hour</code> is false.</span></a></li><li><a class="card" href="components/wheel.html"><span class="thumb"><img class="light" src="gallery/wheel-at-rest-light.png" width="128" height="288" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/wheel-at-rest-dark.png" width="128" height="288" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Wheel</span><span class="card-text t-caption muted">Picks one of a long list of <code>items</code>, such as a quantity or a unit, by turning a wheel.</span></a></li></ul>
 </section>
-
-<section class="group" id="lists">
-<h2>Lists</h2>
-<ul class="cards">
-<li><a class="card" href="components/list-section.html">
-  <span class="thumb"><img class="light" src="gallery/list-section-title-and-footer-light.png" width="360" height="238" alt="" loading="lazy"><img class="dark" src="gallery/list-section-title-and-footer-dark.png" width="360" height="238" alt="" loading="lazy"></span>
-  <span class="card-name">List section</span>
-  <span class="card-text">A group of rows on one rounded surface, with an optional title above and footer below.</span>
-</a></li>
-<li><a class="card" href="components/list-row.html">
-  <span class="thumb"><img class="light" src="gallery/list-row-kinds-light.png" width="360" height="288" alt="" loading="lazy"><img class="dark" src="gallery/list-row-kinds-dark.png" width="360" height="288" alt="" loading="lazy"></span>
-  <span class="card-name">List row</span>
-  <span class="card-text">One line in a list section: a label, with an optional icon, a second line, a value and a chevron when it opens something.</span>
-</a></li>
-<li><a class="card" href="components/list-switch.html">
-  <span class="thumb"><img class="light" src="gallery/list-switch-on-off-and-disabled-light.png" width="360" height="192" alt="" loading="lazy"><img class="dark" src="gallery/list-switch-on-off-and-disabled-dark.png" width="360" height="192" alt="" loading="lazy"></span>
-  <span class="card-name">List switch</span>
-  <span class="card-text">A row with a switch at the end.</span>
-</a></li>
-<li><a class="card" href="components/list-expandable.html">
-  <span class="thumb"><img class="light" src="gallery/list-expandable-one-open-light.png" width="360" height="220" alt="" loading="lazy"><img class="dark" src="gallery/list-expandable-one-open-dark.png" width="360" height="220" alt="" loading="lazy"></span>
-  <span class="card-name">Expandable row</span>
-  <span class="card-text">A row that opens to show more below it, such as an answer under a question.</span>
-</a></li>
-</ul>
+<section class="group" id="navigation" aria-labelledby="g-navigation">
+  <h3 class="t-headline" id="g-navigation">Navigation</h3>
+  <ul class="cards"><li><a class="card" href="components/tab-bar.html"><span class="thumb"><img class="light" src="gallery/tab-bar-four-tabs-light.png" width="380" height="104" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/tab-bar-four-tabs-dark.png" width="380" height="104" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Tab bar</span><span class="card-text t-caption muted">The app's top-level places, in a glass capsule floating over the bottom of the screen.</span></a></li><li><a class="card" href="components/top-bar.html"><span class="thumb"><img class="light" src="gallery/top-bar-title-and-actions-light.png" width="380" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/top-bar-title-and-actions-dark.png" width="380" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Top bar</span><span class="card-text t-caption muted">A glass bar floating at the top of a screen, with <code>navigation</code> at the start, <code>actions</code> at the end and the <code>title</code> centred between them.</span></a></li><li><a class="card" href="components/large-title.html"><span class="thumb"><img class="light" src="gallery/large-title-scroll-under-the-bar-light.png" width="360" height="360" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/large-title-scroll-under-the-bar-dark.png" width="360" height="360" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Large title</span><span class="card-text t-caption muted">The screen's name in large type at the top of its content.</span></a></li><li><a class="card" href="components/page-indicator.html"><span class="thumb"><img class="light" src="gallery/page-indicator-five-pages-light.png" width="164" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/page-indicator-five-pages-dark.png" width="164" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Page indicator</span><span class="card-text t-caption muted">A row of dots under a <code>androidx.compose.foundation.pager.HorizontalPager</code>, one per page.</span></a></li><li><a class="card" href="components/sheet.html"><span class="thumb"><img class="light" src="gallery/sheet-open-light.png" width="360" height="400" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/sheet-open-dark.png" width="360" height="400" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Sheet</span><span class="card-text t-caption muted">A sheet that rises from the bottom of the screen over a dimmed page, for a short task such as sorting or sharing.</span></a></li></ul>
 </section>
-
-<section class="group" id="feedback">
-<h2>Feedback</h2>
-<ul class="cards">
-<li><a class="card" href="components/alert.html">
-  <span class="thumb"><img class="light" src="gallery/alert-destructive-light.png" width="360" height="380" alt="" loading="lazy"><img class="dark" src="gallery/alert-destructive-dark.png" width="360" height="380" alt="" loading="lazy"></span>
-  <span class="card-name">Alert</span>
-  <span class="card-text">Asks before something that matters, over a dimmed page.</span>
-</a></li>
-<li><a class="card" href="components/toast.html">
-  <span class="thumb"><img class="light" src="gallery/toast-with-an-action-light.png" width="360" height="140" alt="" loading="lazy"><img class="dark" src="gallery/toast-with-an-action-dark.png" width="360" height="140" alt="" loading="lazy"></span>
-  <span class="card-name">Toast</span>
-  <span class="card-text">A brief glass note near the bottom of the screen after something happened, with an optional action.</span>
-</a></li>
-<li><a class="card" href="components/banner.html">
-  <span class="thumb"><img class="light" src="gallery/banner-kinds-light.png" width="360" height="260" alt="" loading="lazy"><img class="dark" src="gallery/banner-kinds-dark.png" width="360" height="260" alt="" loading="lazy"></span>
-  <span class="card-name">Banner</span>
-  <span class="card-text">A note inside the page about its state: information, success, a warning or an error.</span>
-</a></li>
-<li><a class="card" href="components/tooltip.html">
-  <span class="thumb"><img class="light" src="gallery/tooltip-held-light.png" width="300" height="140" alt="" loading="lazy"><img class="dark" src="gallery/tooltip-held-dark.png" width="300" height="140" alt="" loading="lazy"></span>
-  <span class="card-name">Tooltip</span>
-  <span class="card-text">A short line shown while something is held, above it or below when there is no room.</span>
-</a></li>
-<li><a class="card" href="components/popover.html">
-  <span class="thumb"><img class="light" src="gallery/popover-open-light.png" width="340" height="260" alt="" loading="lazy"><img class="dark" src="gallery/popover-open-dark.png" width="340" height="260" alt="" loading="lazy"></span>
-  <span class="card-name">Popover</span>
-  <span class="card-text">A small floating panel that explains something, opened from what it explains.</span>
-</a></li>
-<li><a class="card" href="components/progress-bar.html">
-  <span class="thumb"><img class="light" src="gallery/progress-bar-progress-light.png" width="360" height="72" alt="" loading="lazy"><img class="dark" src="gallery/progress-bar-progress-dark.png" width="360" height="72" alt="" loading="lazy"></span>
-  <span class="card-name">Progress bar</span>
-  <span class="card-text">How far along a task is.</span>
-</a></li>
-<li><a class="card" href="components/spinner.html">
-  <span class="thumb"><img class="light" src="gallery/spinner-turning-light.gif" width="196" height="72" alt="" loading="lazy"><img class="dark" src="gallery/spinner-turning-dark.gif" width="196" height="72" alt="" loading="lazy"></span>
-  <span class="card-name">Spinner</span>
-  <span class="card-text">Turns while something loads in a small space, such as a button or a row.</span>
-</a></li>
-<li><a class="card" href="components/pull-refresh.html">
-  <span class="thumb"><img class="light" src="gallery/pull-refresh-pull-and-refresh-light.gif" width="360" height="320" alt="" loading="lazy"><img class="dark" src="gallery/pull-refresh-pull-and-refresh-dark.gif" width="360" height="320" alt="" loading="lazy"></span>
-  <span class="card-name">Pull to refresh</span>
-  <span class="card-text">Pull down at the top of a page to refresh it.</span>
-</a></li>
-<li><a class="card" href="components/empty-state.html">
-  <span class="thumb"><img class="light" src="gallery/empty-state-with-an-action-light.png" width="360" height="302" alt="" loading="lazy"><img class="dark" src="gallery/empty-state-with-an-action-dark.png" width="360" height="302" alt="" loading="lazy"></span>
-  <span class="card-name">Empty state</span>
-  <span class="card-text">Fills a page or list that has nothing to show yet, says why, and offers the next step.</span>
-</a></li>
-<li><a class="card" href="components/placeholder.html">
-  <span class="thumb"><img class="light" src="gallery/placeholder-loading-light.png" width="360" height="104" alt="" loading="lazy"><img class="dark" src="gallery/placeholder-loading-dark.png" width="360" height="104" alt="" loading="lazy"></span>
-  <span class="card-name">Placeholder</span>
-  <span class="card-text">Holds the shape of content that is still loading, then fades into it.</span>
-</a></li>
-</ul>
+<section class="group" id="lists" aria-labelledby="g-lists">
+  <h3 class="t-headline" id="g-lists">Lists</h3>
+  <ul class="cards"><li><a class="card" href="components/list-section.html"><span class="thumb"><img class="light" src="gallery/list-section-title-and-footer-light.png" width="360" height="238" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/list-section-title-and-footer-dark.png" width="360" height="238" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">List section</span><span class="card-text t-caption muted">Rows grouped on one surface, such as the settings for one subject.</span></a></li><li><a class="card" href="components/list-row.html"><span class="thumb"><img class="light" src="gallery/list-row-kinds-light.png" width="360" height="288" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/list-row-kinds-dark.png" width="360" height="288" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">List row</span><span class="card-text t-caption muted">One line in a <code>PaneListSection</code>: a <code>label</code>, an optional <code>detail</code> under it and an optional <code>value</code> at the end, such as &quot;Medium&quot;.</span></a></li><li><a class="card" href="components/list-switch.html"><span class="thumb"><img class="light" src="gallery/list-switch-on-off-and-disabled-light.png" width="360" height="192" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/list-switch-on-off-and-disabled-dark.png" width="360" height="192" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">List switch</span><span class="card-text t-caption muted">A row with a switch at the end.</span></a></li><li><a class="card" href="components/list-expandable.html"><span class="thumb"><img class="light" src="gallery/list-expandable-one-open-light.png" width="360" height="220" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/list-expandable-one-open-dark.png" width="360" height="220" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Expandable row</span><span class="card-text t-caption muted">A row that shows more under it when tapped, such as the steps of a recipe or the answer to a question.</span></a></li></ul>
 </section>
-
-<section class="group" id="people-and-counts">
-<h2>People and counts</h2>
-<ul class="cards">
-<li><a class="card" href="components/avatar.html">
-  <span class="thumb"><img class="light" src="gallery/avatar-sizes-light.png" width="200" height="104" alt="" loading="lazy"><img class="dark" src="gallery/avatar-sizes-dark.png" width="200" height="104" alt="" loading="lazy"></span>
-  <span class="card-name">Avatar</span>
-  <span class="card-text">A person as a round picture, or their initials on the soft accent when there is no picture.</span>
-</a></li>
-<li><a class="card" href="components/avatar-stack.html">
-  <span class="thumb"><img class="light" src="gallery/avatar-stack-three-and-more-than-fit-light.png" width="160" height="140" alt="" loading="lazy"><img class="dark" src="gallery/avatar-stack-three-and-more-than-fit-dark.png" width="160" height="140" alt="" loading="lazy"></span>
-  <span class="card-name">Avatar stack</span>
-  <span class="card-text">A few people in an overlapping row, such as who shares a list.</span>
-</a></li>
-<li><a class="card" href="components/badge.html">
-  <span class="thumb"><img class="light" src="gallery/badge-count-past-99-and-a-dot-light.png" width="126" height="66" alt="" loading="lazy"><img class="dark" src="gallery/badge-count-past-99-and-a-dot-dark.png" width="126" height="66" alt="" loading="lazy"></span>
-  <span class="card-name">Badge</span>
-  <span class="card-text">A count or a dot for something new.</span>
-</a></li>
-</ul>
+<section class="group" id="feedback" aria-labelledby="g-feedback">
+  <h3 class="t-headline" id="g-feedback">Feedback</h3>
+  <ul class="cards"><li><a class="card" href="components/alert.html"><span class="thumb"><img class="light" src="gallery/alert-destructive-light.png" width="360" height="380" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/alert-destructive-dark.png" width="360" height="380" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Alert</span><span class="card-text t-caption muted">Asks before something that matters, such as deleting.</span></a></li><li><a class="card" href="components/toast.html"><span class="thumb"><img class="light" src="gallery/toast-with-an-action-light.png" width="360" height="140" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/toast-with-an-action-dark.png" width="360" height="140" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Toast</span><span class="card-text t-caption muted">Shows the toasts of <code>state</code> as a small glass capsule.</span></a></li><li><a class="card" href="components/banner.html"><span class="thumb"><img class="light" src="gallery/banner-kinds-light.png" width="360" height="260" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/banner-kinds-dark.png" width="360" height="260" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Banner</span><span class="card-text t-caption muted">A message that stays in the page, above the content it is about, until it is dealt with: unlike a toast, it doesn't go away by itself.</span></a></li><li><a class="card" href="components/tooltip.html"><span class="thumb"><img class="light" src="gallery/tooltip-held-light.png" width="300" height="140" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/tooltip-held-dark.png" width="300" height="140" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Tooltip</span><span class="card-text t-caption muted">Shows <code>text</code> in a small label over <code>content</code> while it is held, and for a moment after, such as the name of an icon button.</span></a></li><li><a class="card" href="components/popover.html"><span class="thumb"><img class="light" src="gallery/popover-open-light.png" width="340" height="260" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/popover-open-dark.png" width="340" height="260" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Popover</span><span class="card-text t-caption muted">A small surface that opens from <code>anchor</code> to explain or hold a few controls, such as what an option means.</span></a></li><li><a class="card" href="components/progress-bar.html"><span class="thumb"><img class="light" src="gallery/progress-bar-progress-light.png" width="360" height="72" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/progress-bar-progress-dark.png" width="360" height="72" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Progress bar</span><span class="card-text t-caption muted">A bar that fills as work gets done, such as a download.</span></a></li><li><a class="card" href="components/spinner.html"><span class="thumb"><img class="light" src="gallery/spinner-turning-light.png" width="196" height="72" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/spinner-turning-dark.png" width="196" height="72" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Spinner</span><span class="card-text t-caption muted">Turns while something loads in a small space, such as a button or a row.</span></a></li><li><a class="card" href="components/pull-refresh.html"><span class="thumb"><img class="light" src="gallery/pull-refresh-pull-and-refresh-light.png" width="360" height="320" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/pull-refresh-pull-and-refresh-dark.png" width="360" height="320" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Pull to refresh</span><span class="card-text t-caption muted">Lets the user pull a scrolling page down from its top to refresh it.</span></a></li><li><a class="card" href="components/empty-state.html"><span class="thumb"><img class="light" src="gallery/empty-state-with-an-action-light.png" width="360" height="302" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/empty-state-with-an-action-dark.png" width="360" height="302" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Empty state</span><span class="card-text t-caption muted">Fills a page or list that has nothing to show yet, and says why and what to do.</span></a></li><li><a class="card" href="components/placeholder.html"><span class="thumb"><img class="light" src="gallery/placeholder-loading-light.png" width="360" height="104" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/placeholder-loading-dark.png" width="360" height="104" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Placeholder</span><span class="card-text t-caption muted">Stands in for content that is still loading, such as a recipe's title or picture: while <code>visible</code>, the element is drawn as a pane of frosted glass the size and place of what will come, with <code>radius</code> corners and a lit top edge.</span></a></li></ul>
 </section>
-
+<section class="group" id="people-and-counts" aria-labelledby="g-people-and-counts">
+  <h3 class="t-headline" id="g-people-and-counts">People and counts</h3>
+  <ul class="cards"><li><a class="card" href="components/avatar.html"><span class="thumb"><img class="light" src="gallery/avatar-sizes-light.png" width="200" height="104" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/avatar-sizes-dark.png" width="200" height="104" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Avatar</span><span class="card-text t-caption muted">A person, shown as their <code>picture</code> or, without one, as the initials of their <code>name</code> on the accent's soft colour.</span></a></li><li><a class="card" href="components/avatar-stack.html"><span class="thumb"><img class="light" src="gallery/avatar-stack-three-and-more-than-fit-light.png" width="160" height="140" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/avatar-stack-three-and-more-than-fit-dark.png" width="160" height="140" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Avatar stack</span><span class="card-text t-caption muted">A row of people, such as who a recipe is shared with, each <code>PaneAvatar</code> overlapping the one before it.</span></a></li><li><a class="card" href="components/badge.html"><span class="thumb"><img class="light" src="gallery/badge-count-past-99-and-a-dot-light.png" width="126" height="66" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/badge-count-past-99-and-a-dot-dark.png" width="126" height="66" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Badge</span><span class="card-text t-caption muted">A small accent mark that says how many new things are waiting, such as unread messages.</span></a></li></ul>
+</section>
+</section>
+<section class="page section" aria-labelledby="principles-title">
+  <header class="section-head">
+    <h2 class="t-title" id="principles-title">Principles</h2>
+    <p class="t-body muted">Ten ideas from design writing, each kept by a token or a test rather than by memory.</p>
+  </header>
+  <ol class="principles"><li><span class="principle-number t-caption muted">1</span><a class="t-headline" href="principles.html#1-less-but-better">Less, but better</a><span class="t-caption muted">Dieter Rams</span></li><li><span class="principle-number t-caption muted">2</span><a class="t-headline" href="principles.html#2-things-that-belong-together-sit-together">Things that belong together sit together</a><span class="t-caption muted">Max Wertheimer and the Gestalt psychologists (1923): we group by proximity</span></li><li><span class="principle-number t-caption muted">3</span><a class="t-headline" href="principles.html#3-colour-is-relative">Colour is relative</a><span class="t-caption muted">Josef Albers</span></li><li><span class="principle-number t-caption muted">4</span><a class="t-headline" href="principles.html#4-depth-says-what-floats">Depth says what floats</a><span class="t-caption muted">The figure-ground principle (Edgar Rubin</span></li><li><span class="principle-number t-caption muted">5</span><a class="t-headline" href="principles.html#5-one-module-one-grid">One module, one grid</a><span class="t-caption muted">Josef Müller-Brockmann</span></li><li><span class="principle-number t-caption muted">6</span><a class="t-headline" href="principles.html#6-type-has-a-scale-and-a-rhythm">Type has a scale and a rhythm</a><span class="t-caption muted">Robert Bringhurst</span></li><li><span class="principle-number t-caption muted">7</span><a class="t-headline" href="principles.html#7-show-what-can-be-done-and-answer-every-touch">Show what can be done, and answer every touch</a><span class="t-caption muted">Don Norman</span></li><li><span class="principle-number t-caption muted">8</span><a class="t-headline" href="principles.html#8-big-near-targets">Big, near targets</a><span class="t-caption muted">Paul Fitts</span></li><li><span class="principle-number t-caption muted">9</span><a class="t-headline" href="principles.html#9-fewer-choices-faster-choosing">Fewer choices, faster choosing</a><span class="t-caption muted">William Hick and Ray Hyman (1952): the time to decide grows with the number of options.</span></li><li><span class="principle-number t-caption muted">10</span><a class="t-headline" href="principles.html#10-motion-explains-then-gets-out-of-the-way">Motion explains, then gets out of the way</a><span class="t-caption muted">Frank Thomas and Ollie Johnston</span></li></ol>
+  <a class="button soft" href="principles.html">Read the principles</a>
+</section>
 </main>
-</div>
-<footer class="foot">PaneUI 0.1.0 · Apache 2.0 · <a href="https://github.com/Frantica/PaneUI">Source on GitHub</a></footer>
+
+<footer class="footer page t-caption muted">
+  <span>PaneUI 0.1.0</span><span>Apache 2.0</span><a href="https://github.com/Frantica/PaneUI">GitHub</a><a href="https://github.com/Frantica/PaneUI/blob/main/CHANGELOG.md">Changelog</a>
+</footer>
 </body>
 </html>

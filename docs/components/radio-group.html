@@ -1,134 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-accent="Indigo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radio group · PaneUI</title>
-<meta name="description" content="Picks one of a short list, with every option in view. Rows share the widest width, and the dot moves to the new choice.">
+<meta name="description" content="A column of [options], one row each, with the one at [selected] chosen.">
+<meta property="og:title" content="Radio group · PaneUI">
+<meta property="og:description" content="A column of [options], one row each, with the one at [selected] chosen.">
+<meta property="og:image" content="https://frantica.github.io/PaneUI/gallery/showcase-wall-light.png">
+<script>try{var d=document.documentElement,t=localStorage.getItem("paneui-theme"),a=localStorage.getItem("paneui-accent");if(t)d.dataset.theme=t;if(a)d.dataset.accent=a}catch(e){}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../site.css">
-<style>:root { --stage-light: #FCFDFE; --stage-dark: #0E0F13; }</style>
-<script src="../site.js"></script>
+<style>:root{--stage-light:#FCFDFE;--stage-dark:#0E0F13}</style>
+<script defer src="../site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <a class="brand" href="../index.html">PaneUI</a>
-  <nav class="links" aria-label="Site">
-    <a href="../index.html">Components</a>
-    <a href="https://github.com/Frantica/PaneUI/blob/main/docs/principles.md">Principles</a>
-    <a href="https://github.com/Frantica/PaneUI">GitHub</a>
+<header class="bar">
+  <nav class="bar-inner glass" aria-label="Site">
+    <a class="brand t-title" href="../index.html">PaneUI</a>
+    <div class="bar-links"><a class="pill t-label" href="../index.html#components" aria-current="page">Components</a><a class="pill t-label" href="../principles.html">Principles</a><a class="pill t-label" href="https://github.com/Frantica/PaneUI">GitHub</a></div>
+    <div class="bar-tools">
+      <div class="accent-picker">
+        <button class="icon-button" id="accent-button" aria-haspopup="menu" aria-expanded="false" aria-controls="accent-menu" aria-label="Accent colour"><span class="dot"></span></button>
+        <div class="menu" id="accent-menu" role="menu" aria-label="Accent colour" hidden><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Indigo" style="--swatch-light:#656ACD;--swatch-dark:#656ACD" aria-label="Indigo"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Blue" style="--swatch-light:#3476C5;--swatch-dark:#3476C5" aria-label="Blue"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Teal" style="--swatch-light:#0B8287;--swatch-dark:#0B8287" aria-label="Teal"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Sage" style="--swatch-light:#4C8057;--swatch-dark:#4C8057" aria-label="Sage"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Clay" style="--swatch-light:#B75A38;--swatch-dark:#B75A38" aria-label="Clay"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Rose" style="--swatch-light:#BD516A;--swatch-dark:#BD516A" aria-label="Rose"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Plum" style="--swatch-light:#995EAB;--swatch-dark:#995EAB" aria-label="Plum"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Graphite" style="--swatch-light:#2A2E34;--swatch-dark:#E5E8ED" aria-label="Graphite"></button></div>
+      </div>
+      <button class="icon-button" id="theme-button" aria-label="Theme: follows the system"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
+    </div>
   </nav>
-  <button class="theme" type="button" aria-label="Switch between light and dark">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="9" /></svg>
-  </button>
 </header>
-<div class="layout">
-<nav class="side" aria-label="Components">
-<p class="side-group">Actions</p>
-<ul>
-<li><a href="../components/button.html">Button</a></li>
-<li><a href="../components/icon-button.html">Icon button</a></li>
-<li><a href="../components/menu.html">Menu</a></li>
-<li><a href="../components/context-menu.html">Context menu</a></li>
-<li><a href="../components/swipe-box.html">Swipe actions</a></li>
-</ul>
-<p class="side-group">Choices</p>
-<ul>
-<li><a href="../components/segmented.html">Segmented control</a></li>
-<li><a href="../components/switch.html">Switch</a></li>
-<li><a href="../components/checkbox.html">Checkbox</a></li>
-<li><a href="../components/radio-group.html" aria-current="page">Radio group</a></li>
-<li><a href="../components/chip.html">Chip</a></li>
-<li><a href="../components/slider.html">Slider</a></li>
-<li><a href="../components/range-slider.html">Range slider</a></li>
-<li><a href="../components/stepper.html">Stepper</a></li>
-<li><a href="../components/swatches.html">Swatches</a></li>
-<li><a href="../components/accent-picker.html">Accent picker</a></li>
-</ul>
-<p class="side-group">Text and pickers</p>
-<ul>
-<li><a href="../components/text-field.html">Text field</a></li>
-<li><a href="../components/search-bar.html">Search bar</a></li>
-<li><a href="../components/select-field.html">Select field</a></li>
-<li><a href="../components/date-picker.html">Date picker</a></li>
-<li><a href="../components/date-range-picker.html">Date range picker</a></li>
-<li><a href="../components/time-picker.html">Time picker</a></li>
-<li><a href="../components/wheel.html">Wheel</a></li>
-</ul>
-<p class="side-group">Navigation</p>
-<ul>
-<li><a href="../components/tab-bar.html">Tab bar</a></li>
-<li><a href="../components/top-bar.html">Top bar</a></li>
-<li><a href="../components/large-title.html">Large title</a></li>
-<li><a href="../components/page-indicator.html">Page indicator</a></li>
-<li><a href="../components/sheet.html">Sheet</a></li>
-</ul>
-<p class="side-group">Lists</p>
-<ul>
-<li><a href="../components/list-section.html">List section</a></li>
-<li><a href="../components/list-row.html">List row</a></li>
-<li><a href="../components/list-switch.html">List switch</a></li>
-<li><a href="../components/list-expandable.html">Expandable row</a></li>
-</ul>
-<p class="side-group">Feedback</p>
-<ul>
-<li><a href="../components/alert.html">Alert</a></li>
-<li><a href="../components/toast.html">Toast</a></li>
-<li><a href="../components/banner.html">Banner</a></li>
-<li><a href="../components/tooltip.html">Tooltip</a></li>
-<li><a href="../components/popover.html">Popover</a></li>
-<li><a href="../components/progress-bar.html">Progress bar</a></li>
-<li><a href="../components/spinner.html">Spinner</a></li>
-<li><a href="../components/pull-refresh.html">Pull to refresh</a></li>
-<li><a href="../components/empty-state.html">Empty state</a></li>
-<li><a href="../components/placeholder.html">Placeholder</a></li>
-</ul>
-<p class="side-group">People and counts</p>
-<ul>
-<li><a href="../components/avatar.html">Avatar</a></li>
-<li><a href="../components/avatar-stack.html">Avatar stack</a></li>
-<li><a href="../components/badge.html">Badge</a></li>
-</ul>
-</nav>
-<main id="main">
-<p class="eyebrow"><a href="../index.html#choices">Choices</a></p>
-<h1>Radio group</h1>
-<p class="call"><code>PaneRadioGroup</code></p>
-<p class="lead">Picks one of a short list, with every option in view. Rows share the widest width, and the dot moves to the new choice.</p>
-<section class="shots">
-<figure class="shot">
-  <div class="stage"><img class="light" src="../gallery/radio-group-choices-light.png" width="138" height="192" alt="Choices"><img class="dark" src="../gallery/radio-group-choices-dark.png" width="138" height="192" alt="Choices, dark theme"></div>
-  <figcaption>Choices</figcaption>
-</figure>
-<figure class="shot">
-  <div class="stage"><img class="light" src="../gallery/radio-group-disabled-light.png" width="137" height="144" alt="Disabled"><img class="dark" src="../gallery/radio-group-disabled-dark.png" width="137" height="144" alt="Disabled, dark theme"></div>
-  <figcaption>Disabled</figcaption>
-</figure>
-<figure class="shot">
-  <div class="stage"><img class="light" src="../gallery/radio-group-choose-light.gif" width="138" height="192" alt="Choose"><img class="dark" src="../gallery/radio-group-choose-dark.gif" width="138" height="192" alt="Choose, dark theme"></div>
-  <figcaption>Choose <span class="tag">Motion</span></figcaption>
-</figure>
-</section>
-<section><h2>Usage</h2>
-<pre class="code"><code><span class="k">var</span> size <span class="k">by</span> remember { mutableIntStateOf(1) }
+
+<div class="doc page">
+  <aside class="side" aria-label="Components"><p class="side-group t-caption muted">Actions</p><ul><li><a class="pill t-label" href="button.html">Button</a></li><li><a class="pill t-label" href="icon-button.html">Icon button</a></li><li><a class="pill t-label" href="menu.html">Menu</a></li><li><a class="pill t-label" href="context-menu.html">Context menu</a></li><li><a class="pill t-label" href="swipe-box.html">Swipe actions</a></li></ul><p class="side-group t-caption muted">Choices</p><ul><li><a class="pill t-label" href="segmented.html">Segmented control</a></li><li><a class="pill t-label" href="switch.html">Switch</a></li><li><a class="pill t-label" href="checkbox.html">Checkbox</a></li><li><a class="pill t-label" href="radio-group.html" aria-current="page">Radio group</a></li><li><a class="pill t-label" href="chip.html">Chip</a></li><li><a class="pill t-label" href="slider.html">Slider</a></li><li><a class="pill t-label" href="range-slider.html">Range slider</a></li><li><a class="pill t-label" href="stepper.html">Stepper</a></li><li><a class="pill t-label" href="swatches.html">Swatches</a></li><li><a class="pill t-label" href="accent-picker.html">Accent picker</a></li></ul><p class="side-group t-caption muted">Text and pickers</p><ul><li><a class="pill t-label" href="text-field.html">Text field</a></li><li><a class="pill t-label" href="search-bar.html">Search bar</a></li><li><a class="pill t-label" href="select-field.html">Select field</a></li><li><a class="pill t-label" href="date-picker.html">Date picker</a></li><li><a class="pill t-label" href="date-range-picker.html">Date range picker</a></li><li><a class="pill t-label" href="time-picker.html">Time picker</a></li><li><a class="pill t-label" href="wheel.html">Wheel</a></li></ul><p class="side-group t-caption muted">Navigation</p><ul><li><a class="pill t-label" href="tab-bar.html">Tab bar</a></li><li><a class="pill t-label" href="top-bar.html">Top bar</a></li><li><a class="pill t-label" href="large-title.html">Large title</a></li><li><a class="pill t-label" href="page-indicator.html">Page indicator</a></li><li><a class="pill t-label" href="sheet.html">Sheet</a></li></ul><p class="side-group t-caption muted">Lists</p><ul><li><a class="pill t-label" href="list-section.html">List section</a></li><li><a class="pill t-label" href="list-row.html">List row</a></li><li><a class="pill t-label" href="list-switch.html">List switch</a></li><li><a class="pill t-label" href="list-expandable.html">Expandable row</a></li></ul><p class="side-group t-caption muted">Feedback</p><ul><li><a class="pill t-label" href="alert.html">Alert</a></li><li><a class="pill t-label" href="toast.html">Toast</a></li><li><a class="pill t-label" href="banner.html">Banner</a></li><li><a class="pill t-label" href="tooltip.html">Tooltip</a></li><li><a class="pill t-label" href="popover.html">Popover</a></li><li><a class="pill t-label" href="progress-bar.html">Progress bar</a></li><li><a class="pill t-label" href="spinner.html">Spinner</a></li><li><a class="pill t-label" href="pull-refresh.html">Pull to refresh</a></li><li><a class="pill t-label" href="empty-state.html">Empty state</a></li><li><a class="pill t-label" href="placeholder.html">Placeholder</a></li></ul><p class="side-group t-caption muted">People and counts</p><ul><li><a class="pill t-label" href="avatar.html">Avatar</a></li><li><a class="pill t-label" href="avatar-stack.html">Avatar stack</a></li><li><a class="pill t-label" href="badge.html">Badge</a></li></ul></aside>
+  <main id="main" class="content">
+    <p class="t-caption"><a class="crumb muted" href="../index.html#choices">Choices</a></p>
+    <h1 class="t-large-title">Radio group</h1>
+    <p class="call"><code>PaneRadioGroup</code></p>
+    <div class="prose t-body"><p>A column of <code>options</code>, one row each, with the one at <code>selected</code> chosen. Every row is as wide as the widest, so a tap anywhere on a row picks it.</p></div>
+    <div class="shots"><figure class="shot"><div class="stage"><img class="light" src="../gallery/radio-group-choices-light.png" width="138" height="192" alt="Choices" decoding="async"><img class="dark" src="../gallery/radio-group-choices-dark.png" width="138" height="192" alt="Choices, dark theme" decoding="async"></div><figcaption class="t-caption muted">Choices</figcaption></figure>
+<figure class="shot"><div class="stage"><img class="light" src="../gallery/radio-group-disabled-light.png" width="137" height="144" alt="Disabled" decoding="async"><img class="dark" src="../gallery/radio-group-disabled-dark.png" width="137" height="144" alt="Disabled, dark theme" decoding="async"></div><figcaption class="t-caption muted">Disabled</figcaption></figure>
+<figure class="shot"><div class="stage"><img class="light" src="../gallery/radio-group-choose-light.png" width="138" height="192" alt="Choose" decoding="async"><img class="dark" src="../gallery/radio-group-choose-dark.png" width="138" height="192" alt="Choose, dark theme" decoding="async"></div><figcaption class="t-caption muted">Choose</figcaption></figure></div>
+    <h2 class="t-title">Usage</h2>
+    <pre class="code"><code><span class="k">var</span> size <span class="k">by</span> remember { mutableIntStateOf(1) }
 
 PaneRadioGroup(
     options = listOf(<span class="s">&quot;Small&quot;</span>, <span class="s">&quot;Medium&quot;</span>, <span class="s">&quot;Large&quot;</span>),
     selected = size,
     onSelect = { size = it },
-)</code></pre></section>
-<section><h2>Main parameters</h2>
-<table class="params"><tbody>
-<tr><th scope="row"><code>options</code></th><td>The labels, in order.</td></tr>
-<tr><th scope="row"><code>selected</code></th><td>The index of the chosen option.</td></tr>
-<tr><th scope="row"><code>onSelect</code></th><td>Called with the index picked.</td></tr>
-<tr><th scope="row"><code>enabled</code></th><td>False dims every option.</td></tr>
-<tr><th scope="row"><code>tier</code></th><td>The glass of the chosen mark.</td></tr>
-</tbody></table></section>
-<nav class="pager" aria-label="More components"><a class="prev" href="checkbox.html"><span>Previous</span>Checkbox</a><a class="next" href="chip.html"><span>Next</span>Chip</a></nav>
-
-</main>
+)</code></pre>
+    <h2 class="t-title">Parameters</h2><div class="table"><table class="params"><thead><tr><th class="t-caption muted">Name</th><th class="t-caption muted">Type</th><th class="t-caption muted">Default</th></tr></thead><tbody><tr><td><code>options</code><span class="param-about t-caption muted">The labels, in order.</span></td><td><code>List&lt;String&gt;</code></td><td><span class="t-caption muted">Required</span></td></tr><tr><td><code>selected</code><span class="param-about t-caption muted">The index of the chosen option.</span></td><td><code>Int</code></td><td><span class="t-caption muted">Required</span></td></tr><tr><td><code>onSelect</code><span class="param-about t-caption muted">Called with the index picked.</span></td><td><code>(Int) -&gt; Unit</code></td><td><span class="t-caption muted">Required</span></td></tr><tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td></tr><tr><td><code>enabled</code><span class="param-about t-caption muted">False dims every option.</span></td><td><code>Boolean</code></td><td><code>true</code></td></tr><tr><td><code>tier</code><span class="param-about t-caption muted">The glass of the chosen mark.</span></td><td><code>PaneGlassTier</code></td><td><code>PaneTheme.tier</code></td></tr></tbody></table></div>
+    
+    <nav class="pager" aria-label="Previous and next">
+      <a class="button soft" href="checkbox.html" rel="prev">Checkbox</a>
+      <a class="button soft" href="chip.html" rel="next">Chip</a>
+    </nav>
+  </main>
 </div>
-<footer class="foot">PaneUI 0.1.0 · Apache 2.0 · <a href="https://github.com/Frantica/PaneUI">Source on GitHub</a></footer>
+
+<footer class="footer page t-caption muted">
+  <span>PaneUI 0.1.0</span><span>Apache 2.0</span><a href="https://github.com/Frantica/PaneUI">GitHub</a><a href="https://github.com/Frantica/PaneUI/blob/main/CHANGELOG.md">Changelog</a>
+</footer>
 </body>
 </html>

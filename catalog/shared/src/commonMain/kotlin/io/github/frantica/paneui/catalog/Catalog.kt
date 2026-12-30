@@ -86,15 +86,18 @@ private enum class Page(val option: PaneOption) {
     Glass(PaneOption("Glass", Icons.glass)),
 }
 
-/** The demo app, shared by Android and iOS. */
+/**
+ * The demo app, shared by Android, iOS and the website. The website passes its own light or dark
+ * look as [systemDark] and its accent as [startAccent], an index into PaneAccents.all.
+ */
 @Composable
-public fun Catalog() {
+public fun Catalog(systemDark: Boolean = isSystemInDarkTheme(), startAccent: Int = 0) {
     var tier by rememberSaveable { mutableStateOf<PaneGlassTier?>(null) }
     val best = rememberPaneGlassTier()
-    var accent by rememberSaveable { mutableIntStateOf(0) }
+    var accent by rememberSaveable(startAccent) { mutableIntStateOf(startAccent) }
     // 0 follows the system, 1 is light, 2 is dark.
     var look by rememberSaveable { mutableIntStateOf(0) }
-    val dark = when (look) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
+    val dark = when (look) { 1 -> false; 2 -> true; else -> systemDark }
     // On when the demo asks for it, or when the system does.
     var calm by rememberSaveable { mutableStateOf(false) }
     val reduced = calm || rememberPaneReducedMotion()

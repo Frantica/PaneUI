@@ -148,8 +148,8 @@ internal class Studio(private val activity: ComponentActivity, private val out: 
             director.finish()
             val recorded = frames!!
             frames = null
-            Gif.write(File(out, "$name.gif"), recorded, frameSize.first, frameSize.second, FrameMillis.toInt())
-            return Picture("$name.gif", (frameSize.first / density).toInt(), (frameSize.second / density).toInt())
+            Apng.write(File(out, "$name.png"), recorded, frameSize.first, frameSize.second, FrameMillis.toInt())
+            return Picture("$name.png", (frameSize.first / density).toInt(), (frameSize.second / density).toInt())
         }
         director.(shot.script)()
         idle(FrameMillis)

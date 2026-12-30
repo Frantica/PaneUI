@@ -1,20 +1,25 @@
-# The components website
+# The PaneUI website
 
-`docs/` holds the PaneUI components site, ready for GitHub Pages (Deploy from a branch, `main`, `/docs`).
+GitHub Pages serves this folder: Settings → Pages → Deploy from a branch, `main`, `/docs`.
 
-| Path | What it is | Made by |
-|---|---|---|
-| `index.html`, `components/` | The pages | `./gradlew gallery` |
-| `gallery/` | A light and a dark picture or GIF for every shot | `./gradlew gallery` |
-| `site.css`, `site.js` | Style and the light/dark button | Kept by hand |
-| `principles.md`, `images/` | The design principles and the README's pictures | Kept by hand |
+| Path | Made by |
+|---|---|
+| `index.html`, `components/`, `principles.html` | `./gradlew gallery`, from the gallery tests in `catalog/android/src/test` |
+| `gallery/` | the same task: each component drawn alone in both themes, as PNG and animated PNG |
+| `tokens.css` | the same task, from PaneUI's tokens: colours for every accent in both themes, gaps, corners, sizes, type and springs |
+| `live/` | `./gradlew -Ppaneui.web :catalog:shared:liveDemo`: the demo app and the wall, compiled for the browser |
+| `site.css`, `site.js`, `favicon.svg` | kept by hand; they use only the variables in `tokens.css` |
+| `principles.md` | kept by hand; `principles.html` is made from it |
 
-## Redraw after a component changes
+Redraw everything:
 
 ```
 ./gradlew gallery
+./gradlew -Ppaneui.web :catalog:shared:liveDemo
 ```
 
-`GalleryTest` in `catalog/android/src/test` draws each component alone with Robolectric's native graphics, in light and dark, with the Indigo accent and the Frost glass tier (Lens needs a GPU shader the JVM renderer can't compile). Time only moves when a shot's script waits, so a run draws the same frames every time.
+To check a change to a few components, `./gradlew :catalog:android:testDebugUnitTest -PgalleryOnly=button,menu` draws only those into `catalog/android/build/gallery-only`.
 
-Each component's description, pictures, code and parameters are in one `Entry` in that folder (`Actions.kt`, `Choices.kt` and so on). To check one change quickly, `./gradlew :catalog:android:testDebugUnitTest -PgalleryOnly=button,menu` draws only those, into `catalog/android/build/gallery-only`.
+The pictures use the Frost glass tier, since the Lens shader needs a GPU. The live demo draws Lens.
+
+The web build (`-Ppaneui.web`) adds a browser target to every module for that build only; the published library stays Android and iOS.

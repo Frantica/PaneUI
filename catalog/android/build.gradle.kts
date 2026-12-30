@@ -45,7 +45,14 @@ android.testOptions.unitTests {
         if (it.name == "testDebugUnitTest") {
             it.systemProperty("gallery.out", galleryOut.get().asFile.path)
             it.systemProperty("gallery.only", galleryOnly)
+            it.systemProperty("gallery.sources", rootProject.file("paneui/src/commonMain/kotlin").path)
+            it.systemProperty("gallery.principles", docs.file("principles.md").asFile.path)
+            it.inputs.dir(rootProject.file("paneui/src/commonMain/kotlin"))
+            it.inputs.file(docs.file("principles.md"))
             it.outputs.dir(galleryOut)
+            // Starts empty, so pictures of renamed or removed shots don't linger.
+            val outDir = galleryOut.get().asFile
+            it.doFirst { outDir.deleteRecursively() }
         }
     }
 }
@@ -67,7 +74,7 @@ tasks.register<Copy>("gallery") {
     description = "Draws every component and writes the components website into docs/."
     dependsOn(galleryPictures, galleryPages)
     if (galleryOnly.isNotEmpty()) throw GradleException("Run gallery without -PgalleryOnly, so docs/ gets every component.")
-    from(galleryOut.map { it.file("site/index.html") })
+    from(galleryOut.map { it.dir("site") }) { include("*.html", "tokens.css") }
     into(docs)
 }
 
