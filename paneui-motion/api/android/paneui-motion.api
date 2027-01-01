@@ -9,6 +9,7 @@ public final class io/github/frantica/paneui/motion/PaneMotion {
 	public static final field repeatMillis J
 	public static final field spinMillis I
 	public static final field toastMillis J
+	public static final field tooltipDelayMillis J
 	public static final field tooltipMillis J
 	public final fun getEmerge ()Lio/github/frantica/paneui/motion/PaneSpring;
 	public final fun getGlide ()Lio/github/frantica/paneui/motion/PaneSpring;

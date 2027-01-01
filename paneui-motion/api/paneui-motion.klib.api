@@ -43,6 +43,8 @@ final object io.github.frantica.paneui.motion/PaneMotion { // io.github.frantica
         final fun <get-spinMillis>(): kotlin/Int // io.github.frantica.paneui.motion/PaneMotion.spinMillis.<get-spinMillis>|<get-spinMillis>(){}[0]
     final const val toastMillis // io.github.frantica.paneui.motion/PaneMotion.toastMillis|{}toastMillis[0]
         final fun <get-toastMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.toastMillis.<get-toastMillis>|<get-toastMillis>(){}[0]
+    final const val tooltipDelayMillis // io.github.frantica.paneui.motion/PaneMotion.tooltipDelayMillis|{}tooltipDelayMillis[0]
+        final fun <get-tooltipDelayMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.tooltipDelayMillis.<get-tooltipDelayMillis>|<get-tooltipDelayMillis>(){}[0]
     final const val tooltipMillis // io.github.frantica.paneui.motion/PaneMotion.tooltipMillis|{}tooltipMillis[0]
         final fun <get-tooltipMillis>(): kotlin/Long // io.github.frantica.paneui.motion/PaneMotion.tooltipMillis.<get-tooltipMillis>|<get-tooltipMillis>(){}[0]
 

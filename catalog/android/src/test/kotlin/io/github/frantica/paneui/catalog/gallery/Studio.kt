@@ -214,7 +214,9 @@ internal class Studio(private val activity: ComponentActivity, private val out: 
         val main = IntArray(2).also { activity.window.decorView.getLocationOnScreen(it) }
         for (view in views.filterIsInstance<View>()) {
             if (view === activity.window.decorView || !view.isShown || view.width == 0) continue
-            val at = IntArray(2).also { view.getLocationOnScreen(it) }
+            // Robolectric puts every window at the screen's corner; a popup says where it belongs in its layout params.
+            val params = view.layoutParams as? android.view.WindowManager.LayoutParams
+            val at = if (params != null) intArrayOf(main[0] + params.x, main[1] + params.y) else IntArray(2).also { view.getLocationOnScreen(it) }
             val canvas = Canvas(bitmap)
             canvas.translate((at[0] - main[0] - rect.left).toFloat(), (at[1] - main[1] - rect.top).toFloat())
             view.draw(canvas)

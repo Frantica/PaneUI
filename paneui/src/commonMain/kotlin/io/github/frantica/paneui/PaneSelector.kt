@@ -173,9 +173,9 @@ public fun PaneTabBar(
 /** The most a tab bar's labels grow with the phone's text size. */
 private const val TabBarTextScale = 1.2f
 
-/** Where the cells are, and how far the thumb has travelled between them. */
+/** Where the cells are along a row or column, and how far the thumb has travelled between them. */
 @Stable
-private class Track(selected: Int) {
+internal class Track(selected: Int) {
     /** The left edge of every cell, then the right edge of the last one. */
     var edges by mutableStateOf(listOf(0))
 
@@ -258,13 +258,7 @@ private fun Selector(
     val interactions = remember(options.size) { List(options.size) { MutableInteractionSource() } }
     val held by interactions[selected].collectPressAsState()
     val press by animateFloatAsState(if (held) 1f else 0f, PaneMotion.snap.spec())
-    // Thicker glass lifts further off the track while it moves.
-    val rise = when (tier) {
-        PaneGlassTier.Lens -> 0.14f
-        PaneGlassTier.Frost -> 0.08f
-        PaneGlassTier.Veil -> 0.05f
-        PaneGlassTier.Matte -> 0.03f
-    }
+    val rise = thumbRise(tier)
 
     val cells = @Composable {
         options.forEachIndexed { index, option ->
@@ -386,6 +380,14 @@ private fun Selector(
     }
 }
 
+/** How much a moving or held thumb grows: thicker glass lifts further off the track. */
+internal fun thumbRise(tier: PaneGlassTier): Float = when (tier) {
+    PaneGlassTier.Lens -> 0.14f
+    PaneGlassTier.Frost -> 0.08f
+    PaneGlassTier.Veil -> 0.05f
+    PaneGlassTier.Matte -> 0.03f
+}
+
 /** How far a crowded row is scrolled, and how much wider its cells are than the track. */
 @Stable
 private class StripScroll {
@@ -464,13 +466,27 @@ private fun CellContent(option: PaneOption, color: Color, stacked: Boolean, modi
     }
 }
 
-/** The option's icon, with its badge on it when it has one. */
+/**
+ * The option's icon, with its badge centred on the icon's top end corner when it has one, so the
+ * icon still shows. The badge takes no room, so a badge never moves the label.
+ */
 @Composable
-private fun OptionIcon(option: PaneOption, icon: ImageVector, color: Color) {
-    if (option.badge > 0 || option.dot) {
-        PaneBadgeBox(option.badge, dot = option.dot) { ControlIcon(icon, color) }
-    } else {
+internal fun OptionIcon(option: PaneOption, icon: ImageVector, color: Color) {
+    Box {
         ControlIcon(icon, color)
+        if (option.badge > 0 || option.dot) {
+            PaneBadge(
+                count = option.badge.takeIf { it > 0 },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .layout { measurable, constraints ->
+                        val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                        // Centred a hair outside the corner, so most of the icon still shows.
+                        val out = PaneSpace.xxs.roundToPx()
+                        layout(0, 0) { p.placeRelative(-p.width / 2 + out, -p.height / 2 - out) }
+                    },
+            )
+        }
     }
 }
 

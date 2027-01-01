@@ -64,6 +64,8 @@ internal object Icons {
     val sort = icon("M4 7h16 M7 12h10 M10 17h4")
     val trash = icon("M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13")
     val home = icon("M4 11l8-7 8 7 M6 9.5V20h12V9.5")
+    val chat = icon("M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3V6a1 1 0 0 1 1-1z")
+    val settings = icon("M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 5v4 M9 15v4")
     val user = icon("M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0")
     val clock = icon("M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z M12 7v5l3 2")
 

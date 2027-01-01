@@ -148,6 +148,10 @@ public final class io/github/frantica/paneui/PaneMenuKt {
 	public static final fun rememberPaneAnchor (Landroidx/compose/runtime/Composer;I)Lio/github/frantica/paneui/PaneAnchor;
 }
 
+public final class io/github/frantica/paneui/PaneNavRailKt {
+	public static final fun PaneNavRail (Lio/github/frantica/paneui/glass/PaneBackdrop;Ljava/util/List;ILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lio/github/frantica/paneui/glass/PaneGlassTier;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/github/frantica/paneui/PaneOption {
 	public static final field $stable I
 	public fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;IZ)V

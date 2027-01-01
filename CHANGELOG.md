@@ -2,6 +2,17 @@
 
 PaneUI follows [semantic versioning](https://semver.org). Until 1.0, a minor release may change the API; every such change is listed here.
 
+## 0.1.1 (unreleased)
+
+### Added
+
+- `PaneNavRail`, the tab bar of wide screens: a slim glass capsule of icons down the side, with an optional header and footer. Each item names itself in a tooltip beside its icon on hover, keyboard focus or a hold.
+- `PaneMotion.tooltipDelayMillis`: how long a pointer rests before a tooltip shows.
+
+### Fixed
+
+- A badge on a tab or segment sat over its icon. It now sits on the icon's top end corner, so the icon shows.
+
 ## 0.1.0 (2026-12-28)
 
 The first release, for Android. iOS is experimental: it compiles, but has not yet run on a device, and glass is drawn as a plain tint.

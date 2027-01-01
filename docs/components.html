@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="Indigo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components · PaneUI</title>
+<meta name="description" content="All 45 PaneUI components in one table: search by name or what it does, and filter by group.">
+<meta property="og:title" content="Components · PaneUI">
+<meta property="og:description" content="All 45 PaneUI components in one table: search by name or what it does, and filter by group.">
+<meta property="og:image" content="https://frantica.github.io/PaneUI/gallery/showcase-wall-light.png">
+<script>try{var d=document.documentElement,t=localStorage.getItem("paneui-theme"),a=localStorage.getItem("paneui-accent");if(t)d.dataset.theme=t;if(a)d.dataset.accent=a}catch(e){}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
+<style>:root{--stage-light:#FCFDFE;--stage-dark:#0E0F13}</style>
+<script defer src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav class="bar-inner glass" aria-label="Site">
+    <a class="brand t-title" href="index.html">PaneUI</a>
+    <div class="bar-links"><a class="pill t-label" href="components.html" aria-current="page">Components</a><a class="pill t-label" href="principles.html">Principles</a><a class="pill t-label" href="https://github.com/Frantica/PaneUI">GitHub</a></div>
+    <div class="bar-tools">
+      <div class="accent-picker">
+        <button class="icon-button" id="accent-button" aria-haspopup="menu" aria-expanded="false" aria-controls="accent-menu" aria-label="Accent colour"><span class="dot"></span></button>
+        <div class="menu" id="accent-menu" role="menu" aria-label="Accent colour" hidden><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Indigo" style="--swatch-light:#656ACD;--swatch-dark:#656ACD" aria-label="Indigo"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Blue" style="--swatch-light:#3476C5;--swatch-dark:#3476C5" aria-label="Blue"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Teal" style="--swatch-light:#0B8287;--swatch-dark:#0B8287" aria-label="Teal"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Sage" style="--swatch-light:#4C8057;--swatch-dark:#4C8057" aria-label="Sage"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Clay" style="--swatch-light:#B75A38;--swatch-dark:#B75A38" aria-label="Clay"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Rose" style="--swatch-light:#BD516A;--swatch-dark:#BD516A" aria-label="Rose"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Plum" style="--swatch-light:#995EAB;--swatch-dark:#995EAB" aria-label="Plum"></button><button class="swatch" role="menuitemradio" aria-checked="false" data-accent="Graphite" style="--swatch-light:#2A2E34;--swatch-dark:#E5E8ED" aria-label="Graphite"></button></div>
+      </div>
+      <button class="icon-button" id="theme-button" aria-label="Theme: follows the system"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
+    </div>
+  </nav>
+</header>
+
+<main id="main" class="page sheet-page">
+  <header class="section-head">
+    <h1 class="t-large-title">Components</h1>
+    <p class="t-body muted">All 45, 9 of them floating in glass over your content. Search by name, call or what it does.</p>
+  </header>
+  <div class="sheet-tools">
+    <label class="search">
+      <span class="search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"/></svg></span>
+      <input id="sheet-search" class="t-body" type="search" placeholder="Search components" aria-label="Search components" autocomplete="off" spellcheck="false">
+      <kbd class="t-caption muted" aria-hidden="true">/</kbd>
+    </label>
+    <div class="chips" role="group" aria-label="Groups"><button class="chip t-label" type="button" aria-pressed="false" data-group="actions"><svg class="chip-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Actions</button><button class="chip t-label" type="button" aria-pressed="false" data-group="choices"><svg class="chip-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Choices</button><button class="chip t-label" type="button" aria-pressed="false" data-group="text-and-pickers"><svg class="chip-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Text and pickers</button><button class="chip t-label" type="button" aria-pressed="false" data-group="navigation"><svg class="chip-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Navigation</button><button class="chip t-label" type="button" aria-pressed="false" data-group="lists"><svg class="chip-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Lists</button><button class="chip t-label" type="button" aria-pressed="false" data-group="feedback"><svg class="chip-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Feedback</button><button class="chip t-label" type="button" aria-pressed="false" data-group="people-and-counts"><svg class="chip-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>People and counts</button></div>
+  </div>
+  <p class="sheet-count t-caption muted" id="sheet-count" role="status">45 components</p>
+  <div class="table">
+    <table class="sheet">
+      <thead><tr>
+        <th class="sheet-thumb"><span class="visually-hidden">Picture</span></th>
+        <th aria-sort="none"><button class="sort t-caption" type="button" data-sort="name">Component</button></th>
+        <th class="sheet-group" aria-sort="none"><button class="sort t-caption" type="button" data-sort="group">Group</button></th>
+        <th class="sheet-lead t-caption muted">What it does</th>
+        <th class="sheet-glass t-caption muted">Material</th>
+      </tr></thead>
+      <tbody>
+<tr data-group="actions" data-words="button panebutton actions a button labelled with what it does, such as &quot;save changes&quot; rather than &quot;ok&quot;." data-name="button">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/button-styles-light.png" width="275" height="156" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/button-styles-dark.png" width="275" height="156" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/button.html">Button</a><code class="sheet-call t-caption">PaneButton</code></td>
+  <td class="sheet-group t-label muted">Actions</td>
+  <td class="sheet-lead t-caption">A button labelled with what it does, such as &quot;Save changes&quot; rather than &quot;OK&quot;.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="actions" data-words="icon button paneiconbutton actions a round button with only an icon." data-name="icon button">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/icon-button-styles-light.png" width="336" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/icon-button-styles-dark.png" width="336" height="96" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/icon-button.html">Icon button</a><code class="sheet-call t-caption">PaneIconButton</code></td>
+  <td class="sheet-group t-label muted">Actions</td>
+  <td class="sheet-lead t-caption">A round button with only an icon.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="actions" data-words="menu panemenu actions a short list of actions that opens from [anchor], such as share or sort." data-name="menu">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/menu-open-light.png" width="340" height="300" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/menu-open-dark.png" width="340" height="300" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/menu.html">Menu</a><code class="sheet-call t-caption">PaneMenu</code></td>
+  <td class="sheet-group t-label muted">Actions</td>
+  <td class="sheet-lead t-caption">A short list of actions that opens from <code>anchor</code>, such as Share or Sort.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="actions" data-words="context menu modifier.panecontextmenu actions opens a menu of actions for this item when it is held, such as rename, share and delete on a saved recipe." data-name="context menu">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/context-menu-open-light.png" width="360" height="380" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/context-menu-open-dark.png" width="360" height="380" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/context-menu.html">Context menu</a><code class="sheet-call t-caption">Modifier.paneContextMenu</code></td>
+  <td class="sheet-group t-label muted">Actions</td>
+  <td class="sheet-lead t-caption">Opens a menu of actions for this item when it is held, such as Rename, Share and Delete on a saved recipe.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="actions" data-words="swipe actions paneswipebox actions lets a row be swiped sideways to show actions beside it." data-name="swipe actions">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/swipe-box-open-at-the-start-light.png" width="360" height="168" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/swipe-box-open-at-the-start-dark.png" width="360" height="168" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/swipe-box.html">Swipe actions</a><code class="sheet-call t-caption">PaneSwipeBox</code></td>
+  <td class="sheet-group t-label muted">Actions</td>
+  <td class="sheet-lead t-caption">Lets a row be swiped sideways to show actions beside it.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="segmented control panesegmented choices picks one of a few short [options], such as list, grid or map." data-name="segmented control">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/segmented-labels-light.png" width="243" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/segmented-labels-dark.png" width="243" height="96" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/segmented.html">Segmented control</a><code class="sheet-call t-caption">PaneSegmented</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">Picks one of a few short <code>options</code>, such as list, grid or map.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="switch paneswitch choices turns a setting on or off at once." data-name="switch">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/switch-on-and-off-light.png" width="177" height="156" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/switch-on-and-off-dark.png" width="177" height="156" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/switch.html">Switch</a><code class="sheet-call t-caption">PaneSwitch</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">Turns a setting on or off at once.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="checkbox panecheckbox choices marks one item of a list as chosen or not, where any number may be chosen." data-name="checkbox">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/checkbox-states-light.png" width="163" height="276" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/checkbox-states-dark.png" width="163" height="276" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/checkbox.html">Checkbox</a><code class="sheet-call t-caption">PaneCheckbox</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">Marks one item of a list as chosen or not, where any number may be chosen.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="radio group paneradiogroup choices a column of [options], one row each, with the one at [selected] chosen." data-name="radio group">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/radio-group-choices-light.png" width="138" height="192" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/radio-group-choices-dark.png" width="138" height="192" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/radio-group.html">Radio group</a><code class="sheet-call t-caption">PaneRadioGroup</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">A column of <code>options</code>, one row each, with the one at <code>selected</code> chosen.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="chip panechip choices a filter that is on or off, such as &quot;vegetarian&quot; above a list of recipes." data-name="chip">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/chip-filter-chips-light.png" width="380" height="144" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/chip-filter-chips-dark.png" width="380" height="144" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/chip.html">Chip</a><code class="sheet-call t-caption">PaneChip</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">A filter that is on or off, such as &quot;Vegetarian&quot; above a list of recipes.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="slider paneslider choices picks a value from [valuerange] by dragging a thumb along a track." data-name="slider">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/slider-values-light.png" width="340" height="216" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/slider-values-dark.png" width="340" height="216" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/slider.html">Slider</a><code class="sheet-call t-caption">PaneSlider</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">Picks a value from <code>valueRange</code> by dragging a thumb along a track.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="range slider panerangeslider choices picks a stretch of [valuerange], such as a price from 10 to 40, with two thumbs on one track." data-name="range slider">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/range-slider-a-range-light.png" width="340" height="156" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/range-slider-a-range-dark.png" width="340" height="156" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/range-slider.html">Range slider</a><code class="sheet-call t-caption">PaneRangeSlider</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">Picks a stretch of <code>valueRange</code>, such as a price from 10 to 40, with two thumbs on one track.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="stepper panestepper choices picks a whole number within [range], one [step] at a time, such as servings or copies: a minus and a plus button around the value." data-name="stepper">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/stepper-with-a-label-light.png" width="320" height="216" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/stepper-with-a-label-dark.png" width="320" height="216" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/stepper.html">Stepper</a><code class="sheet-call t-caption">PaneStepper</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">Picks a whole number within <code>range</code>, one <code>step</code> at a time, such as servings or copies: a minus and a plus button around the value.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="swatches paneswatches choices a row of colours to pick one from, such as an app's accent." data-name="swatches">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/swatches-colours-light.png" width="380" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/swatches-colours-dark.png" width="380" height="96" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/swatches.html">Swatches</a><code class="sheet-call t-caption">PaneSwatches</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption">A row of colours to pick one from, such as an app's accent.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="choices" data-words="accent picker paneaccentpicker choices [paneswatches] for accents, such as [paneaccents.all]: each shows the colour it has in the current theme, so graphite reads as light on a dark page." data-name="accent picker">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/accent-picker-every-accent-light.png" width="400" height="144" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/accent-picker-every-accent-dark.png" width="400" height="144" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/accent-picker.html">Accent picker</a><code class="sheet-call t-caption">PaneAccentPicker</code></td>
+  <td class="sheet-group t-label muted">Choices</td>
+  <td class="sheet-lead t-caption"><code>PaneSwatches</code> for accents, such as <code>PaneAccents.all</code>: each shows the colour it has in the current theme, so Graphite reads as light on a dark page.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="text-and-pickers" data-words="text field panetextfield text and pickers text the user types, such as a name, a password or a note." data-name="text field">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/text-field-label-at-rest-and-filled-light.png" width="340" height="172" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/text-field-label-at-rest-and-filled-dark.png" width="340" height="172" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/text-field.html">Text field</a><code class="sheet-call t-caption">PaneTextField</code></td>
+  <td class="sheet-group t-label muted">Text and pickers</td>
+  <td class="sheet-lead t-caption">Text the user types, such as a name, a password or a note.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="text-and-pickers" data-words="search bar panesearchbar text and pickers a search field in a glass bar that floats over the page, for filtering what's on screen." data-name="search bar">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/search-bar-empty-light.png" width="360" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/search-bar-empty-dark.png" width="360" height="96" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/search-bar.html">Search bar</a><code class="sheet-call t-caption">PaneSearchBar</code></td>
+  <td class="sheet-group t-label muted">Text and pickers</td>
+  <td class="sheet-lead t-caption">A search field in a glass bar that floats over the page, for filtering what's on screen.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="text-and-pickers" data-words="select field paneselectfield text and pickers a field that opens a menu of choices, such as a diet or a country, and shows the one chosen." data-name="select field">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/select-field-closed-light.png" width="340" height="276" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/select-field-closed-dark.png" width="340" height="276" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/select-field.html">Select field</a><code class="sheet-call t-caption">PaneSelectField</code></td>
+  <td class="sheet-group t-label muted">Text and pickers</td>
+  <td class="sheet-lead t-caption">A field that opens a menu of choices, such as a diet or a country, and shows the one chosen.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="text-and-pickers" data-words="date picker panedatepicker text and pickers picks a day from a month laid out as a calendar." data-name="date picker">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/date-picker-a-chosen-day-light.png" width="360" height="424" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/date-picker-a-chosen-day-dark.png" width="360" height="424" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/date-picker.html">Date picker</a><code class="sheet-call t-caption">PaneDatePicker</code></td>
+  <td class="sheet-group t-label muted">Text and pickers</td>
+  <td class="sheet-lead t-caption">Picks a day from a month laid out as a calendar.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="text-and-pickers" data-words="date range picker panedaterangepicker text and pickers picks a stretch of days, such as the nights of a trip, on the same calendar as [panedatepicker]." data-name="date range picker">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/date-range-picker-a-trip-light.png" width="360" height="424" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/date-range-picker-a-trip-dark.png" width="360" height="424" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/date-range-picker.html">Date range picker</a><code class="sheet-call t-caption">PaneDateRangePicker</code></td>
+  <td class="sheet-group t-label muted">Text and pickers</td>
+  <td class="sheet-lead t-caption">Picks a stretch of days, such as the nights of a trip, on the same calendar as <code>PaneDatePicker</code>.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="text-and-pickers" data-words="time picker panetimepicker text and pickers picks a time of day on wheels: hours and minutes, with a morning and afternoon wheel when [use24hour] is false." data-name="time picker">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/time-picker-12-hour-clock-light.png" width="208" height="288" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/time-picker-12-hour-clock-dark.png" width="208" height="288" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/time-picker.html">Time picker</a><code class="sheet-call t-caption">PaneTimePicker</code></td>
+  <td class="sheet-group t-label muted">Text and pickers</td>
+  <td class="sheet-lead t-caption">Picks a time of day on wheels: hours and minutes, with a morning and afternoon wheel when <code>use24Hour</code> is false.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="text-and-pickers" data-words="wheel panewheel text and pickers picks one of a long list of [items], such as a quantity or a unit, by turning a wheel." data-name="wheel">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/wheel-at-rest-light.png" width="128" height="288" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/wheel-at-rest-dark.png" width="128" height="288" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/wheel.html">Wheel</a><code class="sheet-call t-caption">PaneWheel</code></td>
+  <td class="sheet-group t-label muted">Text and pickers</td>
+  <td class="sheet-lead t-caption">Picks one of a long list of <code>items</code>, such as a quantity or a unit, by turning a wheel.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="navigation" data-words="tab bar panetabbar navigation the app's top-level places, in a glass capsule floating over the bottom of the screen." data-name="tab bar">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/tab-bar-four-tabs-light.png" width="380" height="104" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/tab-bar-four-tabs-dark.png" width="380" height="104" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/tab-bar.html">Tab bar</a><code class="sheet-call t-caption">PaneTabBar</code></td>
+  <td class="sheet-group t-label muted">Navigation</td>
+  <td class="sheet-lead t-caption">The app's top-level places, in a glass capsule floating over the bottom of the screen.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="navigation" data-words="navigation rail panenavrail navigation a slim floating glass bar of icons down the side of a wide screen, switching between the main [items] of an app: the [panetabbar] of tablets, foldables and desktops." data-name="navigation rail">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/nav-rail-header-items-and-footer-light.png" width="120" height="400" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/nav-rail-header-items-and-footer-dark.png" width="120" height="400" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/nav-rail.html">Navigation rail<span class="new t-small-label">In 0.1.1</span></a><code class="sheet-call t-caption">PaneNavRail</code></td>
+  <td class="sheet-group t-label muted">Navigation</td>
+  <td class="sheet-lead t-caption">A slim floating glass bar of icons down the side of a wide screen, switching between the main <code>items</code> of an app: the <code>PaneTabBar</code> of tablets, foldables and desktops.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="navigation" data-words="top bar panetopbar navigation a glass bar floating at the top of a screen, with [navigation] at the start, [actions] at the end and the [title] centred between them." data-name="top bar">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/top-bar-title-and-actions-light.png" width="380" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/top-bar-title-and-actions-dark.png" width="380" height="96" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/top-bar.html">Top bar</a><code class="sheet-call t-caption">PaneTopBar</code></td>
+  <td class="sheet-group t-label muted">Navigation</td>
+  <td class="sheet-lead t-caption">A glass bar floating at the top of a screen, with <code>navigation</code> at the start, <code>actions</code> at the end and the <code>title</code> centred between them.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="navigation" data-words="large title panelargetitle navigation the screen's name in large type at the top of its content." data-name="large title">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/large-title-scroll-under-the-bar-light.png" width="360" height="360" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/large-title-scroll-under-the-bar-dark.png" width="360" height="360" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/large-title.html">Large title</a><code class="sheet-call t-caption">PaneLargeTitle</code></td>
+  <td class="sheet-group t-label muted">Navigation</td>
+  <td class="sheet-lead t-caption">The screen's name in large type at the top of its content.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="navigation" data-words="page indicator panepageindicator navigation a row of dots under a [androidx.compose.foundation.pager.horizontalpager], one per page." data-name="page indicator">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/page-indicator-five-pages-light.png" width="164" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/page-indicator-five-pages-dark.png" width="164" height="96" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/page-indicator.html">Page indicator</a><code class="sheet-call t-caption">PanePageIndicator</code></td>
+  <td class="sheet-group t-label muted">Navigation</td>
+  <td class="sheet-lead t-caption">A row of dots under a <code>androidx.compose.foundation.pager.HorizontalPager</code>, one per page.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="navigation" data-words="sheet panesheet navigation a sheet that rises from the bottom of the screen over a dimmed page, for a short task such as sorting or sharing." data-name="sheet">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/sheet-open-light.png" width="360" height="400" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/sheet-open-dark.png" width="360" height="400" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/sheet.html">Sheet</a><code class="sheet-call t-caption">PaneSheet</code></td>
+  <td class="sheet-group t-label muted">Navigation</td>
+  <td class="sheet-lead t-caption">A sheet that rises from the bottom of the screen over a dimmed page, for a short task such as sorting or sharing.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="lists" data-words="list section panelistsection lists rows grouped on one surface, such as the settings for one subject." data-name="list section">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/list-section-title-and-footer-light.png" width="360" height="238" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/list-section-title-and-footer-dark.png" width="360" height="238" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/list-section.html">List section</a><code class="sheet-call t-caption">PaneListSection</code></td>
+  <td class="sheet-group t-label muted">Lists</td>
+  <td class="sheet-lead t-caption">Rows grouped on one surface, such as the settings for one subject.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="lists" data-words="list row panelistrow lists one line in a [panelistsection]: a [label], an optional [detail] under it and an optional [value] at the end, such as &quot;medium&quot;." data-name="list row">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/list-row-kinds-light.png" width="360" height="288" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/list-row-kinds-dark.png" width="360" height="288" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/list-row.html">List row</a><code class="sheet-call t-caption">PaneListRow</code></td>
+  <td class="sheet-group t-label muted">Lists</td>
+  <td class="sheet-lead t-caption">One line in a <code>PaneListSection</code>: a <code>label</code>, an optional <code>detail</code> under it and an optional <code>value</code> at the end, such as &quot;Medium&quot;.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="lists" data-words="list switch panelistswitch lists a row with a switch at the end." data-name="list switch">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/list-switch-on-off-and-disabled-light.png" width="360" height="192" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/list-switch-on-off-and-disabled-dark.png" width="360" height="192" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/list-switch.html">List switch</a><code class="sheet-call t-caption">PaneListSwitch</code></td>
+  <td class="sheet-group t-label muted">Lists</td>
+  <td class="sheet-lead t-caption">A row with a switch at the end.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="lists" data-words="expandable row panelistexpandable lists a row that shows more under it when tapped, such as the steps of a recipe or the answer to a question." data-name="expandable row">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/list-expandable-one-open-light.png" width="360" height="220" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/list-expandable-one-open-dark.png" width="360" height="220" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/list-expandable.html">Expandable row</a><code class="sheet-call t-caption">PaneListExpandable</code></td>
+  <td class="sheet-group t-label muted">Lists</td>
+  <td class="sheet-lead t-caption">A row that shows more under it when tapped, such as the steps of a recipe or the answer to a question.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="feedback" data-words="alert panealert feedback asks before something that matters, such as deleting." data-name="alert">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/alert-destructive-light.png" width="360" height="380" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/alert-destructive-dark.png" width="360" height="380" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/alert.html">Alert</a><code class="sheet-call t-caption">PaneAlert</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">Asks before something that matters, such as deleting.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="feedback" data-words="toast panetoasthost feedback shows the toasts of [state] as a small glass capsule." data-name="toast">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/toast-with-an-action-light.png" width="360" height="140" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/toast-with-an-action-dark.png" width="360" height="140" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/toast.html">Toast</a><code class="sheet-call t-caption">PaneToastHost</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">Shows the toasts of <code>state</code> as a small glass capsule.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="feedback" data-words="banner panebanner feedback a message that stays in the page, above the content it is about, until it is dealt with: unlike a toast, it doesn't go away by itself." data-name="banner">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/banner-kinds-light.png" width="360" height="260" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/banner-kinds-dark.png" width="360" height="260" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/banner.html">Banner</a><code class="sheet-call t-caption">PaneBanner</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">A message that stays in the page, above the content it is about, until it is dealt with: unlike a toast, it doesn't go away by itself.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="feedback" data-words="tooltip panetooltipbox feedback shows [text] in a small label over [content] while it is held, and for a moment after, such as the name of an icon button." data-name="tooltip">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/tooltip-held-light.png" width="300" height="140" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/tooltip-held-dark.png" width="300" height="140" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/tooltip.html">Tooltip</a><code class="sheet-call t-caption">PaneTooltipBox</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">Shows <code>text</code> in a small label over <code>content</code> while it is held, and for a moment after, such as the name of an icon button.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="feedback" data-words="popover panepopover feedback a small surface that opens from [anchor] to explain or hold a few controls, such as what an option means." data-name="popover">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/popover-open-light.png" width="340" height="260" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/popover-open-dark.png" width="340" height="260" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/popover.html">Popover</a><code class="sheet-call t-caption">PanePopover</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">A small surface that opens from <code>anchor</code> to explain or hold a few controls, such as what an option means.</td>
+  <td class="sheet-glass t-caption">Floats in glass</td>
+</tr>
+<tr data-group="feedback" data-words="progress bar paneprogressbar feedback a bar that fills as work gets done, such as a download." data-name="progress bar">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/progress-bar-progress-light.png" width="360" height="72" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/progress-bar-progress-dark.png" width="360" height="72" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/progress-bar.html">Progress bar</a><code class="sheet-call t-caption">PaneProgressBar</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">A bar that fills as work gets done, such as a download.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="feedback" data-words="spinner panespinner feedback turns while something loads in a small space, such as a button or a row." data-name="spinner">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/spinner-turning-light.png" width="196" height="72" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/spinner-turning-dark.png" width="196" height="72" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/spinner.html">Spinner</a><code class="sheet-call t-caption">PaneSpinner</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">Turns while something loads in a small space, such as a button or a row.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="feedback" data-words="pull to refresh panepullrefresh feedback lets the user pull a scrolling page down from its top to refresh it." data-name="pull to refresh">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/pull-refresh-pull-and-refresh-light.png" width="360" height="320" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/pull-refresh-pull-and-refresh-dark.png" width="360" height="320" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/pull-refresh.html">Pull to refresh</a><code class="sheet-call t-caption">PanePullRefresh</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">Lets the user pull a scrolling page down from its top to refresh it.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="feedback" data-words="empty state paneemptystate feedback fills a page or list that has nothing to show yet, and says why and what to do." data-name="empty state">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/empty-state-with-an-action-light.png" width="360" height="302" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/empty-state-with-an-action-dark.png" width="360" height="302" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/empty-state.html">Empty state</a><code class="sheet-call t-caption">PaneEmptyState</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">Fills a page or list that has nothing to show yet, and says why and what to do.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="feedback" data-words="placeholder modifier.paneplaceholder feedback stands in for content that is still loading, such as a recipe's title or picture: while [visible], the element is drawn as a pane of frosted glass the size and place of what will come, with [radius] corners and a lit top edge." data-name="placeholder">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/placeholder-loading-light.png" width="360" height="104" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/placeholder-loading-dark.png" width="360" height="104" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/placeholder.html">Placeholder</a><code class="sheet-call t-caption">Modifier.panePlaceholder</code></td>
+  <td class="sheet-group t-label muted">Feedback</td>
+  <td class="sheet-lead t-caption">Stands in for content that is still loading, such as a recipe's title or picture: while <code>visible</code>, the element is drawn as a pane of frosted glass the size and place of what will come, with <code>radius</code> corners and a lit top edge.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="people-and-counts" data-words="avatar paneavatar people and counts a person, shown as their [picture] or, without one, as the initials of their [name] on the accent's soft colour." data-name="avatar">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/avatar-sizes-light.png" width="200" height="104" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/avatar-sizes-dark.png" width="200" height="104" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/avatar.html">Avatar</a><code class="sheet-call t-caption">PaneAvatar</code></td>
+  <td class="sheet-group t-label muted">People and counts</td>
+  <td class="sheet-lead t-caption">A person, shown as their <code>picture</code> or, without one, as the initials of their <code>name</code> on the accent's soft colour.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="people-and-counts" data-words="avatar stack paneavatarstack people and counts a row of people, such as who a recipe is shared with, each [paneavatar] overlapping the one before it." data-name="avatar stack">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/avatar-stack-three-and-more-than-fit-light.png" width="160" height="140" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/avatar-stack-three-and-more-than-fit-dark.png" width="160" height="140" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/avatar-stack.html">Avatar stack</a><code class="sheet-call t-caption">PaneAvatarStack</code></td>
+  <td class="sheet-group t-label muted">People and counts</td>
+  <td class="sheet-lead t-caption">A row of people, such as who a recipe is shared with, each <code>PaneAvatar</code> overlapping the one before it.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+<tr data-group="people-and-counts" data-words="badge panebadge people and counts a small accent mark that says how many new things are waiting, such as unread messages." data-name="badge">
+  <td class="sheet-thumb"><span class="thumb"><img class="light" src="gallery/badge-count-past-99-and-a-dot-light.png" width="126" height="66" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/badge-count-past-99-and-a-dot-dark.png" width="126" height="66" alt="" loading="lazy" decoding="async"></span></td>
+  <td><a class="sheet-name t-headline" href="components/badge.html">Badge</a><code class="sheet-call t-caption">PaneBadge</code></td>
+  <td class="sheet-group t-label muted">People and counts</td>
+  <td class="sheet-lead t-caption">A small accent mark that says how many new things are waiting, such as unread messages.</td>
+  <td class="sheet-glass t-caption"><span class="muted">On the page</span></td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="sheet-empty" id="sheet-empty" hidden>
+    <p class="t-headline">No component matches that.</p>
+    <p class="t-body muted">Try a shorter word, or another group.</p>
+    <button class="button soft" type="button" id="sheet-clear">Clear the search</button>
+  </div>
+</main>
+
+<footer class="footer page t-caption muted">
+  <span>PaneUI 0.1.0</span><span>Apache 2.0</span><a href="https://github.com/Frantica/PaneUI">GitHub</a><a href="https://github.com/Frantica/PaneUI/blob/main/CHANGELOG.md">Changelog</a>
+</footer>
+</body>
+</html>

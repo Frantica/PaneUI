@@ -80,4 +80,7 @@ public object PaneMotion {
 
     /** A tooltip stays this long after the finger lifts. */
     public const val tooltipMillis: Long = 1500L
+
+    /** A pointer rests on something this long before its tooltip shows, so passing over does nothing. */
+    public const val tooltipDelayMillis: Long = 500L
 }

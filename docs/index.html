@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PaneUI: Compose Multiplatform components in Matte and Glass</title>
-<meta name="description" content="44 Compose Multiplatform components for Android and iOS, in two materials: Matte and Glass. Live demo, pictures and API.">
+<meta name="description" content="45 Compose Multiplatform components for Android and iOS, in two materials: Matte and Glass. Live demo, pictures and API.">
 <meta property="og:title" content="PaneUI: Compose Multiplatform components in Matte and Glass">
-<meta property="og:description" content="44 Compose Multiplatform components for Android and iOS, in two materials: Matte and Glass. Live demo, pictures and API.">
+<meta property="og:description" content="45 Compose Multiplatform components for Android and iOS, in two materials: Matte and Glass. Live demo, pictures and API.">
 <meta property="og:image" content="https://frantica.github.io/PaneUI/gallery/showcase-wall-light.png">
 <script>try{var d=document.documentElement,t=localStorage.getItem("paneui-theme"),a=localStorage.getItem("paneui-accent");if(t)d.dataset.theme=t;if(a)d.dataset.accent=a}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
 <header class="bar">
   <nav class="bar-inner glass" aria-label="Site">
     <a class="brand t-title" href="index.html">PaneUI</a>
-    <div class="bar-links"><a class="pill t-label" href="index.html#components">Components</a><a class="pill t-label" href="principles.html">Principles</a><a class="pill t-label" href="https://github.com/Frantica/PaneUI">GitHub</a></div>
+    <div class="bar-links"><a class="pill t-label" href="components.html">Components</a><a class="pill t-label" href="principles.html">Principles</a><a class="pill t-label" href="https://github.com/Frantica/PaneUI">GitHub</a></div>
     <div class="bar-tools">
       <div class="accent-picker">
         <button class="icon-button" id="accent-button" aria-haspopup="menu" aria-expanded="false" aria-controls="accent-menu" aria-label="Accent colour"><span class="dot"></span></button>
@@ -38,13 +38,13 @@
 <section class="hero page">
   <div class="hero-text">
     <h1 class="t-large-title">Components for Compose Multiplatform, in Matte and Glass.</h1>
-    <p class="t-body muted">44 components with one API for Android and iOS. Each handles touch, keyboard, screen readers, large text and right-to-left, and needs nothing beyond Compose Foundation.</p>
+    <p class="t-body muted">45 components with one API for Android and iOS. Each handles touch, keyboard, screen readers, large text and right-to-left, and needs nothing beyond Compose Foundation.</p>
     <div class="install">
       <code class="install-code">implementation("<span class="s">io.github.frantica.paneui:paneui:0.1.0</span>")</code>
       <button class="button soft small" data-copy="implementation(&quot;io.github.frantica.paneui:paneui:0.1.0&quot;)">Copy</button>
     </div>
     <div class="actions">
-      <a class="button prominent large" href="#components">Browse components</a>
+      <a class="button prominent large" href="components.html">Browse components</a>
       <a class="button soft large" href="https://github.com/Frantica/PaneUI">Source on GitHub</a>
     </div>
     <ul class="facts t-caption muted">
@@ -70,6 +70,7 @@
   <header class="section-head">
     <h2 class="t-title" id="components-title">Components</h2>
     <p class="t-body muted">Pictures are drawn by the library on Android, in the Frost glass tier. Lens, the refractive tier, needs a GPU; see it in the demo above.</p>
+    <a class="button soft" href="components.html">Search all 45</a>
   </header>
   <section class="group" id="actions" aria-labelledby="g-actions">
   <h3 class="t-headline" id="g-actions">Actions</h3>
@@ -85,7 +86,7 @@
 </section>
 <section class="group" id="navigation" aria-labelledby="g-navigation">
   <h3 class="t-headline" id="g-navigation">Navigation</h3>
-  <ul class="cards"><li><a class="card" href="components/tab-bar.html"><span class="thumb"><img class="light" src="gallery/tab-bar-four-tabs-light.png" width="380" height="104" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/tab-bar-four-tabs-dark.png" width="380" height="104" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Tab bar</span><span class="card-text t-caption muted">The app's top-level places, in a glass capsule floating over the bottom of the screen.</span></a></li><li><a class="card" href="components/top-bar.html"><span class="thumb"><img class="light" src="gallery/top-bar-title-and-actions-light.png" width="380" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/top-bar-title-and-actions-dark.png" width="380" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Top bar</span><span class="card-text t-caption muted">A glass bar floating at the top of a screen, with <code>navigation</code> at the start, <code>actions</code> at the end and the <code>title</code> centred between them.</span></a></li><li><a class="card" href="components/large-title.html"><span class="thumb"><img class="light" src="gallery/large-title-scroll-under-the-bar-light.png" width="360" height="360" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/large-title-scroll-under-the-bar-dark.png" width="360" height="360" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Large title</span><span class="card-text t-caption muted">The screen's name in large type at the top of its content.</span></a></li><li><a class="card" href="components/page-indicator.html"><span class="thumb"><img class="light" src="gallery/page-indicator-five-pages-light.png" width="164" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/page-indicator-five-pages-dark.png" width="164" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Page indicator</span><span class="card-text t-caption muted">A row of dots under a <code>androidx.compose.foundation.pager.HorizontalPager</code>, one per page.</span></a></li><li><a class="card" href="components/sheet.html"><span class="thumb"><img class="light" src="gallery/sheet-open-light.png" width="360" height="400" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/sheet-open-dark.png" width="360" height="400" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Sheet</span><span class="card-text t-caption muted">A sheet that rises from the bottom of the screen over a dimmed page, for a short task such as sorting or sharing.</span></a></li></ul>
+  <ul class="cards"><li><a class="card" href="components/tab-bar.html"><span class="thumb"><img class="light" src="gallery/tab-bar-four-tabs-light.png" width="380" height="104" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/tab-bar-four-tabs-dark.png" width="380" height="104" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Tab bar</span><span class="card-text t-caption muted">The app's top-level places, in a glass capsule floating over the bottom of the screen.</span></a></li><li><a class="card" href="components/nav-rail.html"><span class="thumb"><img class="light" src="gallery/nav-rail-header-items-and-footer-light.png" width="120" height="400" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/nav-rail-header-items-and-footer-dark.png" width="120" height="400" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Navigation rail</span><span class="card-text t-caption muted">A slim floating glass bar of icons down the side of a wide screen, switching between the main <code>items</code> of an app: the <code>PaneTabBar</code> of tablets, foldables and desktops.</span></a></li><li><a class="card" href="components/top-bar.html"><span class="thumb"><img class="light" src="gallery/top-bar-title-and-actions-light.png" width="380" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/top-bar-title-and-actions-dark.png" width="380" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Top bar</span><span class="card-text t-caption muted">A glass bar floating at the top of a screen, with <code>navigation</code> at the start, <code>actions</code> at the end and the <code>title</code> centred between them.</span></a></li><li><a class="card" href="components/large-title.html"><span class="thumb"><img class="light" src="gallery/large-title-scroll-under-the-bar-light.png" width="360" height="360" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/large-title-scroll-under-the-bar-dark.png" width="360" height="360" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Large title</span><span class="card-text t-caption muted">The screen's name in large type at the top of its content.</span></a></li><li><a class="card" href="components/page-indicator.html"><span class="thumb"><img class="light" src="gallery/page-indicator-five-pages-light.png" width="164" height="96" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/page-indicator-five-pages-dark.png" width="164" height="96" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Page indicator</span><span class="card-text t-caption muted">A row of dots under a <code>androidx.compose.foundation.pager.HorizontalPager</code>, one per page.</span></a></li><li><a class="card" href="components/sheet.html"><span class="thumb"><img class="light" src="gallery/sheet-open-light.png" width="360" height="400" alt="" loading="lazy" decoding="async"><img class="dark" src="gallery/sheet-open-dark.png" width="360" height="400" alt="" loading="lazy" decoding="async"></span><span class="card-name t-headline">Sheet</span><span class="card-text t-caption muted">A sheet that rises from the bottom of the screen over a dimmed page, for a short task such as sorting or sharing.</span></a></li></ul>
 </section>
 <section class="group" id="lists" aria-labelledby="g-lists">
   <h3 class="t-headline" id="g-lists">Lists</h3>

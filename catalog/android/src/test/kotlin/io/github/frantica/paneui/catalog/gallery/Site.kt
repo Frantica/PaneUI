@@ -23,10 +23,14 @@ internal object Site {
     private const val Repo = "https://github.com/Frantica/PaneUI"
     private const val Coordinates = "io.github.frantica.paneui:paneui:$Version"
 
+    /** Components on main that the release on Maven Central doesn't have yet, with the version they come in. */
+    private val Upcoming = mapOf("nav-rail" to "0.1.1")
+
     fun write(dir: File, pages: List<Page>, stage: Pair<String, String>, wall: Drawn?, principles: String) {
         File(dir, "components").mkdirs()
         File(dir, "index.html").writeText(home(pages, stage, wall, principles))
         File(dir, "principles.html").writeText(principlesPage(principles, stage))
+        File(dir, "components.html").writeText(sheet(pages, stage))
         pages.forEachIndexed { i, page ->
             File(dir, "components/${page.entry.id}.html").writeText(component(pages, i, stage))
         }
@@ -74,7 +78,7 @@ internal object Site {
             |<header class="bar">
             |  <nav class="bar-inner glass" aria-label="Site">
             |    <a class="brand t-title" href="${root}index.html">PaneUI</a>
-            |    <div class="bar-links">${link("Components", "${root}index.html#components")}${link("Principles", "${root}principles.html")}${link("GitHub", Repo)}</div>
+            |    <div class="bar-links">${link("Components", "${root}components.html")}${link("Principles", "${root}principles.html")}${link("GitHub", Repo)}</div>
             |    <div class="bar-tools">
             |      <div class="accent-picker">
             |        <button class="icon-button" id="accent-button" aria-haspopup="menu" aria-expanded="false" aria-controls="accent-menu" aria-label="Accent colour"><span class="dot"></span></button>
@@ -113,7 +117,7 @@ internal object Site {
             |      <button class="button soft small" data-copy="implementation(&quot;$Coordinates&quot;)">Copy</button>
             |    </div>
             |    <div class="actions">
-            |      <a class="button prominent large" href="#components">Browse components</a>
+            |      <a class="button prominent large" href="components.html">Browse components</a>
             |      <a class="button soft large" href="$Repo">Source on GitHub</a>
             |    </div>
             |    <ul class="facts t-caption muted">
@@ -139,6 +143,7 @@ internal object Site {
             |  <header class="section-head">
             |    <h2 class="t-title" id="components-title">Components</h2>
             |    <p class="t-body muted">Pictures are drawn by the library on Android, in the Frost glass tier. Lens, the refractive tier, needs a GPU; see it in the demo above.</p>
+            |    <a class="button soft" href="components.html">Search all ${pages.size}</a>
             |  </header>
             |  $groups
             |</section>
@@ -169,6 +174,71 @@ internal object Site {
             "<span class=\"thumb\">${pictures(first, "gallery/", alt = false, lazy = true)}</span>" +
             "<span class=\"card-name t-headline\">${esc(page.entry.name)}</span>" +
             "<span class=\"card-text t-caption muted\">${inline(page.lead)}</span></a></li>"
+    }
+
+    // Every component in one table, to search and filter.
+
+    private fun sheet(pages: List<Page>, stage: Pair<String, String>): String {
+        val chips = Groups.joinToString("") { group ->
+            "<button class=\"chip t-label\" type=\"button\" aria-pressed=\"false\" data-group=\"${slug(group)}\">$CheckIcon${esc(group)}</button>"
+        }
+        val rows = pages.joinToString("\n") { page ->
+            val entry = page.entry
+            val first = page.shots.firstOrNull { !it.shot.motion } ?: page.shots.first()
+            val glass = page.api.any { s -> s.params.any { it.name == "backdrop" } }
+            val words = listOf(entry.name, entry.call, entry.group, page.lead).joinToString(" ").lowercase()
+            """
+            |<tr data-group="${slug(entry.group)}" data-words="${esc(words)}" data-name="${esc(entry.name.lowercase())}">
+            |  <td class="sheet-thumb"><span class="thumb">${pictures(first, "gallery/", alt = false, lazy = true)}</span></td>
+            |  <td><a class="sheet-name t-headline" href="components/${entry.id}.html">${esc(entry.name)}${Upcoming[entry.id]?.let { "<span class=\"new t-small-label\">In $it</span>" }.orEmpty()}</a><code class="sheet-call t-caption">${esc(entry.call)}</code></td>
+            |  <td class="sheet-group t-label muted">${esc(entry.group)}</td>
+            |  <td class="sheet-lead t-caption">${inline(page.lead)}</td>
+            |  <td class="sheet-glass t-caption">${if (glass) "Floats in glass" else "<span class=\"muted\">On the page</span>"}</td>
+            |</tr>
+            """.trimMargin()
+        }
+        val floating = pages.count { p -> p.api.any { s -> s.params.any { it.name == "backdrop" } } }
+        val body = """
+            |<main id="main" class="page sheet-page">
+            |  <header class="section-head">
+            |    <h1 class="t-large-title">Components</h1>
+            |    <p class="t-body muted">All ${pages.size}, $floating of them floating in glass over your content. Search by name, call or what it does.</p>
+            |  </header>
+            |  <div class="sheet-tools">
+            |    <label class="search">
+            |      <span class="search-icon" aria-hidden="true">$SearchIcon</span>
+            |      <input id="sheet-search" class="t-body" type="search" placeholder="Search components" aria-label="Search components" autocomplete="off" spellcheck="false">
+            |      <kbd class="t-caption muted" aria-hidden="true">/</kbd>
+            |    </label>
+            |    <div class="chips" role="group" aria-label="Groups">$chips</div>
+            |  </div>
+            |  <p class="sheet-count t-caption muted" id="sheet-count" role="status">${pages.size} components</p>
+            |  <div class="table">
+            |    <table class="sheet">
+            |      <thead><tr>
+            |        <th class="sheet-thumb"><span class="visually-hidden">Picture</span></th>
+            |        <th aria-sort="none"><button class="sort t-caption" type="button" data-sort="name">Component</button></th>
+            |        <th class="sheet-group" aria-sort="none"><button class="sort t-caption" type="button" data-sort="group">Group</button></th>
+            |        <th class="sheet-lead t-caption muted">What it does</th>
+            |        <th class="sheet-glass t-caption muted">Material</th>
+            |      </tr></thead>
+            |      <tbody>
+            |$rows
+            |      </tbody>
+            |    </table>
+            |  </div>
+            |  <div class="sheet-empty" id="sheet-empty" hidden>
+            |    <p class="t-headline">No component matches that.</p>
+            |    <p class="t-body muted">Try a shorter word, or another group.</p>
+            |    <button class="button soft" type="button" id="sheet-clear">Clear the search</button>
+            |  </div>
+            |</main>
+            |""".trimMargin()
+        return shell(
+            "Components · PaneUI",
+            "All ${pages.size} PaneUI components in one table: search by name or what it does, and filter by group.",
+            "", "Components", stage, body = body,
+        )
     }
 
     // A component.
@@ -207,9 +277,10 @@ internal object Site {
             |<div class="doc page">
             |  <aside class="side" aria-label="Components">$side</aside>
             |  <main id="main" class="content">
-            |    <p class="t-caption"><a class="crumb muted" href="../index.html#${slug(entry.group)}">${entry.group}</a></p>
+            |    <p class="t-caption"><a class="crumb muted" href="../components.html#${slug(entry.group)}">${entry.group}</a></p>
             |    <h1 class="t-large-title">${esc(entry.name)}</h1>
             |    <p class="call"><code>${esc(entry.call)}</code></p>
+            |    ${Upcoming[entry.id]?.let { "<p class=\"upcoming t-label\">Coming in $it. The $Version release on Maven Central doesn't have it yet.</p>" }.orEmpty()}
             |    <div class="prose t-body">${page.doc.joinToString("") { "<p>${inline(it)}</p>" }}</div>
             |    <div class="shots">$shots</div>
             |    <h2 class="t-title">Usage</h2>
@@ -302,6 +373,16 @@ internal object Site {
         out.append(esc(code.substring(at)))
         return out.toString()
     }
+
+    /** A magnifier, for the search field. */
+    private const val SearchIcon =
+        "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\">" +
+            "<path d=\"M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4\"/></svg>"
+
+    /** The tick a chosen chip draws in, as PaneChip does. */
+    private const val CheckIcon =
+        "<svg class=\"chip-check\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" " +
+            "stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path pathLength=\"1\" d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>"
 
     /** A circle, half filled: light or dark. */
     private const val ThemeIcon =

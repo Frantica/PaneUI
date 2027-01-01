@@ -88,4 +88,82 @@
     const start = () => import("./live/catalog.mjs").catch(fail);
     if (document.readyState === "complete") setTimeout(start, 0); else addEventListener("load", start);
   }
+  // The components table: words and groups narrow it, the headers sort it, and the URL keeps the groups.
+  const sheet = document.querySelector(".sheet");
+  if (sheet) {
+    const search = document.getElementById("sheet-search");
+    const count = document.getElementById("sheet-count");
+    const empty = document.getElementById("sheet-empty");
+    const chips = [...document.querySelectorAll(".chip[data-group]")];
+    const body = sheet.tBodies[0];
+    const rows = [...body.rows];
+    const total = rows.length;
+    const chosen = () => chips.filter(c => c.getAttribute("aria-pressed") === "true").map(c => c.dataset.group);
+
+    const apply = () => {
+      const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const groups = chosen();
+      let shown = 0;
+      rows.forEach(r => {
+        const show = (!groups.length || groups.includes(r.dataset.group)) && words.every(w => r.dataset.words.includes(w));
+        r.hidden = !show;
+        if (show) shown++;
+      });
+      count.textContent = shown === total ? `${total} components` : `${shown} of ${total} components`;
+      empty.hidden = shown > 0;
+      sheet.parentElement.hidden = shown === 0;
+      const hash = groups.join(",");
+      history.replaceState(null, "", hash ? `#${hash}` : location.pathname + location.search);
+    };
+
+    const fromHash = () => {
+      const wanted = decodeURIComponent(location.hash.slice(1)).split(",");
+      chips.forEach(c => c.setAttribute("aria-pressed", String(wanted.includes(c.dataset.group))));
+    };
+    fromHash();
+
+    search.addEventListener("input", apply);
+    chips.forEach(c => c.addEventListener("click", () => {
+      c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+      apply();
+    }));
+    document.getElementById("sheet-clear").addEventListener("click", () => {
+      search.value = "";
+      chips.forEach(c => c.setAttribute("aria-pressed", "false"));
+      apply();
+      search.focus();
+    });
+
+    // "/" goes to the search from anywhere on the page; Escape clears it.
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && document.activeElement !== search && !e.target.closest("input, textarea")) {
+        e.preventDefault();
+        search.focus();
+      }
+    });
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) { e.stopPropagation(); search.value = ""; apply(); }
+    });
+
+    // A click anywhere on a row opens its page; the name stays the link for keyboards and screen readers.
+    body.addEventListener("click", e => {
+      const row = e.target.closest("tr");
+      if (row && !e.target.closest("a")) row.querySelector("a").click();
+    });
+
+    // Sorting by name or group; the same header again reverses it.
+    const sorts = [...sheet.querySelectorAll(".sort")];
+    sorts.forEach(b => b.addEventListener("click", () => {
+      const th = b.closest("th");
+      const up = th.getAttribute("aria-sort") !== "ascending";
+      sorts.forEach(o => o.closest("th").setAttribute("aria-sort", "none"));
+      th.setAttribute("aria-sort", up ? "ascending" : "descending");
+      const key = b.dataset.sort === "group"
+        ? r => `${r.dataset.group} ${r.dataset.name}`
+        : r => r.dataset.name;
+      rows.sort((a, c) => key(a).localeCompare(key(c)) * (up ? 1 : -1)).forEach(r => body.appendChild(r));
+    }));
+
+    apply();
+  }
 })();

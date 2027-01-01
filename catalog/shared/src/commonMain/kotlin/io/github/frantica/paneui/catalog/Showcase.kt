@@ -197,7 +197,7 @@ private fun ColumnScope.Backup(start: Long) {
 }
 
 /** A colourful stand-in for a photo: a sky, a sun and a hill. */
-private class Photo(private val sky: Color, private val sun: Color, private val hill: Color) : Painter() {
+internal class Photo(private val sky: Color, private val sun: Color, private val hill: Color) : Painter() {
     override val intrinsicSize: Size = Size.Unspecified
     override fun DrawScope.onDraw() {
         drawRect(sky)
@@ -206,7 +206,7 @@ private class Photo(private val sky: Color, private val sun: Color, private val 
     }
 }
 
-private val Album = listOf(
+internal val Album: List<Photo> = listOf(
     Photo(Color(0xFF7FA7C9), Color(0xFFF4D58D), Color(0xFF4E7A4A)),
     Photo(Color(0xFFE9A06B), Color(0xFFFFE3A3), Color(0xFF8C4A3B)),
     Photo(Color(0xFF2E3A5C), Color(0xFFE8E6D9), Color(0xFF1C2438)),
@@ -263,9 +263,9 @@ private fun ColumnScope.Photos(start: Long) {
     }
 }
 
-private val PhotoHeight = 64.dp
+internal val PhotoHeight = 64.dp
 
-private fun Modifier.paneDraw(painter: Painter): Modifier = paint(painter, contentScale = ContentScale.FillBounds)
+internal fun Modifier.paneDraw(painter: Painter): Modifier = paint(painter, contentScale = ContentScale.FillBounds)
 
 @Composable
 private fun ColumnScope.Heating(start: Long) {

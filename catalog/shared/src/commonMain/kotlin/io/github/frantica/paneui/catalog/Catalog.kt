@@ -159,6 +159,7 @@ public fun Catalog(systemDark: Boolean = isSystemInDarkTheme(), startAccent: Int
                             Look(PaneAccents.all[accent], { accent = PaneAccents.all.indexOf(it) }, look, { look = it }, calm, { calm = it })
                             Buttons()
                             Selectors()
+                            NavRails()
                             Badges()
                             Pages()
                             Banners()

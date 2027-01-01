@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.PaneButton
 import io.github.frantica.paneui.PaneButtonStyle
 import io.github.frantica.paneui.PaneIconButton
+import io.github.frantica.paneui.PaneNavRail
 import io.github.frantica.paneui.PaneLargeTitle
 import io.github.frantica.paneui.PaneListRow
 import io.github.frantica.paneui.PaneListSection
@@ -33,12 +35,34 @@ import io.github.frantica.paneui.PaneTabBar
 import io.github.frantica.paneui.PaneTheme
 import io.github.frantica.paneui.PaneTopBar
 import io.github.frantica.paneui.glass.paneBackdrop
+import io.github.frantica.paneui.glass.PaneBackdrop
 import io.github.frantica.paneui.glass.rememberPaneBackdrop
 import io.github.frantica.paneui.paneScrollEdge
 import io.github.frantica.paneui.rememberPaneTopBarState
 import io.github.frantica.paneui.tokens.PaneGap
 import io.github.frantica.paneui.tokens.PaneSize
 import io.github.frantica.paneui.tokens.PaneSpace
+
+private val Rail = listOf(
+    PaneOption("Library", Icons.grid),
+    PaneOption("Places", Icons.map),
+    PaneOption("Search", Icons.search),
+    PaneOption("Messages", Icons.chat, badge = 2),
+)
+
+/** Where each rail item sits, as a share of the rail with a header and footer: 344 dp tall. */
+private fun railItem(index: Int): Float = (60f + 28f + 56f * index) / 344f
+
+@Composable
+private fun StageRail(backdrop: PaneBackdrop, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = PaneNavRail(
+    backdrop = backdrop,
+    items = Rail,
+    selected = selected,
+    onSelect = onSelect,
+    header = { PaneIconButton(Icons.plus, "New album", {}) },
+    footer = { PaneIconButton(Icons.settings, "Settings", {}, style = PaneButtonStyle.Plain) },
+    modifier = modifier,
+)
 
 private val Tabs = listOf(
     PaneOption("Home", Icons.home),
@@ -82,6 +106,49 @@ internal fun navigation() = listOf(
             }) {
                 var tab by remember { mutableIntStateOf(0) }
                 PaneTabBar(backdrop, Tabs, tab, { tab = it }, Modifier.fillMaxWidth().target("t"))
+            },
+        ),
+    ),
+    Entry(
+        id = "nav-rail",
+        name = "Navigation rail",
+        call = "PaneNavRail",
+        group = "Navigation",
+        summary = "The tab bar of wide screens: a slim glass capsule of icons down the side. The chosen item wears the accent in glass, and an item names itself beside its icon on hover, keyboard focus or a hold.",
+        code = """
+            PaneNavRail(
+                backdrop = backdrop,
+                items = listOf(
+                    PaneOption("Library", gridIcon),
+                    PaneOption("Places", mapIcon),
+                    PaneOption("Search", searchIcon),
+                    PaneOption("Messages", chatIcon, badge = 2),
+                ),
+                selected = place,
+                onSelect = { place = it },
+                header = { PaneIconButton(plusIcon, "New album", { create() }) },
+                footer = { PaneIconButton(settingsIcon, "Settings", { openSettings() }, style = PaneButtonStyle.Plain) },
+                modifier = Modifier.fillMaxHeight().padding(16.dp),
+            )
+        """,
+        params = listOf(
+            "items" to "PaneOption labels with icons, and an optional badge or dot. Only the icons show; the labels are for screen readers and tooltips.",
+            "selected / onSelect" to "The chosen item's index, and the change.",
+            "header" to "Above the items, such as a button that starts something new.",
+            "footer" to "Below the items, at the bottom once the rail is stretched, such as settings or the account.",
+        ),
+        shots = listOf(
+            still("Header, items and footer", width = 120.dp, height = 400.dp) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { StageRail(backdrop, 0, {}) }
+            },
+            motion("Choose", width = 120.dp, height = 400.dp, script = {
+                pause(400); tap("r", fy = railItem(1)); pause(800); tap("r", fy = railItem(3)); pause(800); tap("r", fy = railItem(0)); pause(800)
+            }) {
+                var place by remember { mutableIntStateOf(0) }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { StageRail(backdrop, place, { place = it }, Modifier.target("r")) }
+            },
+            still("Stretched: the footer moves to the bottom", width = 120.dp, height = 520.dp) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { StageRail(backdrop, 2, {}, Modifier.fillMaxHeight().padding(vertical = PaneSpace.l)) }
             },
         ),
     ),
