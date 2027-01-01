@@ -2,6 +2,27 @@ package io.github.frantica.paneui.catalog.gallery
 
 import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import io.github.frantica.paneui.tokens.PaneGap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.frantica.paneui.PaneTheme
@@ -42,6 +63,12 @@ class GalleryTest {
         val site = File(out, "site")
         Site.write(site, pages, studio.background[0] to studio.background[1], wall, File(System.getProperty("gallery.principles")).readText())
         Tokens.write(File(site, "tokens.css"))
+        if (only.isEmpty() || "social" in only) {
+            // GitHub's social preview for the repository: 1280 by 640, set by hand in its settings.
+            val card = File(File(out, "gallery"), studio.shoot("social", Social, dark = true).file)
+            card.copyTo(File(site, "social.png"), overwrite = true)
+            card.delete()
+        }
     }
 }
 
@@ -52,5 +79,44 @@ private val ShowcaseWidth = 1072.dp
 private val Wall = still("Wall", width = ShowcaseWidth, padded = false) {
     PaneTheme(GalleryAccent, darkTheme = PaneTheme.colors.isDark, tier = GalleryTier, reducedMotion = true) {
         Showcase(Modifier.background(PaneTheme.colors.background))
+    }
+}
+
+/**
+ * The card GitHub shows when the repository is shared: the name, one line, and the wall bleeding off
+ * the edge. It is laid out 480 by 240 and drawn at a density that makes that 1280 by 640 pixels, so
+ * text stays sharp and every size stays a token.
+ */
+private val Social = still("Social", width = 640.dp, height = 320.dp, padded = false) {
+    val density = LocalDensity.current
+    val card = remember(density) { Density(density.density * 640f / 480f, density.fontScale) }
+    PaneTheme(GalleryAccent, darkTheme = true, tier = GalleryTier, reducedMotion = true) {
+        val colors = PaneTheme.colors
+        val type = PaneTheme.type
+        CompositionLocalProvider(LocalDensity provides card) {
+            Box(Modifier.requiredSize(480.dp, 240.dp).background(colors.background).clipToBounds()) {
+                // The wall, at two fifths, from a little past the middle to beyond the edge.
+                Box(
+                    Modifier
+                        .offset(x = 232.dp, y = PaneGap.page)
+                        .wrapContentSize(Alignment.TopStart, unbounded = true)
+                        .requiredWidth(ShowcaseWidth)
+                        .graphicsLayer {
+                            scaleX = 0.4f
+                            scaleY = 0.4f
+                            transformOrigin = TransformOrigin(0f, 0f)
+                        },
+                ) { Showcase(Modifier.background(colors.background)) }
+                Column(
+                    Modifier.padding(PaneGap.section).width(184.dp).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(PaneGap.item),
+                ) {
+                    BasicText("PaneUI", style = type.largeTitle.copy(color = colors.ink))
+                    BasicText("Compose Multiplatform components, in Matte and Glass.", style = type.body.copy(color = colors.inkMuted))
+                    Spacer(Modifier.weight(1f))
+                    BasicText("Android and iOS · Apache 2.0", style = type.caption.copy(color = colors.inkMuted))
+                }
+            }
+        }
     }
 }

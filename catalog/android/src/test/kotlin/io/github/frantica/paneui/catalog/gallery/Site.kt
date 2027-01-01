@@ -48,7 +48,10 @@ internal object Site {
         |<meta name="description" content="${esc(description)}">
         |<meta property="og:title" content="${esc(title)}">
         |<meta property="og:description" content="${esc(description)}">
-        |<meta property="og:image" content="https://frantica.github.io/PaneUI/gallery/showcase-wall-light.png">
+        |<meta property="og:image" content="https://frantica.github.io/PaneUI/social.png">
+        |<meta property="og:image:width" content="1280">
+        |<meta property="og:image:height" content="640">
+        |<meta name="twitter:card" content="summary_large_image">
         |<script>try{var d=document.documentElement,t=localStorage.getItem("paneui-theme"),a=localStorage.getItem("paneui-accent");if(t)d.dataset.theme=t;if(a)d.dataset.accent=a}catch(e){}</script>
         |<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
         |<link rel="stylesheet" href="${root}tokens.css">

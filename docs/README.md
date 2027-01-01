@@ -6,6 +6,7 @@ GitHub Pages serves this folder: Settings → Pages → Deploy from a branch, `m
 |---|---|
 | `index.html`, `components/`, `principles.html` | `./gradlew gallery`, from the gallery tests in `catalog/android/src/test` |
 | `gallery/` | the same task: each component drawn alone in both themes, as PNG and animated PNG |
+| `social.png` | the same task: the 1280 by 640 card for link previews and the repository's social preview |
 | `tokens.css` | the same task, from PaneUI's tokens: colours for every accent in both themes, gaps, corners, sizes, type and springs |
 | `live/` | `./gradlew -Ppaneui.web :catalog:shared:liveDemo`: the demo app and the wall, compiled for the browser |
 | `site.css`, `site.js`, `favicon.svg` | kept by hand; they use only the variables in `tokens.css` |
