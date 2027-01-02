@@ -74,7 +74,7 @@ tasks.register<Copy>("gallery") {
     description = "Draws every component and writes the components website into docs/."
     dependsOn(galleryPictures, galleryPages)
     if (galleryOnly.isNotEmpty()) throw GradleException("Run gallery without -PgalleryOnly, so docs/ gets every component.")
-    from(galleryOut.map { it.dir("site") }) { include("*.html", "tokens.css", "social.png") }
+    from(galleryOut.map { it.dir("site") }) { include("*.html", "tokens.css", "social.png", "sitemap.xml") }
     into(docs)
 }
 

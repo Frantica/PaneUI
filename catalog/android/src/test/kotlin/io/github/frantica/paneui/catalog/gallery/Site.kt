@@ -21,6 +21,7 @@ internal class Page(val entry: Entry, val shots: List<Drawn>, val api: List<Sign
 internal object Site {
     private const val Version = "0.1.0"
     private const val Repo = "https://github.com/Frantica/PaneUI"
+    private const val Home = "https://frantica.github.io/PaneUI/"
     private const val Coordinates = "io.github.frantica.paneui:paneui:$Version"
 
     /** Components on main that the release on Maven Central doesn't have yet, with the version they come in. */
@@ -31,14 +32,29 @@ internal object Site {
         File(dir, "index.html").writeText(home(pages, stage, wall, principles))
         File(dir, "principles.html").writeText(principlesPage(principles, stage))
         File(dir, "components.html").writeText(sheet(pages, stage))
+        val paths = listOf("", "components.html", "principles.html") + pages.map { "components/${it.entry.id}.html" }
+        File(dir, "sitemap.xml").writeText(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" +
+                paths.joinToString("") { "  <url><loc>$Home$it</loc></url>\n" } + "</urlset>\n",
+        )
         pages.forEachIndexed { i, page ->
             File(dir, "components/${page.entry.id}.html").writeText(component(pages, i, stage))
         }
     }
 
+    /** Tells search engines what the site is about: a library, its code, where to get it and its licence. */
+    private fun jsonLd(count: Int): String =
+        "<script type=\"application/ld+json\">" +
+            """{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"PaneUI",""" +
+            """"description":"$count Compose Multiplatform components for Android and iOS, in Matte and Glass.",""" +
+            """"url":"$Home","codeRepository":"$Repo","programmingLanguage":"Kotlin",""" +
+            """"runtimePlatform":["Android","iOS"],"license":"https://www.apache.org/licenses/LICENSE-2.0",""" +
+            """"version":"$Version","author":{"@type":"Person","name":"Frantica","url":"https://github.com/Frantica"}}""" +
+            "</script>\n"
+
     // The shell every page shares.
 
-    private fun shell(title: String, description: String, root: String, current: String, stage: Pair<String, String>, head: String = "", body: String): String = """
+    private fun shell(title: String, description: String, path: String, root: String, current: String, stage: Pair<String, String>, head: String = "", body: String): String = """
         |<!DOCTYPE html>
         |<html lang="en" data-accent="Indigo">
         |<head>
@@ -46,9 +62,13 @@ internal object Site {
         |<meta name="viewport" content="width=device-width, initial-scale=1">
         |<title>${esc(title)}</title>
         |<meta name="description" content="${esc(description)}">
+        |<link rel="canonical" href="$Home$path">
+        |<meta property="og:type" content="website">
+        |<meta property="og:site_name" content="PaneUI">
+        |<meta property="og:url" content="$Home$path">
         |<meta property="og:title" content="${esc(title)}">
         |<meta property="og:description" content="${esc(description)}">
-        |<meta property="og:image" content="https://frantica.github.io/PaneUI/social.png">
+        |<meta property="og:image" content="${Home}social.png">
         |<meta property="og:image:width" content="1280">
         |<meta property="og:image:height" content="640">
         |<meta name="twitter:card" content="summary_large_image">
@@ -167,7 +187,7 @@ internal object Site {
         return shell(
             "PaneUI: Compose Multiplatform components in Matte and Glass",
             "${pages.size} Compose Multiplatform components for Android and iOS, in two materials: Matte and Glass. Live demo, pictures and API.",
-            "", "", stage, head, body,
+            "", "", "", stage, head + jsonLd(pages.size), body,
         )
     }
 
@@ -240,7 +260,7 @@ internal object Site {
         return shell(
             "Components · PaneUI",
             "All ${pages.size} PaneUI components in one table: search by name or what it does, and filter by group.",
-            "", "Components", stage, body = body,
+            "components.html", "", "Components", stage, body = body,
         )
     }
 
@@ -297,7 +317,7 @@ internal object Site {
             |  </main>
             |</div>
             |""".trimMargin()
-        return shell("${entry.name} · PaneUI", page.lead, "../", "Components", stage, body = body)
+        return shell("${entry.name} for Compose Multiplatform · PaneUI", page.lead, "components/${entry.id}.html", "../", "Components", stage, body = body)
     }
 
     // Principles, from docs/principles.md.
@@ -326,7 +346,7 @@ internal object Site {
         }
         close()
         val body = "<main id=\"main\" class=\"page article\"><div class=\"prose t-body\">$html</div></main>"
-        return shell("Principles · PaneUI", "The ten design principles behind PaneUI, and how the code keeps each one.", "", "Principles", stage, body = body)
+        return shell("Principles · PaneUI", "The ten design principles behind PaneUI, and how the code keeps each one.", "principles.html", "", "Principles", stage, body = body)
     }
 
     // Pictures.
